@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import heroVideo from "@/assets/monstar_hero.mp4.asset.json";
+import heroVideo from "@/assets/monstar_hero_v2.mp4.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
