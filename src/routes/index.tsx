@@ -5,10 +5,10 @@ import heroVideo from "@/assets/monstar_hero_v2.mp4.asset.json";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "MonStar — Producer & Songwriter" },
-      { name: "description", content: "MonStar is a producer and songwriter crafting cinematic, city-born records." },
-      { property: "og:title", content: "MonStar — Producer & Songwriter" },
-      { property: "og:description", content: "Cinematic, city-born records by producer and songwriter MonStar." },
+      { title: "MonStar — Afrobeats Artist, Producer & Mix/Master Engineer" },
+      { name: "description", content: "MonStar is an independent Afrobeats artist, producer and mix and master engineer whose credits span Fireboy DML, Davido, Wande Coal and more." },
+      { property: "og:title", content: "MonStar — Afrobeats Artist, Producer & Mix/Master Engineer" },
+      { property: "og:description", content: "Independent Afrobeats artist, producer and mix and master engineer. Production and recording credits include Fireboy DML, Davido, Reminisce, Wande Coal, Peruzzi, 9ice, Terry Apala, Zinoleesky and Portable." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -122,15 +122,17 @@ function Index() {
       <ScrollHero />
 
       <section id="about" className="mx-auto grid max-w-6xl gap-12 px-6 py-32 md:grid-cols-[1fr_1.4fr] md:px-12">
-        <h2 className="font-display text-6xl md:text-7xl">About</h2>
+        <div>
+          <p className="mb-4 text-sm uppercase tracking-[0.35em] text-primary">Music</p>
+          <h2 className="font-display text-6xl md:text-7xl">About</h2>
+        </div>
         <div className="space-y-6 text-lg leading-relaxed text-muted-foreground">
           <p className="text-2xl text-foreground">
-            MonStar writes and produces records that sound like skylines at dusk — glossy, restless and wide open.
+            MonStar is an independent Afrobeats artist, producer, and mix and master engineer.
           </p>
           <p>
-            Blending late-night R&B, modern hip-hop and cinematic electronics, MonStar builds songs from the ground up:
-            the beat, the hook, the story. Every session starts with one question — what should this feel like at 2am
-            on an empty highway?
+            His production and recording credits span well-known Nigerian acts, including{" "}
+            <span className="text-foreground">Fireboy DML, Davido, Reminisce, Wande Coal, Peruzzi, 9ice, Terry Apala, Zinoleesky and Portable</span>.
           </p>
         </div>
       </section>
