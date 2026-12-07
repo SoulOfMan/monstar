@@ -285,6 +285,8 @@ body { font-family: var(--font-sans); }
 @media (prefers-reduced-motion: reduce) { .social-link { transition: none; } .social-link:hover { transform: none; } }
 
 /* Fan map: the map needs an explicit height, and its pop-up and controls follow the site's dark look. */
-.fan-map { height: min(70vh, 620px); min-height: 360px; }
+/* The map fills its full-screen stage; its buttons sit mid-right, clear of the header and heading. */
+.fan-map .maplibregl-ctrl-top-right { top: 50%; transform: translateY(-50%); }
+.fan-map .maplibregl-ctrl-bottom-right, .fan-map .maplibregl-ctrl-bottom-left { z-index: 11; }
 .fan-map .maplibregl-popup-content { background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 14px; }
 .fan-map .maplibregl-popup-tip { display: none; }

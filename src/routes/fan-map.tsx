@@ -29,22 +29,30 @@ function FanMap() {
   const countries = [...byCountry.entries()].sort((a, b) => b[1] - a[1]);
 
   return (
-    <PageShell eyebrow="Community" title="Fan map" intro={text("fanmap_intro")}>
-      <div className="mx-auto max-w-6xl px-6 pb-24 md:px-12">
-        <p className="font-display text-4xl md:text-5xl" data-testid="fan-count">
+    <PageShell
+      eyebrow="Community"
+      title="Fan map"
+      intro={text("fanmap_intro")}
+      lead={
+        <p className="mt-5 font-display text-3xl md:text-4xl" data-testid="fan-count">
           {data.fans === 0
             ? "Be the first pin on the map."
             : `${data.fans} ${data.fans === 1 ? "fan" : "fans"} in ${data.countries} ${data.countries === 1 ? "country" : "countries"}`}
         </p>
-        <div className="fan-map mt-8 overflow-hidden rounded-lg border border-border bg-card">
+      }
+      stage={
+        <div className="fan-map h-full w-full bg-card">
           <ClientOnly fallback={<MapPlaceholder />}>
             <Suspense fallback={<MapPlaceholder />}>
               <FanMapCanvas groups={data.groups} />
             </Suspense>
           </ClientOnly>
         </div>
+      }
+    >
+      <div className="mx-auto max-w-6xl px-6 pb-24 pt-4 md:px-12">
         {countries.length > 0 && (
-          <ul aria-label="Fans by country" className="mt-10 grid border-t border-border sm:grid-cols-2 lg:grid-cols-3">
+          <ul aria-label="Fans by country" className="grid border-t border-border sm:grid-cols-2 lg:grid-cols-3">
             {countries.map(([country, count]) => (
               <li key={country} className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 border-b border-border py-4 sm:pr-8">
                 <span className="truncate text-foreground">{country}</span>
