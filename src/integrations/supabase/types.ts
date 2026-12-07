@@ -210,6 +210,40 @@ export type Database = {
         }
         Relationships: []
       }
+      fan_pins: {
+        Row: {
+          city: string | null
+          country: string
+          country_code: string
+          created_at: string
+          id: string
+          latitude: number
+          longitude: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string | null
+          country: string
+          country_code: string
+          created_at?: string
+          id?: string
+          latitude: number
+          longitude: number
+          updated_at?: string
+        }
+        Update: {
+          city?: string | null
+          country?: string
+          country_code?: string
+          created_at?: string
+          id?: string
+          latitude?: number
+          longitude?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
           created_at: string
