@@ -12,3 +12,5 @@
 - [x] All site wording, testimonials, Explore tiles, credits and streaming/social links editable in the admin.
 - [x] SEO tab in the admin with a search title and description for every page.
 - [ ] Sitemap for search engines — waits on the site being published (or a custom domain), so it lists the real address.
+- [x] Fan map page: automatic city-level pin on join with an opt-out box, admin tab to remove pins, editable wording and search text.
+- [ ] Confirm automatic city detection on the live site — waits on the site being published; until then pins use the country typed in the Join form.

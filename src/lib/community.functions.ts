@@ -12,6 +12,11 @@ export const joinCommunity = createServerFn({ method: 'POST' })
     });
     // Never reveal whether an email is already on the list or overwrite an existing profile.
     if (error && error.code !== '23505') return { ok: false };
+    // Only a brand-new member adds a pin, so joining twice never doubles a city.
+    if (!error) {
+      const { dropFanPin } = await import('./fan-pins.server');
+      await dropFanPin(data.onMap, data.country);
+    }
     return { ok: true };
   });
 

@@ -1,0 +1,66 @@
+import { useEffect, useRef, useState } from "react";
+import { Map as MapLibreMap, NavigationControl, Popup, setWorkerUrl } from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import { placeName, type PinGroup } from "@/lib/fan-location";
+
+// Free, keyless dark map style from OpenFreeMap (OpenStreetMap data). Its credit shows in the map corner.
+const STYLE = "https://tiles.openfreemap.org/styles/dark";
+
+export default function FanMapCanvas({ groups }: { groups: PinGroup[] }) {
+  const container = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const el = container.current;
+    if (!el) return;
+    let map: MapLibreMap;
+    try {
+      setWorkerUrl(workerUrl);
+      // Cooperative gestures: the page keeps scrolling over the map; Ctrl/⌘ + wheel or two fingers zoom it.
+      map = new MapLibreMap({ container: el, style: STYLE, center: [10, 15], zoom: 1.2, maxZoom: 9, cooperativeGestures: true });
+    } catch {
+      setFailed(true);
+      return;
+    }
+    map.addControl(new NavigationControl({ showCompass: false }), "top-right");
+    map.on("load", () => {
+      map.addSource("fans", {
+        type: "geojson",
+        data: {
+          type: "FeatureCollection",
+          features: groups.map((group) => ({
+            type: "Feature" as const,
+            geometry: { type: "Point" as const, coordinates: [group.longitude, group.latitude] },
+            properties: { place: placeName(group), count: group.count },
+          })),
+        },
+      });
+      map.addLayer({
+        id: "fan-glow", type: "circle", source: "fans",
+        paint: { "circle-radius": ["interpolate", ["linear"], ["get", "count"], 1, 14, 50, 34], "circle-color": "#ffffff", "circle-opacity": 0.14 },
+      });
+      map.addLayer({
+        id: "fan-pins", type: "circle", source: "fans",
+        paint: {
+          "circle-radius": ["interpolate", ["linear"], ["get", "count"], 1, 6, 50, 18],
+          "circle-color": "#ffffff", "circle-stroke-color": "#000000", "circle-stroke-width": 1.5,
+        },
+      });
+      map.on("click", "fan-pins", (event) => {
+        const feature = event.features?.[0];
+        if (!feature) return;
+        const count = Number(feature.properties["count"]);
+        // setText, not setHTML: place names are shown as plain text.
+        new Popup({ closeButton: false }).setLngLat(event.lngLat)
+          .setText(`${String(feature.properties["place"])} · ${count} ${count === 1 ? "fan" : "fans"}`).addTo(map);
+      });
+      map.on("mouseenter", "fan-pins", () => { map.getCanvas().style.cursor = "pointer"; });
+      map.on("mouseleave", "fan-pins", () => { map.getCanvas().style.cursor = ""; });
+    });
+    return () => map.remove();
+  }, [groups]);
+
+  if (failed) return <p className="grid h-full place-items-center px-6 text-center text-muted-foreground">The map cannot be shown in this browser. The list below shows where fans are.</p>;
+  return <div ref={container} className="h-full w-full" role="region" aria-label="World map of fan locations" />;
+}

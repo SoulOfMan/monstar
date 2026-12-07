@@ -6,6 +6,7 @@ export const navLinks = [
   { to: "/tips", label: "Tips" },
   { to: "/motivation", label: "Motivation" },
   { to: "/bio", label: "Bio" },
+  { to: "/fan-map", label: "Fan map" },
   { to: "/join", label: "Join" },
 ] as const;
 

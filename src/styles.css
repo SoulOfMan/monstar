@@ -283,3 +283,8 @@ body { font-family: var(--font-sans); }
 .hero-socials { margin-left: auto; }
 @media (max-width: 639px) { .hero-socials { margin-left: 0; width: 100%; } .hero-socials .social-link { width: 38px; height: 38px; } }
 @media (prefers-reduced-motion: reduce) { .social-link { transition: none; } .social-link:hover { transform: none; } }
+
+/* Fan map: the map needs an explicit height, and its pop-up and controls follow the site's dark look. */
+.fan-map { height: min(70vh, 620px); min-height: 360px; }
+.fan-map .maplibregl-popup-content { background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 14px; }
+.fan-map .maplibregl-popup-tip { display: none; }

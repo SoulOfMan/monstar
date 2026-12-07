@@ -37,6 +37,7 @@ export const exploreDestinations = [
   { value: "/tips", label: "Tips — all", to: "/tips", hash: "" },
   { value: "/motivation", label: "Music motivation", to: "/motivation", hash: "" },
   { value: "/bio", label: "Bio", to: "/bio", hash: "" },
+  { value: "/fan-map", label: "Fan map", to: "/fan-map", hash: "" },
   { value: "/join", label: "Join", to: "/join", hash: "" },
 ] as const;
 
@@ -80,7 +81,7 @@ export const settingsGroups = [
     { key: "downloads_samples_description", label: "Samples description" },
     { key: "downloads_presets_description", label: "Presets description" },
   ] },
-  { title: "Tutorials, Tips, Motivation and Join pages", fields: [
+  { title: "Tutorials, Tips, Motivation, Join and Fan map pages", fields: [
     { key: "tutorials_intro", label: "Tutorials intro", long: true },
     { key: "tips_intro", label: "Tips intro", long: true },
     { key: "tips_music_intro", label: "Music tips line" },
@@ -89,12 +90,14 @@ export const settingsGroups = [
     { key: "tips_networking_intro", label: "Networking line" },
     { key: "motivation_intro", label: "Motivation intro", long: true },
     { key: "join_intro", label: "Join intro", long: true },
+    { key: "fanmap_intro", label: "Fan map intro", long: true },
+    { key: "fanmap_button", label: "Fan map button" },
   ] },
 ] as const satisfies readonly { title: string; fields: readonly { key: string; label: string; hint?: string; long?: boolean }[] }[];
 
 // What search engines and link previews show for each page.
 const seoPages = [["home", "Home page", "seo"], ["downloads", "Downloads", "seo_downloads"], ["tutorials", "Tutorials", "seo_tutorials"], ["tips", "Tips", "seo_tips"],
-  ["motivation", "Motivation", "seo_motivation"], ["bio", "Bio", "seo_bio"], ["join", "Join", "seo_join"]] as const;
+  ["motivation", "Motivation", "seo_motivation"], ["bio", "Bio", "seo_bio"], ["join", "Join", "seo_join"], ["fanmap", "Fan map", "seo_fanmap"]] as const;
 export const seoGroups = seoPages.map(([, title, prefix]) => ({
   title,
   fields: [

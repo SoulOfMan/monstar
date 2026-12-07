@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { entryKinds } from "./admin-schema";
+import { groupPins, type FanPin } from "./fan-location";
 
 export const listEntries = createServerFn({ method: "GET" })
   .inputValidator(z.object({ kind: z.enum(entryKinds) }))
@@ -35,4 +36,19 @@ export const getSiteContent = createServerFn({ method: "GET" }).handler(async ()
     credits: of("credit").map((entry) => entry.title),
     socials: of("social"),
   };
+});
+
+export const listFanPins = createServerFn({ method: "GET" }).handler(async () => {
+  const { publicDatabase } = await import("./database.server");
+  const db = publicDatabase();
+  const pins: FanPin[] = [];
+  // Read in pages: one request returns at most 1000 rows.
+  for (let page = 0; page < 20; page += 1) {
+    const { data, error } = await db.from("fan_pins").select("city, country, country_code, latitude, longitude")
+      .order("created_at").range(page * 1000, page * 1000 + 999);
+    if (error) throw new Error("The fan map is temporarily unavailable. Please try again.");
+    pins.push(...data);
+    if (data.length < 1000) break;
+  }
+  return { groups: groupPins(pins), fans: pins.length, countries: new Set(pins.map((pin) => pin.country_code)).size };
 });

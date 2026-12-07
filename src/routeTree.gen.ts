@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BioRouteImport } from './routes/bio'
 import { Route as DownloadsRouteImport } from './routes/downloads'
+import { Route as FanMapRouteImport } from './routes/fan-map'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as MotivationRouteImport } from './routes/motivation'
 import { Route as TipsRouteImport } from './routes/tips'
@@ -42,6 +43,11 @@ const BioRoute = BioRouteImport.update({
 const DownloadsRoute = DownloadsRouteImport.update({
   id: '/downloads',
   path: '/downloads',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FanMapRoute = FanMapRouteImport.update({
+  id: '/fan-map',
+  path: '/fan-map',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JoinRoute = JoinRouteImport.update({
@@ -75,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/bio': typeof BioRoute
   '/downloads': typeof DownloadsRoute
+  '/fan-map': typeof FanMapRoute
   '/join': typeof JoinRoute
   '/motivation': typeof MotivationRoute
   '/tips': typeof TipsRoute
@@ -86,6 +93,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/bio': typeof BioRoute
   '/downloads': typeof DownloadsRoute
+  '/fan-map': typeof FanMapRoute
   '/join': typeof JoinRoute
   '/motivation': typeof MotivationRoute
   '/tips': typeof TipsRoute
@@ -99,6 +107,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/bio': typeof BioRoute
   '/downloads': typeof DownloadsRoute
+  '/fan-map': typeof FanMapRoute
   '/join': typeof JoinRoute
   '/motivation': typeof MotivationRoute
   '/tips': typeof TipsRoute
@@ -112,6 +121,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/bio'
     | '/downloads'
+    | '/fan-map'
     | '/join'
     | '/motivation'
     | '/tips'
@@ -123,6 +133,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/bio'
     | '/downloads'
+    | '/fan-map'
     | '/join'
     | '/motivation'
     | '/tips'
@@ -135,6 +146,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/bio'
     | '/downloads'
+    | '/fan-map'
     | '/join'
     | '/motivation'
     | '/tips'
@@ -148,6 +160,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BioRoute: typeof BioRoute
   DownloadsRoute: typeof DownloadsRoute
+  FanMapRoute: typeof FanMapRoute
   JoinRoute: typeof JoinRoute
   MotivationRoute: typeof MotivationRoute
   TipsRoute: typeof TipsRoute
@@ -189,6 +202,13 @@ declare module '@tanstack/react-router' {
       path: '/downloads'
       fullPath: '/downloads'
       preLoaderRoute: typeof DownloadsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fan-map': {
+      id: '/fan-map'
+      path: '/fan-map'
+      fullPath: '/fan-map'
+      preLoaderRoute: typeof FanMapRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/join': {
@@ -246,6 +266,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BioRoute: BioRoute,
   DownloadsRoute: DownloadsRoute,
+  FanMapRoute: FanMapRoute,
   JoinRoute: JoinRoute,
   MotivationRoute: MotivationRoute,
   TipsRoute: TipsRoute,

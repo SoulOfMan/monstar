@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DownloadsPanel } from "@/components/admin/downloads-panel";
 import { EntriesPanel } from "@/components/admin/entries-panel";
+import { PinsPanel } from "@/components/admin/pins-panel";
 import { SettingsPanel } from "@/components/admin/settings-panel";
 import { SignupsPanel } from "@/components/admin/signups-panel";
 import { SiteBrand } from "@/components/site/site-nav";
@@ -12,7 +13,7 @@ import { getAdminData } from "@/lib/admin.functions";
 import { seoGroups, settingsGroups } from "@/lib/admin-schema";
 
 const adminQuery = queryOptions({ queryKey: ["admin"], queryFn: () => getAdminData() });
-const tabs = ["downloads", "tutorials", "tips", "motivation", "testimonials", "explore", "credits", "links", "text", "seo", "community"] as const;
+const tabs = ["downloads", "tutorials", "tips", "motivation", "testimonials", "explore", "credits", "links", "text", "seo", "fans", "community"] as const;
 type Tab = (typeof tabs)[number];
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -94,6 +95,7 @@ function Admin() {
           <TabsTrigger value="links">Streaming &amp; social</TabsTrigger>
           <TabsTrigger value="text">Site text</TabsTrigger>
           <TabsTrigger value="seo">SEO</TabsTrigger>
+          <TabsTrigger value="fans">Fan map</TabsTrigger>
           <TabsTrigger value="community">Community</TabsTrigger>
         </TabsList>
         <TabsContent value="downloads" className="mt-8"><DownloadsPanel downloads={data.downloads} /></TabsContent>
@@ -106,6 +108,7 @@ function Admin() {
         <TabsContent value="links" className="mt-8"><EntriesPanel kind="social" entries={data.entries} /></TabsContent>
         <TabsContent value="text" className="mt-8"><SettingsPanel settings={data.settings} groups={settingsGroups} intro="The wording on every page. Change any box and save; an empty box hides that line." saveLabel="Save site text" /></TabsContent>
         <TabsContent value="seo" className="mt-8"><SettingsPanel settings={data.settings} groups={seoGroups} intro="How each page appears in Google and when a link is shared. Clear, specific wording helps the right people find you." saveLabel="Save SEO" /></TabsContent>
+        <TabsContent value="fans" className="mt-8"><PinsPanel pins={data.pins} /></TabsContent>
         <TabsContent value="community" className="mt-8"><SignupsPanel signups={data.signups} total={data.signupTotal} /></TabsContent>
       </Tabs>
     </AdminFrame>

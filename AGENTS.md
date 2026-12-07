@@ -45,3 +45,5 @@ use the editor.
 - Admin access comes only from user_roles, granted by a database trigger to confirmed emails in admin_allowlist; never grant it from app code or user-editable data.
 - Download files upload from the browser straight to private storage through a signed upload link issued after the admin check, under a path prefixed by the listing id, so large files never pass through the server.
 - No generated auth attacher exists for this user-managed backend: src/lib/auth-attacher.ts supplies the bearer token and is registered in src/start.ts functionMiddleware.
+- Fan map pins live in fan_pins with no personal fields and no link to sign-ups; the server derives the location from the hosting's visitor data (falling back to the typed country), rounds it to one decimal and inserts it, so a browser can never choose or sharpen a pin. Rules are pure functions in src/lib/fan-location.ts.
+- The map library is browser-only: it is imported only by src/components/site/fan-map-canvas.tsx, loaded with React.lazy behind ClientOnly, and the page keeps a text list of countries so it still works where the map cannot draw.

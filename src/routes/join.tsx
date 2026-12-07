@@ -25,7 +25,7 @@ function Join() {
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
-    const parsed = signupSchema.safeParse({ ...Object.fromEntries(form), audience: form.get('role') });
+    const parsed = signupSchema.safeParse({ ...Object.fromEntries(form), audience: form.get('role'), onMap: form.get('onMap') === 'on' });
     setSent(false);
     setError('');
     if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? 'Check your details.'); return; }
@@ -79,6 +79,10 @@ function Join() {
           </label>
           <div className="sm:col-span-2">
             <label className="hidden" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+            <label className="mb-5 flex items-start gap-3 text-sm text-foreground">
+              <input name="onMap" type="checkbox" defaultChecked className="mt-0.5 size-4 accent-primary" />
+              <span>Put my city on the fan map <span className="text-muted-foreground">— only your city and country are shown, never your name.</span></span>
+            </label>
             <p className="mb-5 text-sm text-muted-foreground">By joining, you agree to receive MonStar updates. Phone, country and social link are optional.</p>
             <Button
               type="submit"

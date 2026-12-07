@@ -5,6 +5,9 @@ import {
   idSchema, moveSchema, ownsStoragePath, publishSchema, settingsSchema, storagePathFor, uploadSchema,
 } from "./admin-schema";
 
+import { groupPins } from "./fan-location";
+import { z } from "zod";
+
 const denied = { ok: false as const, message: "This account does not have admin access." };
 const failed = (message: string) => ({ ok: false as const, message });
 
@@ -15,15 +18,16 @@ export const getAdminData = createServerFn({ method: "GET" })
     const email = typeof context.claims["email"] === "string" ? context.claims["email"] : "";
     if (!(await isAdmin(context.supabase, context.userId))) return { allowed: false as const, email };
     const db = context.supabase;
-    const [resources, files, events, entries, signups, settings] = await Promise.all([
+    const [resources, files, events, entries, signups, settings, pins] = await Promise.all([
       db.from("download_resources").select("id, category, title, detail, published").order("created_at", { ascending: false }),
       db.from("download_files").select("resource_id, storage_path"),
       db.from("download_events").select("resource_id").order("created_at", { ascending: false }).limit(1000),
       db.from("content_entries").select("id, kind, section, label, title, body, steps, link, published").order("position").order("created_at"),
       db.from("community_signups").select("id, name, email, audience, phone, country, social, created_at", { count: "exact" }).order("created_at", { ascending: false }).limit(500),
       db.from("site_settings").select("key, value"),
+      db.from("fan_pins").select("city, country, country_code, latitude, longitude").order("created_at", { ascending: false }).limit(1000),
     ]);
-    if (resources.error || files.error || events.error || entries.error || signups.error || settings.error) throw new Error("Unable to load the admin area.");
+    if (resources.error || files.error || events.error || entries.error || signups.error || settings.error || pins.error) throw new Error("Unable to load the admin area.");
     const fileByResource = new Map(files.data.map((file) => [file.resource_id, fileNameFromPath(file.storage_path)]));
     const counts = new Map<string, number>();
     for (const event of events.data) counts.set(event.resource_id, (counts.get(event.resource_id) ?? 0) + 1);
@@ -36,6 +40,7 @@ export const getAdminData = createServerFn({ method: "GET" })
         downloadCount: counts.get(resource.id) ?? 0,
       })),
       entries: entries.data,
+      pins: groupPins(pins.data),
       settings: Object.fromEntries(settings.data.map((row) => [row.key, row.value])) as Record<string, string>,
       signups: signups.data,
       signupTotal: signups.count ?? signups.data.length,
@@ -199,5 +204,16 @@ export const saveSettings = createServerFn({ method: "POST" })
     if (rows.length === 0) return { ok: true as const };
     const { error } = await context.supabase.from("site_settings").upsert(rows);
     if (error) return failed("Could not save the site text.");
+    return { ok: true as const };
+  });
+
+export const deleteFanPins = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180) }))
+  .handler(async ({ data, context }) => {
+    const { isAdmin } = await import("./admin.server");
+    if (!(await isAdmin(context.supabase, context.userId))) return denied;
+    const { error } = await context.supabase.from("fan_pins").delete().eq("latitude", data.latitude).eq("longitude", data.longitude);
+    if (error) return failed("Could not remove this pin.");
     return { ok: true as const };
   });

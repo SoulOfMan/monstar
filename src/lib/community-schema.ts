@@ -6,6 +6,7 @@ export const signupSchema = z.object({
   phone: z.string().trim().max(40).default(''),
   country: z.string().trim().max(100).default(''),
   social: z.string().trim().max(300).default(''),
+  onMap: z.boolean().default(true),
   website: z.string().max(0, 'Unable to submit.').default(''),
 });
 export const downloadSchema = signupSchema.extend({ resourceId: z.string().uuid() });
