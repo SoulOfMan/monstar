@@ -16,11 +16,16 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const credits = [
-  { year: "2026", title: "Neon Skyline", role: "Producer · Writer", artist: "Kaya Rhodes" },
-  { year: "2025", title: "After Hours Static", role: "Producer", artist: "JVLN" },
-  { year: "2025", title: "Glass City", role: "Songwriter", artist: "Mira Sol" },
-  { year: "2024", title: "Reflections", role: "Producer · Mix", artist: "Odell Grey" },
+const artists = [
+  "Fireboy DML",
+  "Davido",
+  "Reminisce",
+  "Wande Coal",
+  "Peruzzi",
+  "9ice",
+  "Terry Apala",
+  "Zinoleesky",
+  "Portable",
 ];
 
 const services = [
@@ -151,19 +156,20 @@ function Index() {
 
       <section id="work" className="mx-auto max-w-6xl px-6 py-32 md:px-12">
         <h2 className="font-display mb-12 text-6xl md:text-7xl">Selected work</h2>
-        <ul>
-          {credits.map((c) => (
+        <p className="mb-12 max-w-xl text-muted-foreground">
+          Production and recording credits include:
+        </p>
+        <ul className="grid md:grid-cols-2">
+          {artists.map((a, i) => (
             <li
-              key={c.title}
-              className="group grid grid-cols-[4rem_minmax(0,1fr)] items-baseline gap-4 border-t border-border py-8 md:grid-cols-[6rem_minmax(0,1fr)_14rem_12rem]"
+              key={a}
+              className="group flex items-baseline gap-5 border-t border-border py-6 md:odd:border-r md:odd:pr-8 md:even:border-l md:even:pl-8"
             >
-              <span className="text-sm text-muted-foreground">{c.year}</span>
-              <span className="font-display truncate text-4xl transition-colors group-hover:text-primary md:text-5xl">
-                {c.title}
+              <span className="text-sm tabular-nums text-muted-foreground">
+                {String(i + 1).padStart(2, "0")}
               </span>
-              <span className="col-start-2 text-muted-foreground md:col-start-auto">{c.artist}</span>
-              <span className="col-start-2 text-sm uppercase tracking-[0.2em] text-primary md:col-start-auto md:text-right">
-                {c.role}
+              <span className="font-display truncate text-4xl transition-colors group-hover:text-primary md:text-5xl">
+                {a}
               </span>
             </li>
           ))}
