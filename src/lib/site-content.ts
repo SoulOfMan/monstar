@@ -132,3 +132,12 @@ export const motivation = [
   { t: "Stay a student.", d: "The moment you think you know it all is the moment your music stops growing." },
   { t: "Be easy to work with.", d: "Talent opens the door. Reliability keeps you in the room." },
 ];
+
+export type Testimonial = { quote: string; name: string; role: string };
+
+// SAMPLE entries with invented names: replace with real quotes when the owner supplies them.
+export const testimonials: Testimonial[] = [
+  { quote: "He heard the record before I finished humming it. The beat was done the same night.", name: "Tobi A.", role: "Artist, Lagos" },
+  { quote: "My vocals finally sit where they should. The mix made the whole song feel expensive.", name: "Kemi O.", role: "Singer-songwriter" },
+  { quote: "The drum pack changed my bounce overnight. Every kick is ready to use.", name: "Dre Sounds", role: "Producer" },
+];

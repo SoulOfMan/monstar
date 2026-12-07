@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteBrand, SiteFooter, SiteNav } from "@/components/site/site-nav";
-import { credits as artists } from "@/lib/site-content";
+import { credits as artists, testimonials } from "@/lib/site-content";
 import { useEffect, useRef, useState } from "react";
 import heroVideo from "@/assets/monstar_hero_v2.mp4.asset.json";
 import monstarLogo from "@/assets/monstar-logo.png.asset.json";
@@ -252,6 +252,27 @@ function Index() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section id="testimonials" className="border-t border-border">
+        <div className="mx-auto max-w-6xl px-6 py-32 md:px-12">
+          <p className="mb-4 text-sm uppercase tracking-[0.35em] text-primary">Word from the studio</p>
+          <h2 className="font-display mb-12 text-6xl md:text-7xl">Testimonials</h2>
+          <ul className="grid gap-6 md:grid-cols-3">
+            {testimonials.map((t) => (
+              <li key={t.name}>
+                <figure className="flex h-full flex-col rounded-lg border border-border bg-card p-8">
+                  <span className="font-display text-6xl leading-none text-primary" aria-hidden="true">“</span>
+                  <blockquote className="mt-2 flex-1 text-lg leading-relaxed text-foreground">{t.quote}</blockquote>
+                  <figcaption className="mt-8 border-t border-border pt-5">
+                    <span className="font-display block text-2xl">{t.name}</span>
+                    <span className="mt-1 block text-sm text-muted-foreground">{t.role}</span>
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <section id="contact" className="relative overflow-hidden px-6 py-40 text-center md:px-12">
