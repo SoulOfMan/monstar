@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Hero video is re-encoded with every frame a keyframe (ffmpeg -g 1) so scroll-scrubbing currentTime stays smooth; re-encode the same way if replaced.
+- Keep the hero logo as a transparent CDN asset driven by the existing scroll progress so the emblem and opening title leave together without a separate animation loop.

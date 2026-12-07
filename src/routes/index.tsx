@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import heroVideo from "@/assets/monstar_hero_v2.mp4.asset.json";
+import monstarLogo from "@/assets/monstar-logo.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -97,6 +98,20 @@ function ScrollHero() {
             <a href="#contact" className="hover:text-primary">Contact</a>
           </nav>
         </header>
+        <div
+          className="pointer-events-none absolute bottom-[24%] right-0 flex justify-center md:bottom-auto md:right-[8%] md:top-[12%]"
+          style={{ opacity: 1 - titleOut, transform: `translateY(${-titleOut * 100}px) rotate(${-titleOut * 12}deg) scale(${1 - titleOut * 0.15})` }}
+        >
+          <img
+            src={monstarLogo.url}
+            alt=""
+            aria-hidden="true"
+            width={500}
+            height={500}
+            fetchPriority="high"
+            className="hero-logo h-auto max-h-[46svh] w-[160px] object-contain md:w-[440px]"
+          />
+        </div>
         <div
           className="absolute inset-x-0 bottom-0 px-6 pb-16 md:px-12"
           style={{ opacity: 1 - titleOut, transform: `translateY(${-titleOut * 80}px)` }}

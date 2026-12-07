@@ -167,3 +167,7 @@ body { font-family: var(--font-sans); }
 }
 @utility text-glow { text-shadow: 0 0 40px color-mix(in oklab, var(--primary) 70%, transparent); }
 @utility shadow-glow { box-shadow: 0 10px 40px -8px color-mix(in oklab, var(--primary) 70%, transparent); }
+
+.hero-logo {
+  filter: drop-shadow(0 4px 18px color-mix(in oklab, var(--background) 75%, transparent));
+}
