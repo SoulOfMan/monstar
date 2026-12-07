@@ -1,4 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { SiteBrand, SiteFooter, SiteNav } from "@/components/site/site-nav";
+import { credits as artists } from "@/lib/site-content";
 import { useEffect, useRef, useState } from "react";
 import heroVideo from "@/assets/monstar_hero_v2.mp4.asset.json";
 import monstarLogo from "@/assets/monstar-logo.png.asset.json";
@@ -17,17 +19,20 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const artists = [
-  "Fireboy DML",
-  "Davido",
-  "Reminisce",
-  "Wande Coal",
-  "Peruzzi",
-  "9ice",
-  "Terry Apala",
-  "Zinoleesky",
-  "Portable",
-];
+const explore = [
+  { to: "/downloads", hash: "beats", t: "Beats", d: "For artists — ready to write to." },
+  { to: "/downloads", hash: "instrumentals", t: "Instrumentals", d: "Perform, freestyle or listen." },
+  { to: "/downloads", hash: "packs", t: "Producer packs", d: "Drum kits and loop packs." },
+  { to: "/downloads", hash: "samples", t: "Samples", d: "One-shots, melodies and textures." },
+  { to: "/downloads", hash: "presets", t: "Presets", d: "Synth and vocal-chain sounds." },
+  { to: "/tutorials", hash: "", t: "Tutorials", d: "Step-by-step walkthroughs." },
+  { to: "/tips", hash: "music", t: "Music tips", d: "Habits that lift every record." },
+  { to: "/tips", hash: "recording", t: "Recording tips", d: "Get it right at the mic." },
+  { to: "/tips", hash: "creating", t: "Creating tips", d: "Start ideas and finish them." },
+  { to: "/tips", hash: "networking", t: "Networking", d: "Music moves through people." },
+  { to: "/motivation", hash: "", t: "Music motivation", d: "For the hard studio days." },
+  { to: "/bio", hash: "", t: "Bio", d: "Who MonStar is and his credits." },
+] as const;
 
 const services = [
   { n: "01", t: "Production", d: "Full records from first chord to final bounce — drums, synths, arrangement." },
@@ -108,13 +113,9 @@ function ScrollHero() {
           style={{ transform: `scale(${1 + p * 0.15})` }}
         />
         <div className="absolute inset-0 bg-hero-shade" />
-        <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-6 py-6 md:px-12">
-          <span className="font-display text-2xl tracking-wide">MON<span className="text-primary">★</span>STAR</span>
-          <nav className="hidden gap-8 text-sm uppercase tracking-[0.2em] text-foreground/80 md:flex">
-            <a href="#about" className="hover:text-primary">About</a>
-            <a href="#work" className="hover:text-primary">Work</a>
-            <a href="#contact" className="hover:text-primary">Contact</a>
-          </nav>
+        <header className="absolute inset-x-0 top-0 z-10 flex flex-col gap-3 px-6 py-6 md:flex-row md:items-center md:justify-between md:px-12">
+          <SiteBrand />
+          <SiteNav />
         </header>
         <div
           className="pointer-events-none absolute bottom-[24%] right-0 flex justify-center md:bottom-auto md:right-[8%] md:top-[12%]"
@@ -193,6 +194,32 @@ function Index() {
         </div>
       </section>
 
+      <section id="explore" className="mx-auto max-w-6xl px-6 pb-32 md:px-12">
+        <p className="mb-4 text-sm uppercase tracking-[0.35em] text-primary">For artists, producers & fans</p>
+        <h2 className="font-display mb-12 text-6xl md:text-7xl">Explore</h2>
+        <ul className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+          {explore.map((e, i) => (
+            <li key={e.t} className="bg-background">
+              <Link
+                to={e.to}
+                {...(e.hash ? { hash: e.hash } : {})}
+                className="group block h-full p-8 transition-colors hover:bg-card"
+              >
+                <span className="text-sm tabular-nums text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="font-display mt-4 text-3xl transition-colors group-hover:text-primary">{e.t}</h3>
+                <p className="mt-3 text-sm text-muted-foreground">{e.d}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Link
+          to="/join"
+          className="mt-10 inline-block rounded-full border border-primary px-8 py-3 text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+        >
+          Join the community
+        </Link>
+      </section>
+
       <section className="border-y border-border">
         <div className="mx-auto grid max-w-6xl md:grid-cols-3">
           {services.map((s) => (
@@ -241,14 +268,7 @@ function Index() {
         </div>
       </section>
 
-      <footer className="flex flex-col items-center justify-between gap-4 border-t border-border px-6 py-8 text-sm text-muted-foreground md:flex-row md:px-12">
-        <span>© 2026 MonStar</span>
-        <div className="flex gap-6">
-          <a href="#" className="hover:text-primary">Instagram</a>
-          <a href="#" className="hover:text-primary">Spotify</a>
-          <a href="#" className="hover:text-primary">YouTube</a>
-        </div>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

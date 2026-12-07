@@ -32,3 +32,5 @@ use the editor.
 - Hero video is re-encoded with every frame a keyframe (ffmpeg -g 1) so scroll-scrubbing currentTime stays smooth; re-encode the same way if replaced.
 - Keep the hero logo as a transparent CDN asset driven by the existing scroll progress so the emblem and opening title leave together without a separate animation loop.
 - Reveal the hero after its video has a decoded frame, checking cached readiness as well as media events; dismiss the logo preloader on errors or a bounded timeout so loading cannot block navigation indefinitely.
+- Editorial content (nav links, credits, download catalogue, tips, tutorials) lives in src/lib/site-content.ts and pages render from it, so adding an item never touches page layout.
+- Each section a visitor opens (downloads, tutorials, tips, motivation, bio, join) is its own route wrapped in PageShell; the home page only links to them, so each is shareable and indexable.
