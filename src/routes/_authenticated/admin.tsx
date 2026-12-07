@@ -4,13 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DownloadsPanel } from "@/components/admin/downloads-panel";
 import { EntriesPanel } from "@/components/admin/entries-panel";
+import { SettingsPanel } from "@/components/admin/settings-panel";
 import { SignupsPanel } from "@/components/admin/signups-panel";
 import { SiteBrand } from "@/components/site/site-nav";
 import { supabase } from "@/integrations/supabase/client";
 import { getAdminData } from "@/lib/admin.functions";
 
 const adminQuery = queryOptions({ queryKey: ["admin"], queryFn: () => getAdminData() });
-const tabs = ["downloads", "tutorials", "tips", "motivation", "community"] as const;
+const tabs = ["downloads", "tutorials", "tips", "motivation", "testimonials", "explore", "credits", "links", "text", "community"] as const;
 type Tab = (typeof tabs)[number];
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -74,7 +75,7 @@ function Admin() {
     <AdminFrame email={data.email}>
       <h1 className="font-display text-6xl leading-[0.9] md:text-7xl">Manage content</h1>
       <p className="mt-4 text-muted-foreground">
-        {data.downloads.length} downloads ({live} on site) · {data.entries.length} tutorials, tips and quotes · {data.signupTotal} community members
+        {data.downloads.length} downloads ({live} on site) · {data.signupTotal} community members
       </p>
       <Tabs
         value={tab ?? "downloads"}
@@ -86,12 +87,22 @@ function Admin() {
           <TabsTrigger value="tutorials">Tutorials</TabsTrigger>
           <TabsTrigger value="tips">Tips</TabsTrigger>
           <TabsTrigger value="motivation">Motivation</TabsTrigger>
+          <TabsTrigger value="testimonials">Testimonials</TabsTrigger>
+          <TabsTrigger value="explore">Explore</TabsTrigger>
+          <TabsTrigger value="credits">Credits</TabsTrigger>
+          <TabsTrigger value="links">Streaming &amp; social</TabsTrigger>
+          <TabsTrigger value="text">Site text</TabsTrigger>
           <TabsTrigger value="community">Community</TabsTrigger>
         </TabsList>
         <TabsContent value="downloads" className="mt-8"><DownloadsPanel downloads={data.downloads} /></TabsContent>
         <TabsContent value="tutorials" className="mt-8"><EntriesPanel kind="tutorial" entries={data.entries} /></TabsContent>
         <TabsContent value="tips" className="mt-8"><EntriesPanel kind="tip" entries={data.entries} /></TabsContent>
         <TabsContent value="motivation" className="mt-8"><EntriesPanel kind="motivation" entries={data.entries} /></TabsContent>
+        <TabsContent value="testimonials" className="mt-8"><EntriesPanel kind="testimonial" entries={data.entries} /></TabsContent>
+        <TabsContent value="explore" className="mt-8"><EntriesPanel kind="explore" entries={data.entries} /></TabsContent>
+        <TabsContent value="credits" className="mt-8"><EntriesPanel kind="credit" entries={data.entries} /></TabsContent>
+        <TabsContent value="links" className="mt-8"><EntriesPanel kind="social" entries={data.entries} /></TabsContent>
+        <TabsContent value="text" className="mt-8"><SettingsPanel settings={data.settings} /></TabsContent>
         <TabsContent value="community" className="mt-8"><SignupsPanel signups={data.signups} total={data.signupTotal} /></TabsContent>
       </Tabs>
     </AdminFrame>

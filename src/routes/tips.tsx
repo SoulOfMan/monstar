@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/site/page-shell";
+import { useSite } from "@/lib/site-query";
 import { tipGroups } from "@/lib/site-content";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { listEntries } from "@/lib/content.functions";
@@ -22,12 +23,13 @@ export const Route = createFileRoute("/tips")({
 });
 
 function Tips() {
+  const { text } = useSite();
   const { data: tips } = useSuspenseQuery(entriesQuery);
   return (
     <PageShell
       eyebrow="Learn"
       title="Tips"
-      intro="Practical advice on making music, recording, creating and meeting the right people."
+      intro={text("tips_intro")}
     >
       <nav aria-label="Tip topics" className="mx-auto flex max-w-6xl flex-wrap gap-3 px-6 md:px-12">
         {tipGroups.map((g) => (
@@ -49,7 +51,7 @@ function Tips() {
           >
             <div>
               <h2 className="font-display text-5xl">{g.title}</h2>
-              <p className="mt-4 text-muted-foreground">{g.intro}</p>
+              <p className="mt-4 text-muted-foreground">{text(`tips_${g.id}_intro`)}</p>
             </div>
             <ul className="grid gap-8 sm:grid-cols-2">
               {tips.filter((tip) => tip.section === g.id).map((tip) => (

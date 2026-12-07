@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/site/page-shell";
+import { useSite } from "@/lib/site-query";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { listEntries } from "@/lib/content.functions";
 
@@ -21,12 +22,13 @@ export const Route = createFileRoute("/tutorials")({
 });
 
 function Tutorials() {
+  const { text } = useSite();
   const { data: tutorials } = useSuspenseQuery(entriesQuery);
   return (
     <PageShell
       eyebrow="Learn"
       title="Tutorials"
-      intro="Short, step-by-step walkthroughs you can follow in one session."
+      intro={text("tutorials_intro")}
     >
       <div className="mx-auto grid max-w-6xl gap-6 px-6 pb-24 md:grid-cols-3 md:px-12">
         {tutorials.length === 0 && <p className="text-muted-foreground">New tutorials are on the way.</p>}

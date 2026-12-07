@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/site/page-shell";
+import { useSite } from "@/lib/site-query";
 import { downloadCategories } from "@/lib/site-content";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { listDownloads, unlockDownload } from "@/lib/community.functions";
@@ -26,6 +27,7 @@ export const Route = createFileRoute("/downloads")({
 });
 
 function Downloads() {
+  const { text } = useSite();
   const { data: resources } = useSuspenseQuery(downloadsQuery);
   const categories = downloadCategories.map(category => ({ ...category, items: resources.filter(item => item.category === category.id) }));
   const [selected, setSelected] = useState<string | null>(null);
@@ -49,7 +51,7 @@ function Downloads() {
     <PageShell
       eyebrow="Free downloads"
       title="Downloads"
-      intro="Beats and instrumentals for artists. Packs, samples and presets for producers."
+      intro={text("downloads_intro")}
     >
       <nav aria-label="Download categories" className="mx-auto flex max-w-6xl flex-wrap gap-3 px-6 md:px-12">
         {categories.map((c) => (
@@ -72,7 +74,7 @@ function Downloads() {
             <div>
               <p className="text-sm uppercase tracking-[0.3em] text-primary">{c.audience}</p>
               <h2 className="font-display mt-3 text-5xl">{c.title}</h2>
-              <p className="mt-4 text-muted-foreground">{c.description}</p>
+              <p className="mt-4 text-muted-foreground">{text(`downloads_${c.id}_description`)}</p>
             </div>
             {c.items.length === 0 ? (
               <div className="self-center rounded-lg border border-dashed border-border p-8 text-muted-foreground">

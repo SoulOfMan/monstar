@@ -4,23 +4,16 @@ import { HeroNav } from "@/components/site/hero-nav";
 import { ExploreSection } from "@/components/site/explore-section";
 import { Button } from "@/components/ui/button";
 import { ArrowDown, Play } from "lucide-react";
-import { testimonials } from "@/lib/site-content";
+import { SocialLinks } from "@/components/site/social-links";
+import { listNames, useSite } from "@/lib/site-query";
 import { useEffect, useRef, useState } from "react";
 import heroVideo from "@/assets/monstar_hero_v2.mp4.asset.json";
 import aboutClip from "@/assets/monstar_about.mp4.asset.json";
 import monstarLogo from "@/assets/monstar-logo.png.asset.json";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "MonStar — Afrobeats Artist, Producer & Mix/Master Engineer" },
-      { name: "description", content: "MonStar is an independent Afrobeats artist, producer and mix and master engineer whose credits span Fireboy DML, Davido, Wande Coal and more." },
-      { property: "og:title", content: "MonStar — Afrobeats Artist, Producer & Mix/Master Engineer" },
-      { property: "og:description", content: "Independent Afrobeats artist, producer and mix and master engineer. Production and recording credits include Fireboy DML, Davido, Reminisce, Wande Coal, Peruzzi, 9ice, Terry Apala, Zinoleesky and Portable." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  // Title and description come from the admin-managed site text set in the root route.
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Index,
 });
 
@@ -37,6 +30,8 @@ function scrub(v: HTMLVideoElement | null, q: number) {
 }
 
 function ScrollHero() {
+  const { text, credits } = useSite();
+  const beatLink = text("latest_beat_url");
   const wrap = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const aboutVideo = useRef<HTMLVideoElement>(null);
@@ -142,15 +137,22 @@ function ScrollHero() {
           className="hero-opening absolute inset-x-0 bottom-0"
           style={{ opacity: 1 - titleOut, visibility: titleOut > 0.99 ? "hidden" : "visible", transform: `translateY(${-titleOut * 80}px)` }}
         >
-          <p className="hero-role text-xs uppercase text-foreground md:text-sm">Producer · Songwriter</p>
-          <h1 className="hero-title font-display">MONSTAR</h1>
+          <p className="hero-role text-xs uppercase text-foreground md:text-sm">{text("hero_role")}</p>
+          <h1 className="hero-title font-display">{text("hero_title")}</h1>
           <div className="hero-actions flex flex-wrap items-center gap-3">
             <Button asChild className="hero-primary-action">
-              <Link to="/downloads" hash="packs">Explore sound kits</Link>
+              <Link to="/downloads" hash="packs">{text("hero_button")}</Link>
             </Button>
-            <Button variant="outline" disabled className="hero-listen-action" title="Waiting for MonStar’s latest beat">
-              <Play className="fill-current" /> Latest beat coming soon
-            </Button>
+            {beatLink ? (
+              <Button asChild variant="outline" className="hero-listen-action">
+                <a href={beatLink} target="_blank" rel="noreferrer"><Play className="fill-current" /> Listen to latest beat</a>
+              </Button>
+            ) : (
+              <Button variant="outline" disabled className="hero-listen-action" title="Waiting for MonStar’s latest beat">
+                <Play className="fill-current" /> Latest beat coming soon
+              </Button>
+            )}
+            <SocialLinks className="hero-socials" />
           </div>
         </div>
         <div
@@ -158,22 +160,22 @@ function ScrollHero() {
           style={{ opacity: tagIn, transform: `translateY(${(1 - tagIn) * 40}px) scale(${1 + cross * 0.3})` }}
         >
           <p className="font-display max-w-4xl text-5xl leading-none md:text-8xl">
-            The city is the <span className="text-primary text-glow">instrument.</span>
+            {text("hero_tagline")} <span className="text-primary text-glow">{text("hero_tagline_accent")}</span>
           </p>
         </div>
         <div className="about-copy pointer-events-none absolute inset-x-0 bottom-0">
           <div className="mx-auto max-w-6xl">
             <div className="max-w-2xl">
               <div style={rise(headIn)}>
-                <p className="mb-3 text-sm uppercase tracking-[0.35em] text-primary">Music</p>
-                <h2 className="font-display text-6xl md:text-8xl">About</h2>
+                <p className="mb-3 text-sm uppercase tracking-[0.35em] text-primary">{text("about_eyebrow")}</p>
+                <h2 className="font-display text-6xl md:text-8xl">{text("about_heading")}</h2>
               </div>
               <p className="mt-5 text-xl leading-snug text-foreground md:text-3xl" style={rise(leadIn)}>
-                MonStar is an independent Afrobeats artist, producer, and mix and master engineer.
+                {text("about_lead")}
               </p>
               <p className="about-credits mt-4 text-base leading-relaxed md:text-lg" style={rise(creditsIn)}>
-                His production and recording credits span well-known Nigerian acts, including{" "}
-                <span className="text-foreground">Fireboy DML, Davido, Reminisce, Wande Coal, Peruzzi, 9ice, Terry Apala, Zinoleesky and Portable</span>.
+                {text("about_credits_intro")}{" "}
+                <span className="text-foreground">{listNames(credits)}</span>.
               </p>
             </div>
           </div>
@@ -206,44 +208,49 @@ function ScrollHero() {
 }
 
 function Index() {
+  const { text, testimonials } = useSite();
+  const email = text("contact_email");
   return (
     <main className="bg-background text-foreground">
       <ScrollHero />
 
       <ExploreSection />
 
-      <section id="testimonials" className="border-t border-border">
+      {testimonials.length > 0 && <section id="testimonials" className="border-t border-border">
         <div className="mx-auto max-w-6xl px-6 py-32 md:px-12">
-          <p className="mb-4 text-sm uppercase tracking-[0.35em] text-primary">Word from the studio</p>
-          <h2 className="font-display mb-12 text-6xl md:text-7xl">Testimonials</h2>
+          <p className="mb-4 text-sm uppercase tracking-[0.35em] text-primary">{text("testimonials_eyebrow")}</p>
+          <h2 className="font-display mb-12 text-6xl md:text-7xl">{text("testimonials_heading")}</h2>
           <ul className="grid gap-6 md:grid-cols-3">
             {testimonials.map((t) => (
-              <li key={t.name}>
+              <li key={t.id}>
                 <figure className="flex h-full flex-col rounded-lg border border-border bg-card p-8">
                   <span className="font-display text-6xl leading-none text-primary" aria-hidden="true">“</span>
-                  <blockquote className="mt-2 flex-1 text-lg leading-relaxed text-foreground">{t.quote}</blockquote>
+                  <blockquote className="mt-2 flex-1 text-lg leading-relaxed text-foreground">{t.body}</blockquote>
                   <figcaption className="mt-8 border-t border-border pt-5">
-                    <span className="font-display block text-2xl">{t.name}</span>
-                    <span className="mt-1 block text-sm text-muted-foreground">{t.role}</span>
+                    <span className="font-display block text-2xl">{t.title}</span>
+                    {t.label && <span className="mt-1 block text-sm text-muted-foreground">{t.label}</span>}
                   </figcaption>
                 </figure>
               </li>
             ))}
           </ul>
         </div>
-      </section>
+      </section>}
 
       <section id="contact" className="relative overflow-hidden px-6 py-40 text-center md:px-12">
         <div className="absolute inset-0 bg-contact-glow" />
         <div className="relative">
-          <p className="text-sm uppercase tracking-[0.35em] text-primary">Bookings & collaborations</p>
-          <h2 className="font-display mt-6 text-6xl md:text-9xl">Let's make noise.</h2>
-          <a
-            href="mailto:hello@monstar.music"
-            className="mt-12 inline-block rounded-full bg-primary px-10 py-4 text-lg font-medium text-primary-foreground shadow-glow transition-transform hover:scale-105"
-          >
-            hello@monstar.music
-          </a>
+          <p className="text-sm uppercase tracking-[0.35em] text-primary">{text("contact_eyebrow")}</p>
+          <h2 className="font-display mt-6 text-6xl md:text-9xl">{text("contact_heading")}</h2>
+          {email && (
+            <a
+              href={`mailto:${email}`}
+              className="mt-12 inline-block rounded-full bg-primary px-10 py-4 text-lg font-medium text-primary-foreground shadow-glow transition-transform hover:scale-105"
+            >
+              {email}
+            </a>
+          )}
+          <SocialLinks className="mt-10 justify-center" />
         </div>
       </section>
 

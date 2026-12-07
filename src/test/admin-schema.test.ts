@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canPublishDownload, entrySchema, fileNameFromPath, ownsStoragePath, storagePathFor } from "@/lib/admin-schema";
+import { canPublishDownload, entrySchema, fileNameFromPath, ownsStoragePath, settingsSchema, storagePathFor } from "@/lib/admin-schema";
 
 const id = "3f2b0c1e-6a55-4a0e-9d0b-0c9f5a1b2c3d";
 
@@ -22,5 +22,22 @@ describe("admin content rules", () => {
     expect(entrySchema.safeParse({ kind: "tip", title: "Leave space", section: "music" }).success).toBe(true);
     expect(entrySchema.safeParse({ kind: "tutorial", title: "Drums", link: "javascript:alert(1)" }).success).toBe(false);
     expect(entrySchema.safeParse({ kind: "tutorial", title: "Drums", link: "https://youtu.be/abc" }).success).toBe(true);
+  });
+
+  it("only accepts streaming links for a known platform with a full web address", () => {
+    const link = { kind: "social", title: "Spotify", label: "spotify", link: "https://open.spotify.com/artist/abc" };
+    expect(entrySchema.safeParse(link).success).toBe(true);
+    expect(entrySchema.safeParse({ ...link, label: "myspace" }).success).toBe(false);
+    expect(entrySchema.safeParse({ ...link, link: "spotify.com/abc" }).success).toBe(false);
+  });
+
+  it("only lets an Explore tile open a real page of the site", () => {
+    expect(entrySchema.safeParse({ kind: "explore", title: "Beats", link: "/downloads#beats" }).success).toBe(true);
+    expect(entrySchema.safeParse({ kind: "explore", title: "Beats", link: "https://elsewhere.example" }).success).toBe(false);
+  });
+
+  it("rejects site text for boxes that do not exist", () => {
+    expect(settingsSchema.safeParse({ values: { hero_title: "MONSTAR" } }).success).toBe(true);
+    expect(settingsSchema.safeParse({ values: { is_admin: "true" } }).success).toBe(false);
   });
 });

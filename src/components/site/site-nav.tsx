@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { navLinks } from "@/lib/site-content";
+import { useSite } from "@/lib/site-query";
+import { SocialLinks } from "./social-links";
 
 export function SiteBrand() {
   return (
@@ -30,9 +32,11 @@ export function SiteNav() {
 }
 
 export function SiteFooter() {
+  const { text } = useSite();
   return (
     <footer className="flex flex-col items-center justify-between gap-4 border-t border-border px-6 py-8 text-sm text-muted-foreground md:flex-row md:px-12">
-      <span>© 2026 MonStar</span>
+      <span>{text("footer_text")}</span>
+      <SocialLinks />
       <div className="flex flex-wrap justify-center gap-6">
         {navLinks.map((l) => (
           <Link key={l.to} to={l.to} className="hover:text-primary">

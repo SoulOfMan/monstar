@@ -276,3 +276,10 @@ body { font-family: var(--font-sans); }
 @media (prefers-reduced-motion: reduce) {
   .explore-card, .explore-card::before, .explore-card::after, .explore-card-title, .explore-card-arrow, .explore-card-num { transition: none; }
 }
+
+/* Streaming and social icons */
+.social-link { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; border: 1px solid color-mix(in oklab, currentColor 35%, transparent); color: var(--foreground); transition: background-color 0.2s, color 0.2s, transform 0.2s; }
+.social-link:hover, .social-link:focus-visible { background: var(--foreground); color: var(--background); transform: translateY(-2px); }
+.hero-socials { margin-left: auto; }
+@media (max-width: 639px) { .hero-socials { margin-left: 0; width: 100%; } .hero-socials .social-link { width: 38px; height: 38px; } }
+@media (prefers-reduced-motion: reduce) { .social-link { transition: none; } .social-link:hover { transform: none; } }

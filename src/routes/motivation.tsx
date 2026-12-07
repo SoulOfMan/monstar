@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/site/page-shell";
+import { useSite } from "@/lib/site-query";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { listEntries } from "@/lib/content.functions";
 
@@ -21,12 +22,13 @@ export const Route = createFileRoute("/motivation")({
 });
 
 function Motivation() {
+  const { text } = useSite();
   const { data: motivation } = useSuspenseQuery(entriesQuery);
   return (
     <PageShell
       eyebrow="Mindset"
       title="Music motivation"
-      intro="For the days the session will not open and the idea will not come."
+      intro={text("motivation_intro")}
     >
       <ul className="mx-auto grid max-w-6xl px-6 pb-24 md:grid-cols-2 md:px-12">
         {motivation.map((m) => (

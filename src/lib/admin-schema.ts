@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { socialPlatformIds } from "./social-platforms";
 
 export const DOWNLOAD_BUCKET = "monstar-downloads";
 export const downloadKinds = ["beats", "instrumentals", "packs", "samples", "presets"] as const;
 export const tipSections = ["music", "recording", "creating", "networking"] as const;
-export const entryKinds = ["tutorial", "tip", "motivation"] as const;
+export const entryKinds = ["tutorial", "tip", "motivation", "testimonial", "explore", "credit", "social"] as const;
 export type EntryKind = (typeof entryKinds)[number];
 
 const id = z.string().uuid();
@@ -20,24 +21,112 @@ export const publishSchema = z.object({ id, published: z.boolean() });
 export const uploadSchema = z.object({ id, fileName: z.string().trim().min(1).max(200) });
 export const attachSchema = z.object({ id, path: z.string().min(1).max(400) });
 
+// Pages an Explore tile can open. Fixed here because each one must be a real page of the site.
+export const exploreDestinations = [
+  { value: "/downloads#beats", label: "Downloads — Beats", to: "/downloads", hash: "beats" },
+  { value: "/downloads#instrumentals", label: "Downloads — Instrumentals", to: "/downloads", hash: "instrumentals" },
+  { value: "/downloads#packs", label: "Downloads — Producer packs", to: "/downloads", hash: "packs" },
+  { value: "/downloads#samples", label: "Downloads — Samples", to: "/downloads", hash: "samples" },
+  { value: "/downloads#presets", label: "Downloads — Presets", to: "/downloads", hash: "presets" },
+  { value: "/downloads", label: "Downloads — all", to: "/downloads", hash: "" },
+  { value: "/tutorials", label: "Tutorials", to: "/tutorials", hash: "" },
+  { value: "/tips#music", label: "Tips — Music", to: "/tips", hash: "music" },
+  { value: "/tips#recording", label: "Tips — Recording", to: "/tips", hash: "recording" },
+  { value: "/tips#creating", label: "Tips — Creating", to: "/tips", hash: "creating" },
+  { value: "/tips#networking", label: "Tips — Networking", to: "/tips", hash: "networking" },
+  { value: "/tips", label: "Tips — all", to: "/tips", hash: "" },
+  { value: "/motivation", label: "Music motivation", to: "/motivation", hash: "" },
+  { value: "/bio", label: "Bio", to: "/bio", hash: "" },
+  { value: "/join", label: "Join", to: "/join", hash: "" },
+] as const;
+
+// Every piece of single-use site text the owner can edit. Only the keys and admin labels live here; the words live in the database.
+export const settingsGroups = [
+  { title: "Home: opening", fields: [
+    { key: "hero_role", label: "Small line above the name" },
+    { key: "hero_title", label: "Big name" },
+    { key: "hero_button", label: "Main button" },
+    { key: "latest_beat_url", label: "Latest beat link", hint: "Paste a link to switch on the “Listen to latest beat” button." },
+    { key: "hero_tagline", label: "Scrolling line" },
+    { key: "hero_tagline_accent", label: "Scrolling line, highlighted ending" },
+  ] },
+  { title: "Home: About", fields: [
+    { key: "about_eyebrow", label: "Small line above the heading" },
+    { key: "about_heading", label: "Heading" },
+    { key: "about_lead", label: "Intro sentence", long: true },
+    { key: "about_credits_intro", label: "Sentence before the list of credits", long: true },
+  ] },
+  { title: "Home: Explore, Testimonials and Contact", fields: [
+    { key: "explore_eyebrow", label: "Explore: small line" },
+    { key: "explore_heading", label: "Explore: heading" },
+    { key: "explore_button", label: "Explore: button" },
+    { key: "testimonials_eyebrow", label: "Testimonials: small line" },
+    { key: "testimonials_heading", label: "Testimonials: heading" },
+    { key: "contact_eyebrow", label: "Contact: small line" },
+    { key: "contact_heading", label: "Contact: heading" },
+    { key: "contact_email", label: "Contact email" },
+    { key: "footer_text", label: "Footer line" },
+  ] },
+  { title: "Bio page", fields: [
+    { key: "bio_title", label: "Heading" },
+    { key: "bio_intro", label: "Intro", long: true },
+    { key: "bio_lead", label: "Opening paragraph", long: true },
+  ] },
+  { title: "Downloads page", fields: [
+    { key: "downloads_intro", label: "Intro", long: true },
+    { key: "downloads_beats_description", label: "Beats description" },
+    { key: "downloads_instrumentals_description", label: "Instrumentals description" },
+    { key: "downloads_packs_description", label: "Producer packs description" },
+    { key: "downloads_samples_description", label: "Samples description" },
+    { key: "downloads_presets_description", label: "Presets description" },
+  ] },
+  { title: "Tutorials, Tips, Motivation and Join pages", fields: [
+    { key: "tutorials_intro", label: "Tutorials intro", long: true },
+    { key: "tips_intro", label: "Tips intro", long: true },
+    { key: "tips_music_intro", label: "Music tips line" },
+    { key: "tips_recording_intro", label: "Recording tips line" },
+    { key: "tips_creating_intro", label: "Creating tips line" },
+    { key: "tips_networking_intro", label: "Networking line" },
+    { key: "motivation_intro", label: "Motivation intro", long: true },
+    { key: "join_intro", label: "Join intro", long: true },
+  ] },
+  { title: "Search and sharing", fields: [
+    { key: "seo_title", label: "Home page title in search results" },
+    { key: "seo_description", label: "Home page description in search results", long: true },
+  ] },
+] as const satisfies readonly { title: string; fields: readonly { key: string; label: string; hint?: string; long?: boolean }[] }[];
+
+const settingKeys = new Set<string>(settingsGroups.flatMap((group) => group.fields.map((field) => field.key)));
+export const settingsSchema = z.object({
+  values: z.record(z.string(), z.string().trim().max(600))
+    .refine((values) => Object.keys(values).every((key) => settingKeys.has(key)), "Unknown site text."),
+});
+export const moveSchema = z.object({ id, direction: z.enum(["up", "down"]) });
+
+const webLink = /^https?:\/\/\S+$/i;
 export const entrySchema = z
   .object({
     id: id.optional(),
     kind: z.enum(entryKinds),
     section: z.enum(tipSections).nullable().default(null),
-    label: z.string().trim().max(40).nullable().default(null),
+    label: z.string().trim().max(80).nullable().default(null),
     title: z.string().trim().min(1, "Enter a title.").max(160),
     body: z.string().trim().max(2000).default(""),
     steps: z.array(z.string().trim().min(1).max(300)).max(30).default([]),
-    link: z
-      .string()
-      .trim()
-      .max(500)
-      .refine((value) => value === "" || /^https?:\/\/\S+$/i.test(value), "Links must start with https://")
-      .default(""),
+    link: z.string().trim().max(500).default(""),
     published: z.boolean().default(true),
   })
-  .refine((entry) => entry.kind !== "tip" || entry.section !== null, { message: "Choose a topic for this tip.", path: ["section"] });
+  .superRefine((entry, ctx) => {
+    const issue = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
+    if (entry.kind === "tip" && entry.section === null) issue("section", "Choose a topic for this tip.");
+    if (entry.kind === "tutorial" && entry.link !== "" && !webLink.test(entry.link)) issue("link", "Links must start with https://");
+    if (entry.kind === "testimonial" && entry.body === "") issue("body", "Enter the quote.");
+    if (entry.kind === "explore" && !exploreDestinations.some((destination) => destination.value === entry.link)) issue("link", "Choose a page for this tile to open.");
+    if (entry.kind === "social") {
+      if (!socialPlatformIds.some((platform) => platform === entry.label)) issue("label", "Choose a platform.");
+      if (!webLink.test(entry.link)) issue("link", "Paste the full link, starting with https://");
+    }
+  });
 
 /** A listing may go live only when visitors would actually receive a file. */
 export function canPublishDownload(hasFile: boolean) {

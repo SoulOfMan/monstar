@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { PageShell } from "@/components/site/page-shell";
+import { useSite } from "@/lib/site-query";
 import { Button } from "@/components/ui/button";
 import { useServerFn } from "@tanstack/react-start";
 import { joinCommunity } from "@/lib/community.functions";
@@ -24,6 +25,7 @@ const field =
   "mt-2 w-full rounded-md border border-input bg-card px-4 py-3 text-foreground placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring";
 
 function Join() {
+  const { text } = useSite();
   const [sent, setSent] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
@@ -48,7 +50,7 @@ function Join() {
     <PageShell
       eyebrow="Community"
       title="Join"
-      intro="Tell us who you are and be first to hear about new beats, packs and tutorials."
+      intro={text("join_intro")}
     >
       <div className="mx-auto max-w-3xl px-6 pb-24 md:px-12">
         <form onSubmit={onSubmit} className="grid gap-6 border-t border-border pt-12 sm:grid-cols-2">

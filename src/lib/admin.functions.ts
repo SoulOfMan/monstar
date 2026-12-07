@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   DOWNLOAD_BUCKET, attachSchema, canPublishDownload, downloadEditSchema, entrySchema, fileNameFromPath,
-  idSchema, ownsStoragePath, publishSchema, storagePathFor, uploadSchema,
+  idSchema, moveSchema, ownsStoragePath, publishSchema, settingsSchema, storagePathFor, uploadSchema,
 } from "./admin-schema";
 
 const denied = { ok: false as const, message: "This account does not have admin access." };
@@ -15,14 +15,15 @@ export const getAdminData = createServerFn({ method: "GET" })
     const email = typeof context.claims["email"] === "string" ? context.claims["email"] : "";
     if (!(await isAdmin(context.supabase, context.userId))) return { allowed: false as const, email };
     const db = context.supabase;
-    const [resources, files, events, entries, signups] = await Promise.all([
+    const [resources, files, events, entries, signups, settings] = await Promise.all([
       db.from("download_resources").select("id, category, title, detail, published").order("created_at", { ascending: false }),
       db.from("download_files").select("resource_id, storage_path"),
       db.from("download_events").select("resource_id").order("created_at", { ascending: false }).limit(1000),
       db.from("content_entries").select("id, kind, section, label, title, body, steps, link, published").order("position").order("created_at"),
       db.from("community_signups").select("id, name, email, audience, phone, country, social, created_at", { count: "exact" }).order("created_at", { ascending: false }).limit(500),
+      db.from("site_settings").select("key, value"),
     ]);
-    if (resources.error || files.error || events.error || entries.error || signups.error) throw new Error("Unable to load the admin area.");
+    if (resources.error || files.error || events.error || entries.error || signups.error || settings.error) throw new Error("Unable to load the admin area.");
     const fileByResource = new Map(files.data.map((file) => [file.resource_id, fileNameFromPath(file.storage_path)]));
     const counts = new Map<string, number>();
     for (const event of events.data) counts.set(event.resource_id, (counts.get(event.resource_id) ?? 0) + 1);
@@ -35,6 +36,7 @@ export const getAdminData = createServerFn({ method: "GET" })
         downloadCount: counts.get(resource.id) ?? 0,
       })),
       entries: entries.data,
+      settings: Object.fromEntries(settings.data.map((row) => [row.key, row.value])) as Record<string, string>,
       signups: signups.data,
       signupTotal: signups.count ?? signups.data.length,
     };
@@ -127,14 +129,15 @@ export const saveEntry = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { isAdmin } = await import("./admin.server");
     if (!(await isAdmin(context.supabase, context.userId))) return denied;
+    const kind = data.kind;
     const values = {
-      kind: data.kind,
-      section: data.kind === "tip" ? data.section : null,
-      label: data.kind === "tutorial" ? data.label || null : null,
+      kind,
+      section: kind === "tip" ? data.section : null,
+      label: kind === "tutorial" || kind === "testimonial" || kind === "social" ? data.label || null : null,
       title: data.title,
-      body: data.body,
-      steps: data.kind === "tutorial" ? data.steps : [],
-      link: data.kind === "tutorial" && data.link ? data.link : null,
+      body: kind === "tutorial" || kind === "credit" || kind === "social" ? "" : data.body,
+      steps: kind === "tutorial" ? data.steps : [],
+      link: (kind === "tutorial" || kind === "explore" || kind === "social") && data.link ? data.link : null,
       published: data.published,
     };
     if (data.id) {
@@ -157,5 +160,44 @@ export const deleteEntry = createServerFn({ method: "POST" })
     if (!(await isAdmin(context.supabase, context.userId))) return denied;
     const { error } = await context.supabase.from("content_entries").delete().eq("id", data.id);
     if (error) return failed("Could not delete this item.");
+    return { ok: true as const };
+  });
+
+export const moveEntry = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(moveSchema)
+  .handler(async ({ data, context }) => {
+    const { isAdmin } = await import("./admin.server");
+    if (!(await isAdmin(context.supabase, context.userId))) return denied;
+    const db = context.supabase;
+    const { data: entry } = await db.from("content_entries").select("id, kind, section").eq("id", data.id).maybeSingle();
+    if (!entry) return failed("This item no longer exists.");
+    const { data: all, error } = await db.from("content_entries").select("id, section, position").eq("kind", entry.kind).order("position").order("created_at");
+    if (error) return failed("Could not reorder.");
+    // Tips are ordered within their own topic.
+    const siblings = all.filter((row) => row.section === entry.section);
+    const from = siblings.findIndex((row) => row.id === entry.id);
+    const to = data.direction === "up" ? from - 1 : from + 1;
+    const moved = siblings[from];
+    const other = siblings[to];
+    if (!moved || !other) return { ok: true as const };
+    siblings[from] = other;
+    siblings[to] = moved;
+    const updates = siblings.flatMap((row, index) => (row.position === index ? [] : [db.from("content_entries").update({ position: index }).eq("id", row.id)]));
+    const results = await Promise.all(updates);
+    if (results.some((result) => result.error)) return failed("Could not reorder.");
+    return { ok: true as const };
+  });
+
+export const saveSettings = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(settingsSchema)
+  .handler(async ({ data, context }) => {
+    const { isAdmin } = await import("./admin.server");
+    if (!(await isAdmin(context.supabase, context.userId))) return denied;
+    const rows = Object.entries(data.values).map(([key, value]) => ({ key, value }));
+    if (rows.length === 0) return { ok: true as const };
+    const { error } = await context.supabase.from("site_settings").upsert(rows);
+    if (error) return failed("Could not save the site text.");
     return { ok: true as const };
   });
