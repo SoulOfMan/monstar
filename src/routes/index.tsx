@@ -39,6 +39,24 @@ function ScrollHero() {
   const wrap = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [p, setP] = useState(0);
+  const [videoReady, setVideoReady] = useState(false);
+
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    const reveal = () => setVideoReady(true);
+    // Cached media can be ready before hydration attaches the event handlers.
+    if (v.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA || v.error) reveal();
+    v.addEventListener("loadeddata", reveal);
+    v.addEventListener("error", reveal);
+    // Never trap visitors behind a loading screen on a stalled connection.
+    const fallback = window.setTimeout(reveal, 12000);
+    return () => {
+      window.clearTimeout(fallback);
+      v.removeEventListener("loadeddata", reveal);
+      v.removeEventListener("error", reveal);
+    };
+  }, []);
 
   useEffect(() => {
     const v = video.current;
@@ -131,6 +149,24 @@ function ScrollHero() {
           Scroll {Math.round(p * 100)}%
         </div>
         <div className="absolute bottom-0 left-0 h-0.5 bg-primary" style={{ width: `${p * 100}%` }} />
+        <div
+          role="status"
+          aria-label="Loading MonStar video"
+          aria-hidden={videoReady}
+          className={`absolute inset-0 z-20 flex flex-col items-center justify-center bg-background ${videoReady ? "hero-preloader-ready pointer-events-none" : "visible opacity-100"}`}
+        >
+          <img
+            src={monstarLogo.url}
+            alt=""
+            width={500}
+            height={500}
+            fetchPriority="high"
+            className="hero-preloader-logo h-56 w-56 object-contain md:h-72 md:w-72"
+          />
+          <div className="mt-8 h-px w-24 overflow-hidden bg-border" aria-hidden="true">
+            <div className="hero-preloader-line h-full w-1/2 bg-primary" />
+          </div>
+        </div>
       </div>
     </section>
   );

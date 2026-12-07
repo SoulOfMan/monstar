@@ -171,3 +171,27 @@ body { font-family: var(--font-sans); }
 .hero-logo {
   filter: drop-shadow(0 4px 18px color-mix(in oklab, var(--background) 75%, transparent));
 }
+
+.hero-preloader-logo {
+  animation: logo-breathe 1.8s ease-in-out infinite;
+}
+.hero-preloader-ready {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 700ms ease, visibility 0s 700ms;
+}
+.hero-preloader-line {
+  animation: logo-loading 1.2s ease-in-out infinite alternate;
+}
+@keyframes logo-breathe {
+  0%, 100% { opacity: 0.6; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1); }
+}
+@keyframes logo-loading {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(200%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-preloader-logo, .hero-preloader-line { animation: none; }
+  .hero-preloader-ready { transition: none; }
+}
