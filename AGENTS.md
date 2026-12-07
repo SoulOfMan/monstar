@@ -40,7 +40,7 @@ use the editor.
 - The home hero and About share one sticky stage and one scroll progress value, split by HERO_END/ABOUT_START in src/routes/index.tsx, so the two clips crossfade without a section boundary; any scroll-scrubbed clip is encoded with ffmpeg -g 1.
 - Scroll-linked reveals set a 0–1 CSS variable from JS and let CSS do the motion, with the variable defaulting to 1 in CSS, so content stays visible without scripts and under reduced motion.
 
-- Community submissions are lead records, not login accounts; public insert-only access never exposes or overwrites existing profiles. Keep validation in community-schema.ts and writes in TanStack server functions.
+- Community submissions are lead records, not login accounts; public insert-only access never exposes or overwrites existing profiles. Keep validation in community-schema.ts and writes in TanStack server functions. Country is picked from src/lib/countries.ts (generated from the server's country centre points so the names always match a pin) and the schema rejects anything else.
 - Download listings use public RLS-scoped reads; files stay in private storage and only a validated name/email submission for a published resource may generate a short-lived signed link. Privileged handlers return no personal records.
 - Admin pages live under src/routes/_authenticated/ (client-only session gate) and every admin server function re-checks the admin role via has_role as the caller; the page gate alone protects nothing.
 - Admin access comes only from user_roles, granted by a database trigger to confirmed emails in admin_allowlist; never grant it from app code or user-editable data.

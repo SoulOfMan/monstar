@@ -1,10 +1,12 @@
 import { z } from 'zod';
+import { countryNames } from './countries';
 export const signupSchema = z.object({
   name: z.string().trim().min(1, 'Enter your name.').max(100),
   email: z.string().trim().email('Enter a valid email.').max(254).transform(value => value.toLowerCase()),
   audience: z.enum(['Artist', 'Producer', 'Fan']).optional(),
   phone: z.string().trim().max(40).default(''),
-  country: z.string().trim().max(100).default(''),
+  // Chosen from the list (or left blank), never free text, so it is spelled one way and always matches a map country.
+  country: z.string().trim().max(100).default('').refine(value => value === '' || countryNames.includes(value), 'Choose your country from the list.'),
   social: z.string().trim().max(300).default(''),
   onMap: z.boolean().default(true),
   website: z.string().max(0, 'Unable to submit.').default(''),

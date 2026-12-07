@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useServerFn } from "@tanstack/react-start";
 import { joinCommunity } from "@/lib/community.functions";
 import { signupSchema } from "@/lib/community-schema";
+import { countryNames } from "@/lib/countries";
 
 export const Route = createFileRoute("/join")({
   head: ({ matches }) => pageHead(matches, "join"),
@@ -71,7 +72,12 @@ function Join() {
           </label>
           <label className="text-sm text-muted-foreground">
             Country
-            <input name="country" autoComplete="country-name" className={field} />
+            <select name="country" defaultValue="" autoComplete="country-name" className={field}>
+              <option value="">Choose your country</option>
+              {countryNames.map((name) => (
+                <option key={name}>{name}</option>
+              ))}
+            </select>
           </label>
           <label className="text-sm text-muted-foreground">
             Instagram or other social link

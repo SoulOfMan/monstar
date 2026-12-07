@@ -14,6 +14,13 @@ describe('Community data rules', () => {
   it.each(['Artist','Producer','Fan'])('accepts the %s category', audience => {
     expect(signupSchema.parse({name:'Test',email:'test@example.com',audience}).audience).toBe(audience);
   });
+  it('accepts a country from the list, or none', () => {
+    expect(signupSchema.parse({name:'Test',email:'test@example.com',country:'Nigeria'}).country).toBe('Nigeria');
+    expect(signupSchema.parse({name:'Test',email:'test@example.com'}).country).toBe('');
+  });
+  it('rejects a country that is not in the list', () => {
+    expect(signupSchema.safeParse({name:'Test',email:'test@example.com',country:'Naija'}).success).toBe(false);
+  });
   it('rejects privilege labels in the audience category', () => {
     expect(signupSchema.safeParse({name:'Test',email:'test@example.com',audience:'admin'}).success).toBe(false);
   });
