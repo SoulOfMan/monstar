@@ -19,7 +19,8 @@ export function PageShell({
   lead?: ReactNode;
 }) {
   if (stage) {
-    // The overlays let clicks through to the stage; only the header links catch them.
+    // The header lets clicks through to the stage except on its links. The heading panel takes touches itself,
+    // so on a phone the page can be scrolled from it while the stage keeps its own gestures.
     return (
       <div className="min-h-screen bg-background text-foreground">
         <main>
@@ -29,8 +30,8 @@ export function PageShell({
               <div className="pointer-events-auto shrink-0"><SiteBrand /></div>
               <div className="pointer-events-auto min-w-0"><SiteNav wrap /></div>
             </header>
-            {/* A compact panel, so the backdrop stays clear and usable around it. */}
-            <div data-stage-panel className="pointer-events-none absolute bottom-12 left-3 right-3 z-10 rounded-lg border border-border bg-background/85 p-5 backdrop-blur-sm sm:left-6 sm:right-auto sm:max-w-md md:left-12 md:p-6">
+            {/* A compact panel, so the backdrop stays clear and usable around it; swiping it scrolls the page. */}
+            <div data-stage-panel className="absolute bottom-12 left-3 right-3 z-10 rounded-lg border border-border bg-background/85 p-5 backdrop-blur-sm sm:left-6 sm:right-auto sm:max-w-md md:left-12 md:p-6">
               <p className="mb-2 text-xs uppercase tracking-[0.35em] text-primary">{eyebrow}</p>
               <h1 className="font-display text-4xl leading-[0.9] md:text-5xl">{title}</h1>
               <p className="mt-3 text-sm text-foreground/80 md:text-base">{intro}</p>

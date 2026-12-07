@@ -17,8 +17,17 @@ export default function FanMapCanvas({ groups }: { groups: PinGroup[] }) {
     let map: MapLibreMap;
     try {
       setWorkerUrl(workerUrl);
-      // Cooperative gestures: the page keeps scrolling over the map; Ctrl/⌘ + wheel or two fingers zoom it.
-      map = new MapLibreMap({ container: el, style: STYLE, center: [10, 15], zoom: 1.2, maxZoom: 9, cooperativeGestures: true });
+      // Mouse and trackpad: the page keeps scrolling over the map and Ctrl/⌘ + wheel zooms it.
+      // Touch screens: the map owns every touch on it, so a pinch is never interrupted by the page starting to scroll
+      // (sharing touches with the page made pinch zoom stutter); the page scrolls from the heading panel around it.
+      const touch = window.matchMedia("(pointer: coarse)").matches;
+      map = new MapLibreMap({
+        container: el, style: STYLE, center: [10, 15], zoom: 1.2, maxZoom: 9,
+        cooperativeGestures: !touch, dragRotate: false, pitchWithRotate: false, touchPitch: false,
+      });
+      // A flat, north-up map: two fingers only zoom and move, they never twist or tilt it.
+      map.touchZoomRotate.disableRotation();
+      map.keyboard.disableRotation();
     } catch {
       setFailed(true);
       return;
