@@ -29,7 +29,7 @@ export function PageShell({
               <div className="pointer-events-auto"><SiteBrand /></div>
               <div className="pointer-events-auto max-w-full"><SiteNav /></div>
             </header>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-linear-to-t from-background via-background/75 to-transparent px-6 pb-10 pt-32 md:px-12 md:pb-14">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-linear-to-t from-background via-background/75 to-transparent px-6 pb-24 pt-32 md:px-12 md:pb-14">
               <p className="mb-3 text-sm uppercase tracking-[0.35em] text-primary">{eyebrow}</p>
               <h1 className="font-display text-6xl leading-[0.9] md:text-8xl">{title}</h1>
               <p className="mt-4 max-w-2xl text-base text-foreground/80 md:text-lg">{intro}</p>
