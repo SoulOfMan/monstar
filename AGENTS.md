@@ -36,3 +36,4 @@ use the editor.
 - Editorial content (nav links, credits, download catalogue, tips, tutorials) lives in src/lib/site-content.ts and pages render from it, so adding an item never touches page layout.
 - Each section a visitor opens (downloads, tutorials, tips, motivation, bio, join) is its own route wrapped in PageShell; the home page only links to them, so each is shareable and indexable.
 - The home hero and About share one sticky stage and one scroll progress value, split by HERO_END/ABOUT_START in src/routes/index.tsx, so the two clips crossfade without a section boundary; any scroll-scrubbed clip is encoded with ffmpeg -g 1.
+- Scroll-linked reveals set a 0–1 CSS variable from JS and let CSS do the motion, with the variable defaulting to 1 in CSS, so content stays visible without scripts and under reduced motion.

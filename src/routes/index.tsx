@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteFooter } from "@/components/site/site-nav";
 import { HeroNav } from "@/components/site/hero-nav";
+import { ExploreSection } from "@/components/site/explore-section";
 import { Button } from "@/components/ui/button";
 import { ArrowDown, Play } from "lucide-react";
 import { credits as artists, testimonials } from "@/lib/site-content";
@@ -22,21 +23,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-
-const explore = [
-  { to: "/downloads", hash: "beats", t: "Beats", d: "For artists — ready to write to." },
-  { to: "/downloads", hash: "instrumentals", t: "Instrumentals", d: "Perform, freestyle or listen." },
-  { to: "/downloads", hash: "packs", t: "Producer packs", d: "Drum kits and loop packs." },
-  { to: "/downloads", hash: "samples", t: "Samples", d: "One-shots, melodies and textures." },
-  { to: "/downloads", hash: "presets", t: "Presets", d: "Synth and vocal-chain sounds." },
-  { to: "/tutorials", hash: "", t: "Tutorials", d: "Step-by-step walkthroughs." },
-  { to: "/tips", hash: "music", t: "Music tips", d: "Habits that lift every record." },
-  { to: "/tips", hash: "recording", t: "Recording tips", d: "Get it right at the mic." },
-  { to: "/tips", hash: "creating", t: "Creating tips", d: "Start ideas and finish them." },
-  { to: "/tips", hash: "networking", t: "Networking", d: "Music moves through people." },
-  { to: "/motivation", hash: "", t: "Music motivation", d: "For the hard studio days." },
-  { to: "/bio", hash: "", t: "Bio", d: "Who MonStar is and his credits." },
-] as const;
 
 const services = [
   { n: "01", t: "Production", d: "Full records from first chord to final bounce — drums, synths, arrangement." },
@@ -230,31 +216,7 @@ function Index() {
     <main className="bg-background text-foreground">
       <ScrollHero />
 
-      <section id="explore" className="mx-auto max-w-6xl px-6 py-32 md:px-12">
-        <p className="mb-4 text-sm uppercase tracking-[0.35em] text-primary">For artists, producers & fans</p>
-        <h2 className="font-display mb-12 text-6xl md:text-7xl">Explore</h2>
-        <ul className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
-          {explore.map((e, i) => (
-            <li key={e.t} className="bg-background">
-              <Link
-                to={e.to}
-                {...(e.hash ? { hash: e.hash } : {})}
-                className="group block h-full p-8 transition-colors hover:bg-card"
-              >
-                <span className="text-sm tabular-nums text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="font-display mt-4 text-3xl transition-colors group-hover:text-primary">{e.t}</h3>
-                <p className="mt-3 text-sm text-muted-foreground">{e.d}</p>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <Link
-          to="/join"
-          className="mt-10 inline-block rounded-full border border-primary px-8 py-3 text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
-        >
-          Join the community
-        </Link>
-      </section>
+      <ExploreSection />
 
       <section className="border-y border-border">
         <div className="mx-auto grid max-w-6xl md:grid-cols-3">
