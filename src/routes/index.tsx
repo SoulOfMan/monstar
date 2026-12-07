@@ -1,5 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { SiteBrand, SiteFooter, SiteNav } from "@/components/site/site-nav";
+import { SiteFooter } from "@/components/site/site-nav";
+import { HeroNav } from "@/components/site/hero-nav";
+import { Button } from "@/components/ui/button";
+import { ArrowDown, Play } from "lucide-react";
 import { credits as artists, testimonials } from "@/lib/site-content";
 import { useEffect, useRef, useState } from "react";
 import heroVideo from "@/assets/monstar_hero_v2.mp4.asset.json";
@@ -73,7 +76,7 @@ function ScrollHero() {
     let raf = 0;
     const onScroll = () => {
       const r = w.getBoundingClientRect();
-      const total = r.height - window.innerHeight;
+      const total = r.height - (w.firstElementChild?.clientHeight ?? window.innerHeight);
       target = Math.min(1, Math.max(0, -r.top / (total || 1)));
     };
     const tick = () => {
@@ -102,7 +105,7 @@ function ScrollHero() {
 
   return (
     <section ref={wrap} className="relative h-[400vh]" aria-label="Intro">
-      <div className="sticky top-0 h-screen w-full overflow-hidden">
+      <div className="hero-stage sticky top-0 w-full overflow-hidden">
         <video
           ref={video}
           src={heroVideo.url}
@@ -112,43 +115,40 @@ function ScrollHero() {
           className="absolute inset-0 h-full w-full object-cover"
           style={{ transform: `scale(${1 + p * 0.15})` }}
         />
-        <div className="absolute inset-0 bg-hero-shade" />
-        <header className="absolute inset-x-0 top-0 z-10 flex flex-col gap-3 px-6 py-6 md:flex-row md:items-center md:justify-between md:px-12">
-          <SiteBrand />
-          <SiteNav />
+        <div className="absolute inset-0 hero-reference-shade" />
+        <header className="hero-header absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3">
+          <Link to="/" aria-label="MonStar home" className="hero-brand flex shrink-0 items-center gap-2" style={{ opacity: 1 - titleOut, transform: `translateY(${-titleOut * 30}px)` }}>
+            <img src={monstarLogo.url} alt="" width={500} height={500} fetchPriority="high" className="hero-brand-logo object-contain" />
+            <span className="font-display">MON★STAR</span>
+          </Link>
+          <HeroNav />
         </header>
         <div
-          className="pointer-events-none absolute bottom-[24%] right-0 flex justify-center md:bottom-auto md:right-[8%] md:top-[12%]"
-          style={{ opacity: 1 - titleOut, transform: `translateY(${-titleOut * 100}px) rotate(${-titleOut * 12}deg) scale(${1 - titleOut * 0.15})` }}
+          className="hero-opening absolute inset-x-0 bottom-0"
+          style={{ opacity: 1 - titleOut, visibility: titleOut > 0.99 ? "hidden" : "visible", transform: `translateY(${-titleOut * 80}px)` }}
         >
-          <img
-            src={monstarLogo.url}
-            alt=""
-            aria-hidden="true"
-            width={500}
-            height={500}
-            fetchPriority="high"
-            className="hero-logo h-auto max-h-[46svh] w-[160px] object-contain md:w-[440px]"
-          />
+          <p className="hero-role text-xs uppercase text-foreground md:text-sm">Producer · Songwriter</p>
+          <h1 className="hero-title font-display">MONSTAR</h1>
+          <div className="hero-actions flex flex-wrap items-center gap-3">
+            <Button asChild className="hero-primary-action">
+              <Link to="/downloads" hash="packs">Explore sound kits</Link>
+            </Button>
+            <Button variant="outline" disabled className="hero-listen-action" title="Waiting for MonStar’s latest beat">
+              <Play className="fill-current" /> Latest beat coming soon
+            </Button>
+          </div>
         </div>
         <div
-          className="absolute inset-x-0 bottom-0 px-6 pb-16 md:px-12"
-          style={{ opacity: 1 - titleOut, transform: `translateY(${-titleOut * 80}px)` }}
-        >
-          <p className="mb-4 text-sm uppercase tracking-[0.35em] text-primary">Producer · Songwriter</p>
-          <h1 className="font-display text-[22vw] leading-[0.8] md:text-[16vw]">MONSTAR</h1>
-        </div>
-        <div
-          className="absolute inset-0 flex items-center justify-center px-6 text-center"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center"
           style={{ opacity: tagIn, transform: `translateY(${(1 - tagIn) * 40}px)` }}
         >
           <p className="font-display max-w-4xl text-5xl leading-none md:text-8xl">
             The city is the <span className="text-primary text-glow">instrument.</span>
           </p>
         </div>
-        <div className="absolute bottom-6 right-6 text-xs uppercase tracking-[0.3em] text-foreground/60 md:right-12">
-          Scroll {Math.round(p * 100)}%
-        </div>
+        <Button variant="ghost" size="icon" aria-label="Explore MonStar" title="Explore MonStar" className="hero-scroll absolute bottom-5 right-5 z-10 md:right-10" onClick={() => document.getElementById("about")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>
+          <ArrowDown />
+        </Button>
         <div className="absolute bottom-0 left-0 h-0.5 bg-primary" style={{ width: `${p * 100}%` }} />
         <div
           role="status"

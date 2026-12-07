@@ -172,6 +172,52 @@ body { font-family: var(--font-sans); }
   filter: drop-shadow(0 4px 18px color-mix(in oklab, var(--background) 75%, transparent));
 }
 
+/* Hero reference: monochrome type and controls over the original moving portrait. */
+.hero-stage {
+  height: 97svh;
+  min-height: 480px;
+  --hero-ink: oklch(0.99 0 0);
+  --hero-charcoal: oklch(0.24 0 0);
+  --hero-shade: oklch(0.08 0 0);
+  --hero-title-fill: linear-gradient(to bottom, var(--hero-ink) 36%, oklch(0.8 0 0) 65%, var(--hero-charcoal) 100%);
+  color: var(--hero-ink);
+}
+.hero-reference-shade {
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--hero-shade) 32%, transparent), transparent 28%, color-mix(in oklab, var(--hero-shade) 12%, transparent) 48%, var(--hero-charcoal) 100%);
+}
+.hero-header { padding: 22px 40px; }
+.hero-brand { font-size: 34px; }
+.hero-brand-logo { width: 48px; height: 58px; filter: grayscale(1) brightness(0) invert(1); }
+.hero-nav-link { color: var(--hero-ink); background: transparent; text-transform: uppercase; letter-spacing: 0; height: 44px; padding-inline: 14px; }
+.hero-nav-link:hover { background: var(--hero-charcoal); color: var(--hero-ink); }
+.hero-join { border: 1px solid color-mix(in oklab, var(--hero-ink) 50%, transparent); border-radius: 999px; padding-inline: 24px; }
+.hero-opening { padding: 0 40px 24px; }
+.hero-role { margin-bottom: 14px; letter-spacing: 0; }
+.hero-title { font-size: 240px; line-height: 0.92; letter-spacing: 0; background: var(--hero-title-fill); background-clip: text; color: transparent; width: max-content; max-width: 100%; margin-left: -4px; }
+.hero-actions { margin-top: 8px; padding-right: 56px; }
+.hero-primary-action, .hero-listen-action { height: 48px; padding: 0 28px; border-radius: 999px; text-transform: uppercase; font-size: 14px; letter-spacing: 0; }
+.hero-primary-action { background: var(--hero-ink); color: var(--hero-shade); }
+.hero-primary-action:hover { background: oklch(0.85 0 0); color: var(--hero-shade); }
+.hero-listen-action { background: transparent; color: var(--hero-ink); border-color: color-mix(in oklab, var(--hero-ink) 70%, transparent); }
+.hero-listen-action:disabled { opacity: 0.6; }
+.hero-scroll { color: var(--hero-ink); border-left: 1px solid color-mix(in oklab, var(--hero-ink) 50%, transparent); border-radius: 0; }
+.hero-scroll:hover { background: var(--hero-charcoal); color: var(--hero-ink); }
+@media (min-width: 1440px) { .hero-title { font-size: 280px; } }
+@media (max-width: 1023px) { .hero-title { font-size: 176px; } .hero-header { padding: 20px 24px; } .hero-opening { padding-inline: 24px; } }
+@media (max-width: 639px) {
+  .hero-header { padding: 16px 18px; }
+  .hero-brand { font-size: 24px; }
+  .hero-brand-logo { width: 34px; height: 42px; }
+  .hero-nav-link { padding-inline: 10px; }
+  .hero-join { padding-inline: 18px; }
+  .hero-opening { padding: 0 18px 28px; }
+  .hero-title { font-size: 92px; margin-left: -1px; }
+  .hero-actions { gap: 10px; padding-right: 38px; margin-top: 18px; }
+  .hero-primary-action, .hero-listen-action { height: 42px; padding-inline: 20px; font-size: 12px; }
+}
+@media (max-width: 359px) { .hero-title { font-size: 80px; } .hero-brand { font-size: 20px; } }
+@media (max-height: 600px) and (min-width: 640px) { .hero-title { font-size: 144px; } }
+
 .hero-preloader-logo {
   animation: logo-breathe 1.8s ease-in-out infinite;
 }
