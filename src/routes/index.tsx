@@ -4,7 +4,7 @@ import { HeroNav } from "@/components/site/hero-nav";
 import { ExploreSection } from "@/components/site/explore-section";
 import { Button } from "@/components/ui/button";
 import { ArrowDown, Play } from "lucide-react";
-import { credits as artists, testimonials } from "@/lib/site-content";
+import { testimonials } from "@/lib/site-content";
 import { useEffect, useRef, useState } from "react";
 import heroVideo from "@/assets/monstar_hero_v2.mp4.asset.json";
 import aboutClip from "@/assets/monstar_about.mp4.asset.json";
@@ -23,12 +23,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-
-const services = [
-  { n: "01", t: "Production", d: "Full records from first chord to final bounce — drums, synths, arrangement." },
-  { n: "02", t: "Songwriting", d: "Toplines, hooks and lyrics written to fit your voice and your story." },
-  { n: "03", t: "Mix & Polish", d: "Wide, punchy, loud where it counts. Ready for streaming and radio." },
-];
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 // Shares of the scroll track: the hero clip, a crossfade, then the about clip.
@@ -217,40 +211,6 @@ function Index() {
       <ScrollHero />
 
       <ExploreSection />
-
-      <section className="border-y border-border">
-        <div className="mx-auto grid max-w-6xl md:grid-cols-3">
-          {services.map((s) => (
-            <div key={s.n} className="border-border p-10 md:border-r md:last:border-r-0">
-              <span className="text-sm text-primary">{s.n}</span>
-              <h3 className="font-display mt-4 text-4xl">{s.t}</h3>
-              <p className="mt-4 text-muted-foreground">{s.d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="work" className="mx-auto max-w-6xl px-6 py-32 md:px-12">
-        <h2 className="font-display mb-12 text-6xl md:text-7xl">Selected work</h2>
-        <p className="mb-12 max-w-xl text-muted-foreground">
-          Production and recording credits include:
-        </p>
-        <ul className="grid md:grid-cols-2">
-          {artists.map((a, i) => (
-            <li
-              key={a}
-              className="group flex items-baseline gap-5 border-t border-border py-6 md:odd:border-r md:odd:pr-8 md:even:border-l md:even:pl-8"
-            >
-              <span className="text-sm tabular-nums text-muted-foreground">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span className="font-display truncate text-4xl transition-colors group-hover:text-primary md:text-5xl">
-                {a}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
 
       <section id="testimonials" className="border-t border-border">
         <div className="mx-auto max-w-6xl px-6 py-32 md:px-12">
