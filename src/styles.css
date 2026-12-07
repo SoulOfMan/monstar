@@ -285,8 +285,17 @@ body { font-family: var(--font-sans); }
 @media (prefers-reduced-motion: reduce) { .social-link { transition: none; } .social-link:hover { transform: none; } }
 
 /* Fan map: the map needs an explicit height, and its pop-up and controls follow the site's dark look. */
-/* The map fills its full-screen stage; its buttons sit mid-right, clear of the header and heading. */
-.fan-map .maplibregl-ctrl-top-right { top: 50%; transform: translateY(-50%); }
+/* The map fills its full-screen stage. Its buttons sit mid-right, clear of the header and heading panel,
+   follow the site's dark look, and are finger-sized on touch screens. Controls and pop-ups sit above the page overlays. */
+.fan-map .maplibregl-ctrl-top-right { top: 50%; transform: translateY(-50%); z-index: 11; }
 .fan-map .maplibregl-ctrl-bottom-right, .fan-map .maplibregl-ctrl-bottom-left { z-index: 11; }
+.fan-map .maplibregl-popup { z-index: 12; }
+.fan-map .maplibregl-ctrl-group { background: var(--card); border: 1px solid var(--border); box-shadow: none; }
+.fan-map .maplibregl-ctrl-group button + button { border-top-color: var(--border); }
+.fan-map .maplibregl-ctrl-group button:hover { background-color: color-mix(in oklab, var(--foreground) 12%, transparent); }
+.fan-map .maplibregl-ctrl-group .maplibregl-ctrl-icon, .fan-map .maplibregl-ctrl-attrib-button { filter: invert(1); }
+.fan-map .maplibregl-ctrl-attrib { background: color-mix(in oklab, var(--card) 85%, transparent); color: var(--muted-foreground); }
+.fan-map .maplibregl-ctrl-attrib a { color: inherit; }
+@media (pointer: coarse) { .fan-map .maplibregl-ctrl-group button { width: 44px; height: 44px; } }
 .fan-map .maplibregl-popup-content { background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 14px; }
 .fan-map .maplibregl-popup-tip { display: none; }

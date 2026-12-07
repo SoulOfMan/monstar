@@ -34,7 +34,7 @@ function FanMap() {
       title="Fan map"
       intro={text("fanmap_intro")}
       lead={
-        <p className="mt-5 font-display text-3xl md:text-4xl" data-testid="fan-count">
+        <p className="mt-4 font-display text-2xl md:text-3xl" data-testid="fan-count">
           {data.fans === 0
             ? "Be the first pin on the map."
             : `${data.fans} ${data.fans === 1 ? "fan" : "fans"} in ${data.countries} ${data.countries === 1 ? "country" : "countries"}`}

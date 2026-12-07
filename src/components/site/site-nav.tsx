@@ -11,11 +11,16 @@ export function SiteBrand() {
   );
 }
 
-export function SiteNav() {
+/** `wrap` lays the links over several rows instead of a sideways-scrolling strip, so none is hidden. */
+export function SiteNav({ wrap = false }: { wrap?: boolean }) {
   return (
     <nav
       aria-label="Main"
-      className="-mx-1 flex max-w-full gap-6 overflow-x-auto px-1 text-xs uppercase tracking-[0.2em] text-foreground/80 md:gap-8 md:text-sm"
+      className={
+        wrap
+          ? "flex flex-wrap gap-x-5 gap-y-1 text-xs uppercase tracking-[0.2em] text-foreground/80 md:justify-end md:gap-x-8 md:text-sm"
+          : "-mx-1 flex max-w-full gap-6 overflow-x-auto px-1 text-xs uppercase tracking-[0.2em] text-foreground/80 md:gap-8 md:text-sm"
+      }
     >
       {navLinks.map((l) => (
         <Link

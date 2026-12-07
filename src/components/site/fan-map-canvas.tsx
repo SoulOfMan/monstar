@@ -23,7 +23,26 @@ export default function FanMapCanvas({ groups }: { groups: PinGroup[] }) {
       setFailed(true);
       return;
     }
+    // Centre the world in the part of the screen the page's header and heading panel leave free,
+    // so pins do not start out hidden behind them.
+    const stage = el.closest(".page-stage");
+    const header = stage?.querySelector("[data-stage-header]")?.getBoundingClientRect();
+    const panel = stage?.querySelector("[data-stage-panel]")?.getBoundingClientRect();
+    if (stage && panel) {
+      const box = stage.getBoundingClientRect();
+      const beside = panel.right < box.width * 0.6; // panel sits in a corner on wide screens, across the bottom on phones
+      map.setPadding({
+        top: Math.round((header?.height ?? 0) * 0.6),
+        bottom: beside ? 0 : Math.round(box.bottom - panel.top),
+        left: beside ? Math.round(panel.right - box.left) : 0,
+        right: 0,
+      });
+    }
     map.addControl(new NavigationControl({ showCompass: false }), "top-right");
+    // On narrow screens the map credit is a small "i" button; start it closed so it does not cover the page.
+    const credit = el.querySelector(".maplibregl-ctrl-attrib.maplibregl-compact");
+    credit?.classList.remove("maplibregl-compact-show");
+    credit?.removeAttribute("open");
     map.on("load", () => {
       map.addSource("fans", {
         type: "geojson",
