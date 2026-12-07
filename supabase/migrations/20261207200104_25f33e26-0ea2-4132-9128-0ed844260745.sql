@@ -1,0 +1,1 @@
+DELETE FROM public.community_signups WHERE email='monstar-connection-test@example.com' AND name='MonStar connection test';
