@@ -1,0 +1,45 @@
+import { createServerFn } from '@tanstack/react-start';
+import { signupSchema, downloadSchema } from './community-schema';
+
+export const joinCommunity = createServerFn({ method: 'POST' })
+  .inputValidator(signupSchema)
+  .handler(async ({ data }) => {
+    const { publicDatabase } = await import('./database.server');
+    const { error } = await publicDatabase().from('community_signups').insert({
+      name: data.name, email: data.email, audience: data.audience ?? null,
+      phone: data.phone, country: data.country, social: data.social,
+    });
+    // Never reveal whether an email is already on the list or overwrite an existing profile.
+    if (error && error.code !== '23505') return { ok: false };
+    return { ok: true };
+  });
+
+export const listDownloads = createServerFn({ method: 'GET' }).handler(async () => {
+  const { publicDatabase } = await import('./database.server');
+  const { data, error } = await publicDatabase().from('download_resources')
+    .select('id, category, title, detail').eq('published', true).order('created_at', { ascending: false });
+  if (error) throw new Error('Downloads are temporarily unavailable. Please try again.');
+  return data ?? [];
+});
+
+export const unlockDownload = createServerFn({ method: 'POST' })
+  .inputValidator(downloadSchema)
+  .handler(async ({ data }) => {
+    const { publicDatabase } = await import('./database.server');
+    const db = publicDatabase();
+    const { data: resource, error: lookupError } = await db.from('download_resources')
+      .select('id').eq('id', data.resourceId).eq('published', true).maybeSingle();
+    if (lookupError || !resource) return { ok: false as const, url: null };
+    // Privileged access is restricted to this published resource after validated lead submission.
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { data: file } = await supabaseAdmin.from('download_files').select('storage_path')
+      .eq('resource_id', resource.id).maybeSingle();
+    if (!file) return { ok: false as const, url: null };
+    const { error: signupError } = await db.from('community_signups').insert({ name: data.name, email: data.email });
+    if (signupError && signupError.code !== '23505') return { ok: false as const, url: null };
+    const { error: eventError } = await supabaseAdmin.from('download_events').insert({ resource_id: resource.id, name: data.name, email: data.email });
+    if (eventError) return { ok: false as const, url: null };
+    const { data: signed, error } = await supabaseAdmin.storage.from('monstar-downloads').createSignedUrl(file.storage_path, 300, { download: true });
+    if (error || !signed) return { ok: false as const, url: null };
+    return { ok: true as const, url: signed.signedUrl };
+  });

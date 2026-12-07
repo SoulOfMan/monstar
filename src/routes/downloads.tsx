@@ -1,8 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/site/page-shell";
 import { downloadCategories } from "@/lib/site-content";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { listDownloads, unlockDownload } from "@/lib/community.functions";
+import { useServerFn } from "@tanstack/react-start";
+import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { downloadSchema } from "@/lib/community-schema";
+
+const downloadsQuery = queryOptions({ queryKey: ['downloads'], queryFn: () => listDownloads() });
 
 export const Route = createFileRoute("/downloads")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(downloadsQuery),
   head: () => ({
     meta: [
       { title: "Free Downloads — Beats, Packs, Samples & Presets | MonStar" },
@@ -17,6 +26,25 @@ export const Route = createFileRoute("/downloads")({
 });
 
 function Downloads() {
+  const { data: resources } = useSuspenseQuery(downloadsQuery);
+  const categories = downloadCategories.map(category => ({ ...category, items: resources.filter(item => item.category === category.id) }));
+  const [selected, setSelected] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  const [url, setUrl] = useState<string | null>(null);
+  const unlock = useServerFn(unlockDownload);
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const parsed = downloadSchema.safeParse({ ...Object.fromEntries(new FormData(event.currentTarget)), resourceId: selected });
+    if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? 'Check your details.'); return; }
+    setError(''); setPending(true); setUrl(null);
+    try {
+      const result = await unlock({ data: parsed.data });
+      if (result.ok) setUrl(result.url);
+      else setError('This download is unavailable. Please try again later.');
+    } catch { setError('Unable to prepare your download. Please try again.'); }
+    finally { setPending(false); }
+  };
   return (
     <PageShell
       eyebrow="Free downloads"
@@ -24,7 +52,7 @@ function Downloads() {
       intro="Beats and instrumentals for artists. Packs, samples and presets for producers."
     >
       <nav aria-label="Download categories" className="mx-auto flex max-w-6xl flex-wrap gap-3 px-6 md:px-12">
-        {downloadCategories.map((c) => (
+        {categories.map((c) => (
           <a
             key={c.id}
             href={`#${c.id}`}
@@ -35,7 +63,7 @@ function Downloads() {
         ))}
       </nav>
       <div className="mx-auto max-w-6xl px-6 py-16 md:px-12">
-        {downloadCategories.map((c) => (
+        {categories.map((c) => (
           <section
             key={c.id}
             id={c.id}
@@ -57,20 +85,19 @@ function Downloads() {
               <ul>
                 {c.items.map((item) => (
                   <li
-                    key={item.url}
+                    key={item.id}
                     className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border py-4"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-lg text-foreground">{item.title}</p>
                       <p className="truncate text-sm text-muted-foreground">{item.detail}</p>
                     </div>
-                    <a
-                      href={item.url}
-                      download
+                    <Button
+                      onClick={() => { setSelected(item.id); setUrl(null); setError(''); }}
                       className="shrink-0 rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground"
                     >
                       Download
-                    </a>
+                    </Button>
                   </li>
                 ))}
               </ul>
@@ -78,6 +105,18 @@ function Downloads() {
           </section>
         ))}
       </div>
+      {selected && <div className="mx-auto max-w-3xl px-6 pb-20 md:px-12">
+        <h2 className="font-display text-4xl">Get your free download</h2>
+        <p className="mt-3 text-muted-foreground">Leave your name and email to download and join MonStar updates.</p>
+        <form onSubmit={onSubmit} className="mt-6 grid gap-5">
+          <label>Full name<input name="name" required maxLength={100} autoComplete="name" className="mt-2 w-full rounded-md border border-input bg-card px-4 py-3" /></label>
+          <label>Email<input name="email" type="email" required maxLength={254} autoComplete="email" className="mt-2 w-full rounded-md border border-input bg-card px-4 py-3" /></label>
+          <label className="hidden" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+          <div className="flex gap-3"><Button disabled={pending} type="submit">{pending ? 'Preparing…' : 'Unlock download'}</Button><Button variant="ghost" type="button" onClick={() => setSelected(null)}>Cancel</Button></div>
+          {error && <p role="alert" className="text-destructive">{error}</p>}
+          {url && <div role="status"><p className="mb-3">Your download is ready.</p><Button asChild><a href={url}>Save file</a></Button></div>}
+        </form>
+      </div>}
     </PageShell>
   );
 }
