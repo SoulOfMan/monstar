@@ -39,5 +39,6 @@ describe("admin content rules", () => {
   it("rejects site text for boxes that do not exist", () => {
     expect(settingsSchema.safeParse({ values: { hero_title: "MONSTAR" } }).success).toBe(true);
     expect(settingsSchema.safeParse({ values: { is_admin: "true" } }).success).toBe(false);
+    expect(settingsSchema.safeParse({ values: { seo_downloads_title: "Free beats" } }).success).toBe(true);
   });
 });

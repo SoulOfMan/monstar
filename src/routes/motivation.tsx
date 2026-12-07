@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/site/page-shell";
+import { pageHead } from "@/lib/seo";
 import { useSite } from "@/lib/site-query";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { listEntries } from "@/lib/content.functions";
@@ -8,16 +9,7 @@ const entriesQuery = queryOptions({ queryKey: ["entries", "motivation"], queryFn
 
 export const Route = createFileRoute("/motivation")({
   loader: ({ context }) => context.queryClient.ensureQueryData(entriesQuery),
-  head: () => ({
-    meta: [
-      { title: "Music Motivation for Artists & Producers | MonStar" },
-      { name: "description", content: "Short reminders to keep artists and producers creating, finishing and releasing music." },
-      { property: "og:title", content: "Music Motivation for Artists & Producers | MonStar" },
-      { property: "og:description", content: "Short reminders to keep artists and producers creating, finishing and releasing music." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: ({ matches }) => pageHead(matches, "motivation"),
   component: Motivation,
 });
 

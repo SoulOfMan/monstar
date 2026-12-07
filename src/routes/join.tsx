@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { PageShell } from "@/components/site/page-shell";
+import { pageHead } from "@/lib/seo";
 import { useSite } from "@/lib/site-query";
 import { Button } from "@/components/ui/button";
 import { useServerFn } from "@tanstack/react-start";
@@ -8,16 +9,7 @@ import { joinCommunity } from "@/lib/community.functions";
 import { signupSchema } from "@/lib/community-schema";
 
 export const Route = createFileRoute("/join")({
-  head: () => ({
-    meta: [
-      { title: "Join the MonStar Community" },
-      { name: "description", content: "Tell MonStar who you are — artist, producer or fan — to hear first about new beats, packs and tutorials." },
-      { property: "og:title", content: "Join the MonStar Community" },
-      { property: "og:description", content: "Tell MonStar who you are — artist, producer or fan — to hear first about new beats, packs and tutorials." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: ({ matches }) => pageHead(matches, "join"),
   component: Join,
 });
 

@@ -1,18 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/site/page-shell";
+import { pageHead } from "@/lib/seo";
 import { useSite } from "@/lib/site-query";
 
 export const Route = createFileRoute("/bio")({
-  head: () => ({
-    meta: [
-      { title: "Bio — MonStar, Afrobeats Artist, Producer & Engineer" },
-      { name: "description", content: "MonStar is an independent Afrobeats artist, producer and mix and master engineer with credits including Fireboy DML, Davido and Wande Coal." },
-      { property: "og:title", content: "Bio — MonStar, Afrobeats Artist, Producer & Engineer" },
-      { property: "og:description", content: "MonStar is an independent Afrobeats artist, producer and mix and master engineer with credits including Fireboy DML, Davido and Wande Coal." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: ({ matches }) => pageHead(matches, "bio"),
   component: Bio,
 });
 

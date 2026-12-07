@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/site/page-shell";
+import { pageHead } from "@/lib/seo";
 import { useSite } from "@/lib/site-query";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { listEntries } from "@/lib/content.functions";
@@ -8,16 +9,7 @@ const entriesQuery = queryOptions({ queryKey: ["entries", "tutorial"], queryFn: 
 
 export const Route = createFileRoute("/tutorials")({
   loader: ({ context }) => context.queryClient.ensureQueryData(entriesQuery),
-  head: () => ({
-    meta: [
-      { title: "Music Production Tutorials | MonStar" },
-      { name: "description", content: "Step-by-step tutorials on drum grooves, recording vocals at home and preparing a mix for mastering." },
-      { property: "og:title", content: "Music Production Tutorials | MonStar" },
-      { property: "og:description", content: "Step-by-step tutorials on drum grooves, recording vocals at home and preparing a mix for mastering." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: ({ matches }) => pageHead(matches, "tutorials"),
   component: Tutorials,
 });
 

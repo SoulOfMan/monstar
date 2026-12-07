@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/site/page-shell";
+import { pageHead } from "@/lib/seo";
 import { useSite } from "@/lib/site-query";
 import { downloadCategories } from "@/lib/site-content";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
@@ -13,16 +14,7 @@ const downloadsQuery = queryOptions({ queryKey: ['downloads'], queryFn: () => li
 
 export const Route = createFileRoute("/downloads")({
   loader: ({ context }) => context.queryClient.ensureQueryData(downloadsQuery),
-  head: () => ({
-    meta: [
-      { title: "Free Downloads — Beats, Packs, Samples & Presets | MonStar" },
-      { name: "description", content: "Free beats and instrumentals for artists, plus producer packs, samples and presets from MonStar." },
-      { property: "og:title", content: "Free Downloads — Beats, Packs, Samples & Presets | MonStar" },
-      { property: "og:description", content: "Free beats and instrumentals for artists, plus producer packs, samples and presets from MonStar." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: ({ matches }) => pageHead(matches, "downloads"),
   component: Downloads,
 });
 

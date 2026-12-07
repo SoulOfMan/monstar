@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/site/page-shell";
+import { pageHead } from "@/lib/seo";
 import { useSite } from "@/lib/site-query";
 import { tipGroups } from "@/lib/site-content";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
@@ -9,16 +10,7 @@ const entriesQuery = queryOptions({ queryKey: ["entries", "tip"], queryFn: () =>
 
 export const Route = createFileRoute("/tips")({
   loader: ({ context }) => context.queryClient.ensureQueryData(entriesQuery),
-  head: () => ({
-    meta: [
-      { title: "Music, Recording, Creating & Networking Tips | MonStar" },
-      { name: "description", content: "Practical tips for artists and producers on making music, recording, staying creative and building a network." },
-      { property: "og:title", content: "Music, Recording, Creating & Networking Tips | MonStar" },
-      { property: "og:description", content: "Practical tips for artists and producers on making music, recording, staying creative and building a network." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: ({ matches }) => pageHead(matches, "tips"),
   component: Tips,
 });
 

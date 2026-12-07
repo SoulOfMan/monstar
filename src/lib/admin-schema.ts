@@ -90,13 +90,20 @@ export const settingsGroups = [
     { key: "motivation_intro", label: "Motivation intro", long: true },
     { key: "join_intro", label: "Join intro", long: true },
   ] },
-  { title: "Search and sharing", fields: [
-    { key: "seo_title", label: "Home page title in search results" },
-    { key: "seo_description", label: "Home page description in search results", long: true },
-  ] },
 ] as const satisfies readonly { title: string; fields: readonly { key: string; label: string; hint?: string; long?: boolean }[] }[];
 
-const settingKeys = new Set<string>(settingsGroups.flatMap((group) => group.fields.map((field) => field.key)));
+// What search engines and link previews show for each page.
+const seoPages = [["home", "Home page", "seo"], ["downloads", "Downloads", "seo_downloads"], ["tutorials", "Tutorials", "seo_tutorials"], ["tips", "Tips", "seo_tips"],
+  ["motivation", "Motivation", "seo_motivation"], ["bio", "Bio", "seo_bio"], ["join", "Join", "seo_join"]] as const;
+export const seoGroups = seoPages.map(([, title, prefix]) => ({
+  title,
+  fields: [
+    { key: `${prefix}_title`, label: "Title in search results", hint: "Aim for about 60 characters, with the most important words first." },
+    { key: `${prefix}_description`, label: "Description in search results", hint: "Aim for about 150 characters.", long: true },
+  ],
+}));
+
+const settingKeys = new Set<string>([...settingsGroups, ...seoGroups].flatMap((group) => group.fields.map((field) => field.key)));
 export const settingsSchema = z.object({
   values: z.record(z.string(), z.string().trim().max(600))
     .refine((values) => Object.keys(values).every((key) => settingKeys.has(key)), "Unknown site text."),
