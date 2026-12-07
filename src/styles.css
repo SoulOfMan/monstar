@@ -185,6 +185,13 @@ body { font-family: var(--font-sans); }
 .hero-reference-shade {
   background: linear-gradient(to bottom, color-mix(in oklab, var(--hero-shade) 32%, transparent), transparent 28%, color-mix(in oklab, var(--hero-shade) 12%, transparent) 48%, var(--hero-charcoal) 100%);
 }
+.about-shade {
+  background: linear-gradient(to top, var(--hero-shade) 0%, color-mix(in oklab, var(--hero-shade) 78%, transparent) 38%, transparent 78%);
+}
+.about-copy { padding: 0 40px 64px; }
+.about-credits { color: color-mix(in oklab, var(--hero-ink) 72%, transparent); }
+/* Portrait screens crop the wide clip: keep the man in frame rather than the gate alone. */
+@media (max-width: 639px) { .about-copy { padding: 0 18px 72px; } .about-video { object-position: 30% 50%; } }
 .hero-header { padding: 22px 40px; }
 .hero-brand { font-size: 34px; }
 .hero-brand-logo { width: 48px; height: 58px; filter: grayscale(1) brightness(0) invert(1); }

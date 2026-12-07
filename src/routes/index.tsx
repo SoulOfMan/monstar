@@ -6,6 +6,7 @@ import { ArrowDown, Play } from "lucide-react";
 import { credits as artists, testimonials } from "@/lib/site-content";
 import { useEffect, useRef, useState } from "react";
 import heroVideo from "@/assets/monstar_hero_v2.mp4.asset.json";
+import aboutClip from "@/assets/monstar_about.mp4.asset.json";
 import monstarLogo from "@/assets/monstar-logo.png.asset.json";
 
 export const Route = createFileRoute("/")({
@@ -43,9 +44,22 @@ const services = [
   { n: "03", t: "Mix & Polish", d: "Wide, punchy, loud where it counts. Ready for streaming and radio." },
 ];
 
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+// Shares of the scroll track: the hero clip, a crossfade, then the about clip.
+const HERO_END = 0.46;
+const ABOUT_START = 0.54;
+const TRACK_VH = 800;
+
+function scrub(v: HTMLVideoElement | null, q: number) {
+  if (!v || !v.duration || Number.isNaN(v.duration)) return;
+  const t = q * (v.duration - 0.05);
+  if (Math.abs(v.currentTime - t) > 0.01) v.currentTime = t;
+}
+
 function ScrollHero() {
   const wrap = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const aboutVideo = useRef<HTMLVideoElement>(null);
   const [p, setP] = useState(0);
   const [videoReady, setVideoReady] = useState(false);
 
@@ -76,16 +90,15 @@ function ScrollHero() {
     let raf = 0;
     const onScroll = () => {
       const r = w.getBoundingClientRect();
-      const total = r.height - (w.firstElementChild?.clientHeight ?? window.innerHeight);
-      target = Math.min(1, Math.max(0, -r.top / (total || 1)));
+      const stage = w.querySelector<HTMLElement>(".hero-stage");
+      const total = r.height - (stage?.clientHeight ?? window.innerHeight);
+      target = clamp01(-r.top / (total || 1));
     };
     const tick = () => {
       current += (target - current) * (reduce ? 1 : 0.12);
       setP(current);
-      if (v.duration && !Number.isNaN(v.duration)) {
-        const t = current * (v.duration - 0.05);
-        if (Math.abs(v.currentTime - t) > 0.01) v.currentTime = t;
-      }
+      if (current < ABOUT_START + 0.02) scrub(v, clamp01(current / HERO_END));
+      if (current > HERO_END - 0.02) scrub(aboutVideo.current, clamp01((current - ABOUT_START) / (1 - ABOUT_START)));
       raf = requestAnimationFrame(tick);
     };
     v.pause();
@@ -100,11 +113,21 @@ function ScrollHero() {
     };
   }, []);
 
-  const titleOut = Math.min(1, p / 0.35);
-  const tagIn = Math.min(1, Math.max(0, (p - 0.55) / 0.3));
+  const heroP = clamp01(p / HERO_END);
+  const cross = clamp01((p - HERO_END) / (ABOUT_START - HERO_END));
+  const aboutP = clamp01((p - ABOUT_START) / (1 - ABOUT_START));
+  const titleOut = Math.min(1, heroP / 0.35);
+  const tagIn = clamp01((heroP - 0.55) / 0.3) * (1 - cross);
+  const headIn = clamp01(aboutP / 0.1);
+  const leadIn = clamp01((aboutP - 0.16) / 0.16);
+  const creditsIn = clamp01((aboutP - 0.44) / 0.16);
+  const rise = (n: number) => ({ opacity: n, transform: `translateY(${(1 - n) * 28}px)` });
+  const nextTarget = p > 0.82 ? "explore" : "about";
 
   return (
-    <section ref={wrap} className="relative h-[400vh]" aria-label="Intro">
+    <section ref={wrap} className="relative" style={{ height: `${TRACK_VH}vh` }} aria-label="Intro and about">
+      {/* Lands where the about text is fully on screen. */}
+      <span id="about" aria-hidden="true" className="absolute left-0" style={{ top: `calc((${TRACK_VH}vh - 97svh) * 0.86)` }} />
       <div className="hero-stage sticky top-0 w-full overflow-hidden">
         <video
           ref={video}
@@ -113,9 +136,21 @@ function ScrollHero() {
           playsInline
           preload="auto"
           className="absolute inset-0 h-full w-full object-cover"
-          style={{ transform: `scale(${1 + p * 0.15})` }}
+          style={{ transform: `scale(${1 + heroP * 0.15 + cross * 0.5})` }}
         />
-        <div className="absolute inset-0 hero-reference-shade" />
+        <div className="absolute inset-0 hero-reference-shade" style={{ opacity: 1 - cross }} />
+        {/* The about clip fades up through the end of the hero clip, so the two read as one shot. */}
+        <video
+          ref={aboutVideo}
+          src={aboutClip.url}
+          muted
+          playsInline
+          preload={videoReady ? "auto" : "none"}
+          aria-hidden="true"
+          className="about-video absolute inset-0 h-full w-full object-cover"
+          style={{ opacity: cross, visibility: cross > 0 ? "visible" : "hidden", transform: `scale(${1.18 - cross * 0.18 + aboutP * 0.06})` }}
+        />
+        <div className="about-shade absolute inset-0" style={{ opacity: cross }} />
         <header className="hero-header absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3">
           <Link to="/" aria-label="MonStar home" className="hero-brand flex shrink-0 items-center gap-2" style={{ opacity: 1 - titleOut, transform: `translateY(${-titleOut * 30}px)` }}>
             <img src={monstarLogo.url} alt="" width={500} height={500} fetchPriority="high" className="hero-brand-logo object-contain" />
@@ -140,13 +175,30 @@ function ScrollHero() {
         </div>
         <div
           className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center"
-          style={{ opacity: tagIn, transform: `translateY(${(1 - tagIn) * 40}px)` }}
+          style={{ opacity: tagIn, transform: `translateY(${(1 - tagIn) * 40}px) scale(${1 + cross * 0.3})` }}
         >
           <p className="font-display max-w-4xl text-5xl leading-none md:text-8xl">
             The city is the <span className="text-primary text-glow">instrument.</span>
           </p>
         </div>
-        <Button variant="ghost" size="icon" aria-label="Explore MonStar" title="Explore MonStar" className="hero-scroll absolute bottom-5 right-5 z-10 md:right-10" onClick={() => document.getElementById("about")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>
+        <div className="about-copy pointer-events-none absolute inset-x-0 bottom-0">
+          <div className="mx-auto max-w-6xl">
+            <div className="max-w-2xl">
+              <div style={rise(headIn)}>
+                <p className="mb-3 text-sm uppercase tracking-[0.35em] text-primary">Music</p>
+                <h2 className="font-display text-6xl md:text-8xl">About</h2>
+              </div>
+              <p className="mt-5 text-xl leading-snug text-foreground md:text-3xl" style={rise(leadIn)}>
+                MonStar is an independent Afrobeats artist, producer, and mix and master engineer.
+              </p>
+              <p className="about-credits mt-4 text-base leading-relaxed md:text-lg" style={rise(creditsIn)}>
+                His production and recording credits span well-known Nigerian acts, including{" "}
+                <span className="text-foreground">Fireboy DML, Davido, Reminisce, Wande Coal, Peruzzi, 9ice, Terry Apala, Zinoleesky and Portable</span>.
+              </p>
+            </div>
+          </div>
+        </div>
+        <Button variant="ghost" size="icon" aria-label="Continue down the page" title="Continue down the page" className="hero-scroll absolute bottom-5 right-5 z-10 md:right-10" onClick={() => document.getElementById(nextTarget)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>
           <ArrowDown />
         </Button>
         <div className="absolute bottom-0 left-0 h-0.5 bg-primary" style={{ width: `${p * 100}%` }} />
@@ -178,23 +230,7 @@ function Index() {
     <main className="bg-background text-foreground">
       <ScrollHero />
 
-      <section id="about" className="mx-auto grid max-w-6xl gap-12 px-6 py-32 md:grid-cols-[1fr_1.4fr] md:px-12">
-        <div>
-          <p className="mb-4 text-sm uppercase tracking-[0.35em] text-primary">Music</p>
-          <h2 className="font-display text-6xl md:text-7xl">About</h2>
-        </div>
-        <div className="space-y-6 text-lg leading-relaxed text-muted-foreground">
-          <p className="text-2xl text-foreground">
-            MonStar is an independent Afrobeats artist, producer, and mix and master engineer.
-          </p>
-          <p>
-            His production and recording credits span well-known Nigerian acts, including{" "}
-            <span className="text-foreground">Fireboy DML, Davido, Reminisce, Wande Coal, Peruzzi, 9ice, Terry Apala, Zinoleesky and Portable</span>.
-          </p>
-        </div>
-      </section>
-
-      <section id="explore" className="mx-auto max-w-6xl px-6 pb-32 md:px-12">
+      <section id="explore" className="mx-auto max-w-6xl px-6 py-32 md:px-12">
         <p className="mb-4 text-sm uppercase tracking-[0.35em] text-primary">For artists, producers & fans</p>
         <h2 className="font-display mb-12 text-6xl md:text-7xl">Explore</h2>
         <ul className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">

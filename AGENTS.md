@@ -35,3 +35,4 @@ use the editor.
 - Reveal the hero after its video has a decoded frame, checking cached readiness as well as media events; dismiss the logo preloader on errors or a bounded timeout so loading cannot block navigation indefinitely.
 - Editorial content (nav links, credits, download catalogue, tips, tutorials) lives in src/lib/site-content.ts and pages render from it, so adding an item never touches page layout.
 - Each section a visitor opens (downloads, tutorials, tips, motivation, bio, join) is its own route wrapped in PageShell; the home page only links to them, so each is shareable and indexable.
+- The home hero and About share one sticky stage and one scroll progress value, split by HERO_END/ABOUT_START in src/routes/index.tsx, so the two clips crossfade without a section boundary; any scroll-scrubbed clip is encoded with ffmpeg -g 1.
