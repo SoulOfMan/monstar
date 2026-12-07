@@ -33,10 +33,14 @@ use the editor.
 - Keep the hero logo as a transparent CDN asset driven by the existing scroll progress so the emblem and opening title leave together without a separate animation loop.
 - Hero-specific navigation lives in HeroNav and derives destinations from the shared editorial links, keeping the reference-style header separate from inner-page navigation.
 - Reveal the hero after its video has a decoded frame, checking cached readiness as well as media events; dismiss the logo preloader on errors or a bounded timeout so loading cannot block navigation indefinitely.
-- Editorial content (nav links, credits, download catalogue, tips, tutorials) lives in src/lib/site-content.ts and pages render from it, so adding an item never touches page layout.
+- Fixed editorial structure (nav links, credits, download categories, tip topics, testimonials) lives in src/lib/site-content.ts; owner-editable items (downloads, tutorials, tips, motivation) live in database tables read through public server functions, so the owner edits them without a code change.
 - Each section a visitor opens (downloads, tutorials, tips, motivation, bio, join) is its own route wrapped in PageShell; the home page only links to them, so each is shareable and indexable.
 - The home hero and About share one sticky stage and one scroll progress value, split by HERO_END/ABOUT_START in src/routes/index.tsx, so the two clips crossfade without a section boundary; any scroll-scrubbed clip is encoded with ffmpeg -g 1.
 - Scroll-linked reveals set a 0–1 CSS variable from JS and let CSS do the motion, with the variable defaulting to 1 in CSS, so content stays visible without scripts and under reduced motion.
 
 - Community submissions are lead records, not login accounts; public insert-only access never exposes or overwrites existing profiles. Keep validation in community-schema.ts and writes in TanStack server functions.
 - Download listings use public RLS-scoped reads; files stay in private storage and only a validated name/email submission for a published resource may generate a short-lived signed link. Privileged handlers return no personal records.
+- Admin pages live under src/routes/_authenticated/ (client-only session gate) and every admin server function re-checks the admin role via has_role as the caller; the page gate alone protects nothing.
+- Admin access comes only from user_roles, granted by a database trigger to confirmed emails in admin_allowlist; never grant it from app code or user-editable data.
+- Download files upload from the browser straight to private storage through a signed upload link issued after the admin check, under a path prefixed by the listing id, so large files never pass through the server.
+- No generated auth attacher exists for this user-managed backend: src/lib/auth-attacher.ts supplies the bearer token and is registered in src/start.ts functionMiddleware.

@@ -1,8 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/site/page-shell";
 import { tipGroups } from "@/lib/site-content";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { listEntries } from "@/lib/content.functions";
+
+const entriesQuery = queryOptions({ queryKey: ["entries", "tip"], queryFn: () => listEntries({ data: { kind: "tip" } }) });
 
 export const Route = createFileRoute("/tips")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(entriesQuery),
   head: () => ({
     meta: [
       { title: "Music, Recording, Creating & Networking Tips | MonStar" },
@@ -17,6 +22,7 @@ export const Route = createFileRoute("/tips")({
 });
 
 function Tips() {
+  const { data: tips } = useSuspenseQuery(entriesQuery);
   return (
     <PageShell
       eyebrow="Learn"
@@ -46,10 +52,10 @@ function Tips() {
               <p className="mt-4 text-muted-foreground">{g.intro}</p>
             </div>
             <ul className="grid gap-8 sm:grid-cols-2">
-              {g.tips.map((tip) => (
-                <li key={tip.t}>
-                  <h3 className="text-lg font-medium text-foreground">{tip.t}</h3>
-                  <p className="mt-2 text-muted-foreground">{tip.d}</p>
+              {tips.filter((tip) => tip.section === g.id).map((tip) => (
+                <li key={tip.id}>
+                  <h3 className="text-lg font-medium text-foreground">{tip.title}</h3>
+                  <p className="mt-2 text-muted-foreground">{tip.body}</p>
                 </li>
               ))}
             </ul>

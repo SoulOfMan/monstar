@@ -1,0 +1,155 @@
+import { useState, type FormEvent } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
+import { supabase } from "@/integrations/supabase/client";
+import { DOWNLOAD_BUCKET, downloadEditSchema } from "@/lib/admin-schema";
+import { attachDownloadFile, deleteDownload, prepareDownloadUpload, saveDownload, setDownloadPublished } from "@/lib/admin.functions";
+import { downloadCategories } from "@/lib/site-content";
+import { ConfirmDelete, Field, StatusPill, fieldClass, type AdminDownload } from "./shared";
+
+export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
+  const queryClient = useQueryClient();
+  const [editing, setEditing] = useState<AdminDownload | "new" | null>(null);
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const save = useServerFn(saveDownload);
+  const publish = useServerFn(setDownloadPublished);
+  const prepare = useServerFn(prepareDownloadUpload);
+  const attach = useServerFn(attachDownloadFile);
+  const remove = useServerFn(deleteDownload);
+
+  const refresh = () => Promise.all([
+    queryClient.invalidateQueries({ queryKey: ["admin"] }),
+    queryClient.invalidateQueries({ queryKey: ["downloads"] }),
+  ]);
+  const current = editing && editing !== "new" ? editing : null;
+
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const file = form.get("file");
+    const wantsLive = form.get("published") === "on";
+    const parsed = downloadEditSchema.safeParse({
+      ...(current ? { id: current.id } : {}),
+      category: form.get("category"), title: form.get("title"), detail: form.get("detail"),
+    });
+    if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Check the details."); return; }
+    setError("");
+    try {
+      setBusy("Saving…");
+      const saved = await save({ data: parsed.data });
+      if (!saved.ok) { setError(saved.message); return; }
+      if (file instanceof File && file.size > 0) {
+        setBusy("Uploading file…");
+        const ticket = await prepare({ data: { id: saved.id, fileName: file.name } });
+        if (!ticket.ok) { setError(ticket.message); await refresh(); return; }
+        const upload = await supabase.storage.from(DOWNLOAD_BUCKET).uploadToSignedUrl(ticket.path, ticket.token, file);
+        if (upload.error) { setError(`The file could not be uploaded: ${upload.error.message}`); await refresh(); return; }
+        const attached = await attach({ data: { id: saved.id, path: ticket.path } });
+        if (!attached.ok) { setError(attached.message); await refresh(); return; }
+      }
+      if (wantsLive !== (current?.published ?? false)) {
+        const result = await publish({ data: { id: saved.id, published: wantsLive } });
+        if (!result.ok) { setError(`Saved as hidden. ${result.message}`); await refresh(); return; }
+      }
+      await refresh();
+      toast.success(current ? "Download updated" : "Download added");
+      setEditing(null);
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const toggle = async (item: AdminDownload, published: boolean) => {
+    try {
+      const result = await publish({ data: { id: item.id, published } });
+      if (!result.ok) toast.error(result.message);
+      else toast.success(published ? "Now showing on the site" : "Hidden from the site");
+    } catch { toast.error("Could not update this download."); }
+    await refresh();
+  };
+  const onDelete = async (item: AdminDownload) => {
+    try {
+      const result = await remove({ data: { id: item.id } });
+      if (!result.ok) toast.error(result.message); else toast.success("Download deleted");
+    } catch { toast.error("Could not delete this download."); }
+    await refresh();
+  };
+
+  return (
+    <div>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
+        <p className="min-w-0 text-muted-foreground">Beats, instrumentals, packs, samples and presets. A download shows on the site once it has a file and is switched on.</p>
+        <Button onClick={() => { setError(""); setEditing("new"); }} className="shrink-0 rounded-full">Add download</Button>
+      </div>
+      {downloadCategories.map((category) => {
+        const items = downloads.filter((item) => item.category === category.id);
+        return (
+          <section key={category.id} aria-label={category.title} className="mt-10 border-t border-border pt-6">
+            <h3 className="font-display text-3xl">{category.title} <span className="text-base text-muted-foreground">({items.length})</span></h3>
+            {items.length === 0 ? (
+              <p className="mt-4 text-sm text-muted-foreground">Nothing here yet.</p>
+            ) : (
+              <ul className="mt-2">
+                {items.map((item) => (
+                  <li key={item.id} className="grid gap-3 border-b border-border py-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+                    <div className="min-w-0">
+                      <p className="truncate text-lg text-foreground">{item.title}</p>
+                      <p className="truncate text-sm text-muted-foreground">
+                        {item.fileName ?? "No file yet"} · {item.downloadCount} {item.downloadCount === 1 ? "download" : "downloads"}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <StatusPill live={item.published} />
+                      <Switch checked={item.published} onCheckedChange={(value) => void toggle(item, value)} aria-label={`Show ${item.title} on the site`} />
+                      <Button variant="outline" size="sm" onClick={() => { setError(""); setEditing(item); }} aria-label={`Edit ${item.title}`}>Edit</Button>
+                      <ConfirmDelete name={item.title} onConfirm={() => void onDelete(item)} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        );
+      })}
+
+      <Dialog open={editing !== null} onOpenChange={(open) => { if (!open && !busy) setEditing(null); }}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{current ? "Edit download" : "Add download"}</DialogTitle>
+            <DialogDescription>Visitors leave their name and email to get the file.</DialogDescription>
+          </DialogHeader>
+          <form key={current?.id ?? "new"} onSubmit={onSubmit} className="grid gap-5">
+            <Field label="Type">
+              <select name="category" defaultValue={current?.category ?? "beats"} className={fieldClass}>
+                {downloadCategories.map((category) => <option key={category.id} value={category.id}>{category.title}</option>)}
+              </select>
+            </Field>
+            <Field label="Title"><input name="title" required maxLength={160} defaultValue={current?.title ?? ""} className={fieldClass} /></Field>
+            <Field label="Short description" hint="For example: 102 BPM · A minor, or 40 drum one-shots.">
+              <input name="detail" maxLength={300} defaultValue={current?.detail ?? ""} className={fieldClass} />
+            </Field>
+            <Field label={current?.fileName ? "Replace file" : "File"} hint={current?.fileName ? `Current file: ${current.fileName}` : "Audio file or zip."}>
+              <input name="file" type="file" className={fieldClass} />
+            </Field>
+            <label className="flex items-center gap-3 text-sm text-foreground">
+              <input name="published" type="checkbox" defaultChecked={current?.published ?? true} className="size-4 accent-primary" />
+              Show on the site
+            </label>
+            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+            <div className="flex gap-3">
+              <Button type="submit" disabled={Boolean(busy)}>{busy || "Save download"}</Button>
+              <Button type="button" variant="ghost" disabled={Boolean(busy)} onClick={() => setEditing(null)}>Cancel</Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

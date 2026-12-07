@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { signupSchema, downloadSchema } from './community-schema';
+import { fileNameFromPath } from './admin-schema';
 
 export const joinCommunity = createServerFn({ method: 'POST' })
   .inputValidator(signupSchema)
@@ -39,7 +40,7 @@ export const unlockDownload = createServerFn({ method: 'POST' })
     if (signupError && signupError.code !== '23505') return { ok: false as const, url: null };
     const { error: eventError } = await supabaseAdmin.from('download_events').insert({ resource_id: resource.id, name: data.name, email: data.email });
     if (eventError) return { ok: false as const, url: null };
-    const { data: signed, error } = await supabaseAdmin.storage.from('monstar-downloads').createSignedUrl(file.storage_path, 300, { download: true });
+    const { data: signed, error } = await supabaseAdmin.storage.from('monstar-downloads').createSignedUrl(file.storage_path, 300, { download: fileNameFromPath(file.storage_path) });
     if (error || !signed) return { ok: false as const, url: null };
     return { ok: true as const, url: signed.signedUrl };
   });
