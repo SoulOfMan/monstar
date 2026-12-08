@@ -68,6 +68,7 @@ export const settingsGroups = [
     { key: "about_heading", label: "Heading" },
     { key: "about_lead", label: "Intro sentence", long: true },
     { key: "about_credits_intro", label: "Sentence before the list of credits", long: true },
+    { key: "about_bio_link", label: "Link to the Bio page", hint: "Leave empty to hide the link." },
   ] },
   { title: "Home: Explore, Testimonials and Contact", fields: [
     { key: "explore_eyebrow", label: "Explore: small line" },

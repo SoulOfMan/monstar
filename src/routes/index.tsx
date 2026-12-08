@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteFooter, SiteNav } from "@/components/site/site-nav";
 import { ExploreSection } from "@/components/site/explore-section";
 import { Button } from "@/components/ui/button";
-import { ArrowDown, Play } from "lucide-react";
+import { ArrowDown, ArrowRight, Play } from "lucide-react";
 import { SocialLinks } from "@/components/site/social-links";
 import { listNames, useSite } from "@/lib/site-query";
 import { useEffect, useRef, useState } from "react";
@@ -95,6 +95,7 @@ function ScrollHero() {
   const headIn = clamp01(aboutP / 0.1);
   const leadIn = clamp01((aboutP - 0.16) / 0.16);
   const creditsIn = clamp01((aboutP - 0.44) / 0.16);
+  const bioIn = clamp01((aboutP - 0.5) / 0.16);
   const rise = (n: number) => ({ opacity: n, transform: `translateY(${(1 - n) * 28}px)` });
   const nextTarget = p > 0.82 ? "explore" : "about";
 
@@ -176,6 +177,16 @@ function ScrollHero() {
                 {text("about_credits_intro")}{" "}
                 <span className="text-foreground">{listNames(credits)}</span>.
               </p>
+              {text("about_bio_link") ? (
+                <div className="mt-6" style={rise(bioIn)}>
+                  <Button asChild variant="outline" className={bioIn > 0.5 ? "pointer-events-auto" : "pointer-events-none"}>
+                    <Link to="/bio" tabIndex={bioIn > 0.5 ? 0 : -1}>
+                      {text("about_bio_link")}
+                      <ArrowRight />
+                    </Link>
+                  </Button>
+                </div>
+              ) : null}
             </div>
           </div>
         </div>
