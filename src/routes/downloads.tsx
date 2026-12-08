@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Heart } from "lucide-react";
+import { toast } from "sonner";
 import { PageShell } from "@/components/site/page-shell";
 import { pageHead } from "@/lib/seo";
 import { useSite } from "@/lib/site-query";
@@ -113,6 +115,21 @@ function Downloads() {
           {url && <div role="status"><p className="mb-3">Your download is ready.</p><Button asChild><a href={url}>Save file</a></Button></div>}
         </form>
       </div>}
+      {text("donate_button") && (
+        <section aria-labelledby="donate-heading" className="mx-auto max-w-6xl px-6 pb-24 md:px-12">
+          <div className="grid gap-6 rounded-lg border border-border bg-card p-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:p-10">
+            <div className="min-w-0">
+              <h2 id="donate-heading" className="font-display text-4xl md:text-5xl">{text("donate_heading")}</h2>
+              <p className="mt-3 max-w-2xl text-muted-foreground">{text("donate_text")}</p>
+            </div>
+            {/^https?:\/\//i.test(text("donate_url")) ? (
+              <Button asChild size="lg" className="rounded-full"><a href={text("donate_url")} target="_blank" rel="noopener"><Heart /> {text("donate_button")}</a></Button>
+            ) : (
+              <Button size="lg" className="rounded-full" onClick={() => toast(text("donate_soon"))}><Heart /> {text("donate_button")}</Button>
+            )}
+          </div>
+        </section>
+      )}
     </PageShell>
   );
 }

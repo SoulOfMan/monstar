@@ -95,6 +95,11 @@ export const settingsGroups = [
     { key: "downloads_packs_description", label: "Producer packs description" },
     { key: "downloads_samples_description", label: "Samples description" },
     { key: "downloads_presets_description", label: "Presets description" },
+    { key: "donate_heading", label: "Donation: heading" },
+    { key: "donate_text", label: "Donation: short message", long: true },
+    { key: "donate_button", label: "Donation: button", hint: "Leave empty to hide the donation section." },
+    { key: "donate_soon", label: "Donation: message shown until payments are connected", long: true },
+    { key: "donate_url", label: "Donation: payment link", hint: "Paste a payment page link to make the button open it. Leave empty until payments are ready." },
   ] },
   { title: "Tutorials, Tips, Motivation, Join and Fan map pages", fields: [
     { key: "tutorials_intro", label: "Tutorials intro", long: true },
