@@ -6,6 +6,7 @@ import {
 } from "./admin-schema";
 
 import { groupPins } from "./fan-location";
+import { spotifyArtistId, spotifyArtistUrl } from "./spotify";
 import { z } from "zod";
 
 const denied = { ok: false as const, message: "This account does not have admin access." };
@@ -22,7 +23,7 @@ export const getAdminData = createServerFn({ method: "GET" })
       db.from("download_resources").select("id, category, title, detail, published").order("created_at", { ascending: false }),
       db.from("download_files").select("resource_id, storage_path"),
       db.from("download_events").select("resource_id").order("created_at", { ascending: false }).limit(1000),
-      db.from("content_entries").select("id, kind, section, label, title, body, steps, link, published").order("position").order("created_at"),
+      db.from("content_entries").select("id, kind, section, label, title, body, steps, link, image_url, published").order("position").order("created_at"),
       db.from("community_signups").select("id, name, email, audience, phone, country, social, captcha_score, created_at", { count: "exact" }).order("created_at", { ascending: false }).limit(500),
       db.from("site_settings").select("key, value"),
       db.from("fan_pins").select("city, country, country_code, latitude, longitude").order("created_at", { ascending: false }).limit(1000),
@@ -141,6 +142,21 @@ export const saveEntry = createServerFn({ method: "POST" })
     const { isAdmin } = await import("./admin.server");
     if (!(await isAdmin(context.supabase, context.userId))) return denied;
     const kind = data.kind;
+    // A credit's photo comes from its Spotify artist page, fetched here so the browser can never set it.
+    let credit: { link: string | null; image_url?: string | null } = { link: null, image_url: null };
+    const artistId = kind === "credit" ? spotifyArtistId(data.link) : null;
+    if (artistId) {
+      credit = { link: spotifyArtistUrl(artistId) };
+      const { data: before } = data.id
+        ? await context.supabase.from("content_entries").select("link, image_url").eq("id", data.id).maybeSingle()
+        : { data: null };
+      if (before?.link !== credit.link || !before.image_url) {
+        const { fetchSpotifyArtist } = await import("./spotify.server");
+        const artist = await fetchSpotifyArtist(artistId);
+        if (!artist) return failed("Could not get the photo from Spotify. Check the link opens an artist page, then try again.");
+        credit.image_url = artist.image;
+      }
+    }
     const values = {
       kind,
       section: kind === "tip" ? data.section : null,
@@ -150,6 +166,7 @@ export const saveEntry = createServerFn({ method: "POST" })
       steps: kind === "tutorial" || kind === "technique" ? data.steps : [],
       link: (kind === "tutorial" || kind === "explore" || kind === "social") && data.link ? data.link : null,
       published: data.published,
+      ...(kind === "credit" ? credit : {}),
     };
     if (data.id) {
       const { error } = await context.supabase.from("content_entries").update(values).eq("id", data.id);
@@ -161,6 +178,21 @@ export const saveEntry = createServerFn({ method: "POST" })
     const { error } = await context.supabase.from("content_entries").insert({ ...values, position: (last?.position ?? -1) + 1 });
     if (error) return failed("Could not add this item.");
     return { ok: true as const };
+  });
+
+/** Looks up a pasted Spotify artist link so the admin sees the name and photo before saving. */
+export const lookupSpotifyArtist = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ link: z.string().trim().max(500) }))
+  .handler(async ({ data, context }) => {
+    const { isAdmin } = await import("./admin.server");
+    if (!(await isAdmin(context.supabase, context.userId))) return denied;
+    const artistId = spotifyArtistId(data.link);
+    if (!artistId) return failed("That is not a Spotify artist page link.");
+    const { fetchSpotifyArtist } = await import("./spotify.server");
+    const artist = await fetchSpotifyArtist(artistId);
+    if (!artist) return failed("Spotify did not return a photo for that link.");
+    return { ok: true as const, name: artist.name, image: artist.image };
   });
 
 export const deleteEntry = createServerFn({ method: "POST" })

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -7,7 +7,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { entrySchema, exploreDestinations, type EntryKind } from "@/lib/admin-schema";
-import { deleteEntry, moveEntry, saveEntry } from "@/lib/admin.functions";
+import { deleteEntry, lookupSpotifyArtist, moveEntry, saveEntry } from "@/lib/admin.functions";
+import { spotifyArtistId } from "@/lib/spotify";
 import { tipGroups } from "@/lib/site-content";
 import { socialPlatforms } from "@/lib/social-platforms";
 import { ConfirmDelete, EmptyState, Field, ListToolbar, LiveSwitch, NoMatches, fieldClass, rowClass, useListFilter, type AdminEntry } from "./shared";
@@ -34,10 +35,60 @@ function summary(kind: EntryKind, entry: AdminEntry) {
     case "testimonial": return `${entry.label ? `${entry.label} · ` : ""}${entry.body}`;
     case "explore": return `${entry.body} · opens ${destinationLabel(entry.link)}`;
     case "social": return entry.link ?? "";
-    case "credit": return "";
+    case "credit": return entry.link ? "Spotify linked" : "No Spotify link yet";
     case "motivation": return entry.body;
     case "technique": return `${entry.label ? `${entry.label} · ` : ""}${entry.body}`;
   }
+}
+
+function Avatar({ src, name, className }: { src: string | null; name: string; className: string }) {
+  return src
+    ? <img src={src} alt="" width={96} height={96} loading="lazy" decoding="async" className={`shrink-0 rounded-full bg-muted object-cover ${className}`} />
+    : <span aria-hidden="true" className={`grid shrink-0 place-items-center rounded-full bg-muted font-semibold text-muted-foreground ${className}`}>{name.trim().charAt(0).toUpperCase() || "?"}</span>;
+}
+
+/** Artist name plus a Spotify link; pasting the link looks up the artist's photo (and name, when the name box is empty). */
+function CreditFields({ entry }: { entry: AdminEntry | null }) {
+  const lookup = useServerFn(lookupSpotifyArtist);
+  const [name, setName] = useState(entry?.title ?? "");
+  const [link, setLink] = useState(entry?.link ?? "");
+  const [photo, setPhoto] = useState(entry?.image_url ?? null);
+  const [status, setStatus] = useState("");
+  const saved = entry?.link ?? "";
+  useEffect(() => {
+    const value = link.trim();
+    if (value === saved) { setPhoto(entry?.image_url ?? null); setStatus(""); return; }
+    if (value === "") { setPhoto(null); setStatus(""); return; }
+    if (!spotifyArtistId(value)) { setPhoto(null); setStatus("Paste the link to the artist's Spotify page."); return; }
+    let stale = false;
+    setStatus("Getting the photo from Spotify…");
+    const timer = setTimeout(() => {
+      lookup({ data: { link: value } }).then((result) => {
+        if (stale) return;
+        if (!result.ok) { setPhoto(null); setStatus(result.message); return; }
+        setPhoto(result.image);
+        setStatus(`Found ${result.name || "the artist"} on Spotify.`);
+        if (result.name) setName((current) => current.trim() || result.name);
+      }).catch(() => { if (!stale) { setPhoto(null); setStatus("Could not reach Spotify. Try again."); } });
+    }, 400);
+    return () => { stale = true; clearTimeout(timer); };
+  }, [link, saved, entry?.image_url, lookup]);
+  return (
+    <>
+      <div className="flex items-center gap-4">
+        <Avatar src={photo} name={name} className="size-20 text-2xl" />
+        <p role="status" className="min-w-0 text-sm text-muted-foreground">
+          {status || (photo ? "Photo from Spotify." : "Add a Spotify link below to show the artist's photo.")}
+        </p>
+      </div>
+      <Field label="Spotify artist link (optional)" hint="Open the artist on Spotify, choose Share, then Copy link to artist. The photo is fetched for you.">
+        <input name="link" type="url" inputMode="url" maxLength={500} placeholder="https://open.spotify.com/artist/…" value={link} onChange={(event) => setLink(event.target.value)} className={fieldClass} />
+      </Field>
+      <Field label="Artist name">
+        <input name="title" type="text" required maxLength={160} value={name} onChange={(event) => setName(event.target.value)} className={fieldClass} />
+      </Field>
+    </>
+  );
 }
 
 export function EntriesPanel({ kind, entries }: { kind: EntryKind; entries: AdminEntry[] }) {
@@ -144,9 +195,12 @@ export function EntriesPanel({ kind, entries }: { kind: EntryKind; entries: Admi
                 const detail = summary(kind, entry);
                 return (
                   <li key={entry.id} className={rowClass}>
-                    <div className="min-w-0">
-                      <p className="truncate font-medium text-foreground">{entry.title}</p>
-                      {detail && <p className="truncate text-sm text-muted-foreground">{detail}</p>}
+                    <div className="flex min-w-0 items-center gap-3">
+                      {kind === "credit" && <Avatar src={entry.image_url} name={entry.title} className="size-11 text-sm" />}
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-foreground">{entry.title}</p>
+                        {detail && <p className="truncate text-sm text-muted-foreground">{detail}</p>}
+                      </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <LiveSwitch live={entry.published} name={entry.title} onChange={(value) => void onToggle(entry, value)} />
@@ -220,7 +274,7 @@ export function EntriesPanel({ kind, entries }: { kind: EntryKind; entries: Admi
                 {area("steps", "How you do it (optional)", 6, { hint: "One step per line." })}
               </>
             )}
-            {kind === "credit" && input("title", "Artist name", { required: true })}
+            {kind === "credit" && <CreditFields key={current?.id ?? "new"} entry={current} />}
             {kind === "social" && (
               <>
                 <Field label="Platform">

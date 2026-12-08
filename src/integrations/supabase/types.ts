@@ -75,6 +75,7 @@ export type Database = {
           body: string
           created_at: string
           id: string
+          image_url: string | null
           kind: string
           label: string | null
           link: string | null
@@ -90,6 +91,7 @@ export type Database = {
           body?: string
           created_at?: string
           id?: string
+          image_url?: string | null
           kind: string
           label?: string | null
           link?: string | null
@@ -104,6 +106,7 @@ export type Database = {
           body?: string
           created_at?: string
           id?: string
+          image_url?: string | null
           kind?: string
           label?: string | null
           link?: string | null

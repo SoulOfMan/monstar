@@ -175,7 +175,7 @@ function ScrollHero() {
               </p>
               <p className="about-credits mt-4 text-base leading-relaxed md:text-lg" style={rise(creditsIn)}>
                 {text("about_credits_intro")}{" "}
-                <span className="text-foreground">{listNames(credits)}</span>.
+                <span className="text-foreground">{listNames(credits.map((credit) => credit.name))}</span>.
               </p>
               {text("about_bio_link") ? (
                 <div className="mt-6" style={rise(bioIn)}>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { canPublishMix, mixUploadSchema, canPublishDownload, downloadEditSchema, downloadKinds, entrySchema, fileNameFromPath, ownsStoragePath, settingsSchema, storagePathFor } from "@/lib/admin-schema";
 import { downloadCategories } from "@/lib/site-content";
+import { isSpotifyImage, spotifyArtistId } from "@/lib/spotify";
 
 const id = "3f2b0c1e-6a55-4a0e-9d0b-0c9f5a1b2c3d";
 
@@ -32,6 +33,20 @@ describe("admin content rules", () => {
     expect(entrySchema.safeParse({ kind: "tip", title: "Leave space", section: "music" }).success).toBe(true);
     expect(entrySchema.safeParse({ kind: "tutorial", title: "Drums", link: "javascript:alert(1)" }).success).toBe(false);
     expect(entrySchema.safeParse({ kind: "tutorial", title: "Drums", link: "https://youtu.be/abc" }).success).toBe(true);
+  });
+
+  it("accepts only a Spotify artist page as a credit's link", () => {
+    const credit = { kind: "credit", title: "Davido" };
+    expect(entrySchema.safeParse(credit).success).toBe(true);
+    expect(entrySchema.safeParse({ ...credit, link: "https://open.spotify.com/artist/0Y3agQaa6g2r0YmHPOO9rh?si=abc" }).success).toBe(true);
+    expect(entrySchema.safeParse({ ...credit, link: "https://open.spotify.com/intl-fr/artist/0Y3agQaa6g2r0YmHPOO9rh" }).success).toBe(true);
+    expect(spotifyArtistId("https://open.spotify.com/artist/0Y3agQaa6g2r0YmHPOO9rh?si=abc")).toBe("0Y3agQaa6g2r0YmHPOO9rh");
+    expect(entrySchema.safeParse({ ...credit, link: "https://open.spotify.com/track/0Y3agQaa6g2r0YmHPOO9rh" }).success).toBe(false);
+    expect(entrySchema.safeParse({ ...credit, link: "https://evil.example/artist/0Y3agQaa6g2r0YmHPOO9rh" }).success).toBe(false);
+    expect(isSpotifyImage("https://image-cdn-fa.spotifycdn.com/image/ab6761610000517") ).toBe(true);
+    expect(isSpotifyImage("https://i.scdn.co/image/ab6761610000517")).toBe(true);
+    expect(isSpotifyImage("https://evil.example/spotifycdn.com/x.jpg")).toBe(false);
+    expect(isSpotifyImage("http://i.scdn.co/image/x")).toBe(false);
   });
 
   it("only accepts streaming links for a known platform with a full web address", () => {

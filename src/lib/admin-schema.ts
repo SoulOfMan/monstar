@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { spotifyArtistId } from "./spotify";
 import { socialPlatformIds } from "./social-platforms";
 
 export const DOWNLOAD_BUCKET = "monstar-downloads";
@@ -161,6 +162,7 @@ export const entrySchema = z
     if (entry.kind === "tutorial" && entry.link !== "" && !webLink.test(entry.link)) issue("link", "Links must start with https://");
     if (entry.kind === "testimonial" && entry.body === "") issue("body", "Enter the quote.");
     if (entry.kind === "explore" && !exploreDestinations.some((destination) => destination.value === entry.link)) issue("link", "Choose a page for this tile to open.");
+    if (entry.kind === "credit" && entry.link !== "" && spotifyArtistId(entry.link) === null) issue("link", "Paste the link to the artist's Spotify page, starting with https://open.spotify.com/artist/");
     if (entry.kind === "social") {
       if (!socialPlatformIds.some((platform) => platform === entry.label)) issue("label", "Choose a platform.");
       if (!webLink.test(entry.link)) issue("link", "Paste the full link, starting with https://");
