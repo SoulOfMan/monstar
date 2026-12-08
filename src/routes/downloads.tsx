@@ -125,7 +125,7 @@ function Downloads() {
             {/^https?:\/\//i.test(text("donate_url")) ? (
               <Button asChild size="lg" className="rounded-full"><a href={text("donate_url")} target="_blank" rel="noopener"><Heart /> {text("donate_button")}</a></Button>
             ) : (
-              <Button size="lg" className="rounded-full" onClick={() => toast(text("donate_soon"), { position: "bottom-center" })}><Heart /> {text("donate_button")}</Button>
+              <Button size="lg" className="rounded-full" onClick={() => toast(text("donate_soon"), { position: "top-center" })}><Heart /> {text("donate_button")}</Button>
             )}
           </div>
         </section>
