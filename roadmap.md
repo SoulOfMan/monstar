@@ -17,3 +17,4 @@
 - [ ] Confirm automatic city detection on the live site — waits on the site being published; until then pins use the country typed in the Join form.
 - [x] Mixing & Mastering page with techniques and a before/after player, admin tabs for both, and a light admin and sign-in look.
 - [ ] Add real techniques and before/after tracks — the owner adds them in the admin (Techniques, Before & after).
+- [ ] Switch on Google reCAPTCHA v3 on the Join and download forms — storage and checks are built; waits on the owner's site key and secret key (also needed on Vercel).

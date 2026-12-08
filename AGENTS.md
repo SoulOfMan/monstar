@@ -52,3 +52,4 @@ use the editor.
 - Before/after tracks: mix_comparisons rows with both files in the public monstar-mixes bucket (streamed in the page); uploads only via admin-checked signed links under the track id, and publishing needs both files (DB constraint + canPublishMix).
 - Admin and sign-in pages are light via the .admin-light token scope (page frame plus useAdminLight on the document so portalled dialogs match); public pages never use it.
 - Server-rendered media can load before hydration, so players also read duration from the element on mount.
+- reCAPTCHA v3: server functions verify the form token (captcha.server.ts) before any write; only the service client stores the score; off unless both RECAPTCHA_* keys are set, so keyless hosts keep working.

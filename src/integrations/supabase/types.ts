@@ -33,6 +33,7 @@ export type Database = {
       community_signups: {
         Row: {
           audience: string | null
+          captcha_score: number | null
           country: string | null
           created_at: string
           email: string
@@ -45,6 +46,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           audience?: string | null
+          captcha_score?: number | null
           country?: string | null
           created_at?: string
           email: string
@@ -56,6 +58,7 @@ export type Database = {
         }
         Update: {
           audience?: string | null
+          captcha_score?: number | null
           country?: string | null
           created_at?: string
           email?: string
@@ -115,6 +118,7 @@ export type Database = {
       }
       download_events: {
         Row: {
+          captcha_score: number | null
           created_at: string
           email: string
           id: string
@@ -124,6 +128,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          captcha_score?: number | null
           created_at?: string
           email: string
           id?: string
@@ -132,6 +137,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          captcha_score?: number | null
           created_at?: string
           email?: string
           id?: string

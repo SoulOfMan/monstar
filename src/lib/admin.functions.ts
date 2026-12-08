@@ -23,7 +23,7 @@ export const getAdminData = createServerFn({ method: "GET" })
       db.from("download_files").select("resource_id, storage_path"),
       db.from("download_events").select("resource_id").order("created_at", { ascending: false }).limit(1000),
       db.from("content_entries").select("id, kind, section, label, title, body, steps, link, published").order("position").order("created_at"),
-      db.from("community_signups").select("id, name, email, audience, phone, country, social, created_at", { count: "exact" }).order("created_at", { ascending: false }).limit(500),
+      db.from("community_signups").select("id, name, email, audience, phone, country, social, captcha_score, created_at", { count: "exact" }).order("created_at", { ascending: false }).limit(500),
       db.from("site_settings").select("key, value"),
       db.from("fan_pins").select("city, country, country_code, latitude, longitude").order("created_at", { ascending: false }).limit(1000),
       db.from("mix_comparisons").select("id, title, detail, before_path, after_path, published").order("position").order("created_at"),

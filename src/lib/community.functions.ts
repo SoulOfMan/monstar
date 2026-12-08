@@ -2,9 +2,21 @@ import { createServerFn } from '@tanstack/react-start';
 import { signupSchema, downloadSchema } from './community-schema';
 import { fileNameFromPath } from './admin-schema';
 
+// Visitors cannot set their own score, so the server adds it after the sign-up is saved.
+async function recordSignupScore(email: string, score: number | null) {
+  if (score === null) return;
+  try {
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    await supabaseAdmin.from('community_signups').update({ captcha_score: score }).eq('email', email).is('captcha_score', null);
+  } catch { /* the sign-up itself is already saved */ }
+}
+
 export const joinCommunity = createServerFn({ method: 'POST' })
   .inputValidator(signupSchema)
   .handler(async ({ data }) => {
+    const { checkCaptcha } = await import('./captcha.server');
+    const captcha = await checkCaptcha(data.captchaToken, 'join');
+    if (!captcha.ok) return { ok: false };
     const { publicDatabase } = await import('./database.server');
     const { error } = await publicDatabase().from('community_signups').insert({
       name: data.name, email: data.email, audience: data.audience ?? null,
@@ -14,6 +26,7 @@ export const joinCommunity = createServerFn({ method: 'POST' })
     if (error && error.code !== '23505') return { ok: false };
     // Only a brand-new member adds a pin, so joining twice never doubles a city.
     if (!error) {
+      await recordSignupScore(data.email, captcha.score);
       const { dropFanPin } = await import('./fan-pins.server');
       await dropFanPin(data.onMap, data.country);
     }
@@ -31,6 +44,9 @@ export const listDownloads = createServerFn({ method: 'GET' }).handler(async () 
 export const unlockDownload = createServerFn({ method: 'POST' })
   .inputValidator(downloadSchema)
   .handler(async ({ data }) => {
+    const { checkCaptcha } = await import('./captcha.server');
+    const captcha = await checkCaptcha(data.captchaToken, 'download');
+    if (!captcha.ok) return { ok: false as const, url: null };
     const { publicDatabase } = await import('./database.server');
     const db = publicDatabase();
     const { data: resource, error: lookupError } = await db.from('download_resources')
@@ -43,7 +59,8 @@ export const unlockDownload = createServerFn({ method: 'POST' })
     if (!file) return { ok: false as const, url: null };
     const { error: signupError } = await db.from('community_signups').insert({ name: data.name, email: data.email });
     if (signupError && signupError.code !== '23505') return { ok: false as const, url: null };
-    const { error: eventError } = await supabaseAdmin.from('download_events').insert({ resource_id: resource.id, name: data.name, email: data.email });
+    if (!signupError) await recordSignupScore(data.email, captcha.score);
+    const { error: eventError } = await supabaseAdmin.from('download_events').insert({ resource_id: resource.id, name: data.name, email: data.email, captcha_score: captcha.score });
     if (eventError) return { ok: false as const, url: null };
     const { data: signed, error } = await supabaseAdmin.storage.from('monstar-downloads').createSignedUrl(file.storage_path, 300, { download: fileNameFromPath(file.storage_path) });
     if (error || !signed) return { ok: false as const, url: null };

@@ -8,6 +8,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { joinCommunity } from "@/lib/community.functions";
 import { signupSchema } from "@/lib/community-schema";
 import { countryNames } from "@/lib/countries";
+import { captchaToken } from "@/lib/captcha-client";
 
 export const Route = createFileRoute("/join")({
   head: ({ matches }) => pageHead(matches, "join"),
@@ -18,7 +19,7 @@ const field =
   "mt-2 w-full rounded-md border border-input bg-card px-4 py-3 text-foreground placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring";
 
 function Join() {
-  const { text } = useSite();
+  const { text, captchaSiteKey } = useSite();
   const [sent, setSent] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
@@ -32,7 +33,7 @@ function Join() {
     if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? 'Check your details.'); return; }
     setPending(true);
     try {
-      const result = await submit({ data: parsed.data });
+      const result = await submit({ data: { ...parsed.data, captchaToken: await captchaToken(captchaSiteKey, 'join') } });
       if (result.ok) setSent(true);
       else setError('Your details could not be saved. Please try again.');
     } catch { setError('Your details could not be saved. Please try again.'); }

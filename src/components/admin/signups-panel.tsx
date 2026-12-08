@@ -11,7 +11,7 @@ export function SignupsPanel({ signups, total }: { signups: AdminData["signups"]
         <div className="mt-8 overflow-x-auto border-t border-border">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
-              <tr>{["Name", "Email", "Role", "Country", "Phone", "Social", "Joined"].map((heading) => <th key={heading} className="py-3 pr-4 font-normal">{heading}</th>)}</tr>
+              <tr>{["Name", "Email", "Role", "Country", "Phone", "Social", "Human score", "Joined"].map((heading) => <th key={heading} className="py-3 pr-4 font-normal">{heading}</th>)}</tr>
             </thead>
             <tbody>
               {signups.map((person) => (
@@ -22,6 +22,7 @@ export function SignupsPanel({ signups, total }: { signups: AdminData["signups"]
                   <td className="py-3 pr-4">{person.country || "—"}</td>
                   <td className="py-3 pr-4">{person.phone || "—"}</td>
                   <td className="py-3 pr-4">{person.social || "—"}</td>
+                  <td className="py-3 pr-4 tabular-nums">{person.captcha_score ?? "—"}</td>
                   <td className="py-3 pr-4 tabular-nums text-muted-foreground">{person.created_at.slice(0, 10)}</td>
                 </tr>
               ))}

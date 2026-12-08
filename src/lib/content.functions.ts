@@ -21,6 +21,7 @@ export const listEntries = createServerFn({ method: "GET" })
 // Everything the shared layout and the home page need, in one request: site text plus the short lists.
 export const getSiteContent = createServerFn({ method: "GET" }).handler(async () => {
   const { publicDatabase } = await import("./database.server");
+  const { captchaKeys } = await import("./captcha.server");
   const db = publicDatabase();
   const [settings, entries] = await Promise.all([
     db.from("site_settings").select("key, value"),
@@ -35,6 +36,8 @@ export const getSiteContent = createServerFn({ method: "GET" }).handler(async ()
     explore: of("explore"),
     credits: of("credit").map((entry) => entry.title),
     socials: of("social"),
+    // Public half of the reCAPTCHA keys; empty until both keys are set, which keeps the check off.
+    captchaSiteKey: captchaKeys()?.siteKey ?? "",
   };
 });
 

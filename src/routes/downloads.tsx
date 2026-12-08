@@ -6,6 +6,7 @@ import { downloadCategories } from "@/lib/site-content";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { listDownloads, unlockDownload } from "@/lib/community.functions";
 import { useServerFn } from "@tanstack/react-start";
+import { captchaToken } from "@/lib/captcha-client";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { downloadSchema } from "@/lib/community-schema";
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/downloads")({
 });
 
 function Downloads() {
-  const { text } = useSite();
+  const { text, captchaSiteKey } = useSite();
   const { data: resources } = useSuspenseQuery(downloadsQuery);
   const categories = downloadCategories.map(category => ({ ...category, items: resources.filter(item => item.category === category.id) }));
   const [selected, setSelected] = useState<string | null>(null);
@@ -33,7 +34,7 @@ function Downloads() {
     if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? 'Check your details.'); return; }
     setError(''); setPending(true); setUrl(null);
     try {
-      const result = await unlock({ data: parsed.data });
+      const result = await unlock({ data: { ...parsed.data, captchaToken: await captchaToken(captchaSiteKey, 'download') } });
       if (result.ok) setUrl(result.url);
       else setError('This download is unavailable. Please try again later.');
     } catch { setError('Unable to prepare your download. Please try again.'); }

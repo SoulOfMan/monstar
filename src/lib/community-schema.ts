@@ -9,6 +9,8 @@ export const signupSchema = z.object({
   country: z.string().trim().max(100).default('').refine(value => value === '' || countryNames.includes(value), 'Choose your country from the list.'),
   social: z.string().trim().max(300).default(''),
   onMap: z.boolean().default(true),
+  // Filled in by the form just before sending; checked with Google on the server.
+  captchaToken: z.string().max(4000).default(''),
   website: z.string().max(0, 'Unable to submit.').default(''),
 });
 export const downloadSchema = signupSchema.extend({ resourceId: z.string().uuid() });
