@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Hero video is re-encoded with every frame a keyframe (ffmpeg -g 1) so scroll-scrubbing currentTime stays smooth; re-encode the same way if replaced.
+- Public hero media is served from Supabase Storage's public monstar-media bucket so external hosts such as Vercel can load it; never use Lovable-only /__l5e paths.
 - Keep the hero logo as a transparent CDN asset driven by the existing scroll progress so the emblem and opening title leave together without a separate animation loop.
 - Hero-specific navigation lives in HeroNav and derives destinations from the shared editorial links, keeping the reference-style header separate from inner-page navigation.
 - Reveal the hero after its video has a decoded frame, checking cached readiness as well as media events; dismiss the logo preloader on errors or a bounded timeout so loading cannot block navigation indefinitely.
