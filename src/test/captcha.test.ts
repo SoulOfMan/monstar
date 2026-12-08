@@ -13,5 +13,7 @@ describe("reCAPTCHA v3 verdict", () => {
     expect(captchaVerdict({ success: false, score: 0.9, action: "join" }, "join").ok).toBe(false);
     expect(captchaVerdict({ success: true, score: 0.9, action: "download" }, "join").ok).toBe(false);
     expect(captchaVerdict({ success: true, action: "join" }, "join").ok).toBe(false);
+    expect(captchaVerdict({ success: true, score: 0.9, action: "join" }, "signin").ok).toBe(false);
+    expect(captchaVerdict({ success: true, score: 0.9, action: "signin" }, "signin").ok).toBe(true);
   });
 });

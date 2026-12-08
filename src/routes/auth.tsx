@@ -4,6 +4,10 @@ import { Button } from "@/components/ui/button";
 import { SiteBrand } from "@/components/site/site-nav";
 import { useAdminLight } from "@/hooks/use-admin-light";
 import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { checkSignInCaptcha } from "@/lib/auth.functions";
+import { captchaToken, useCaptcha } from "@/lib/captcha-client";
+import { useSite } from "@/lib/site-query";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -21,6 +25,9 @@ const fieldClass = "mt-2 w-full rounded-md border border-input bg-card px-4 py-3
 function Auth() {
   const navigate = useNavigate();
   useAdminLight();
+  const { captchaSiteKey } = useSite();
+  useCaptcha(captchaSiteKey);
+  const checkCaptcha = useServerFn(checkSignInCaptcha);
   const [mode, setMode] = useState<"in" | "up">("in");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -39,6 +46,8 @@ function Auth() {
     const password = String(form.get("password") ?? "");
     setError(""); setNotice(""); setPending(true);
     try {
+      const human = await checkCaptcha({ data: { captchaToken: await captchaToken(captchaSiteKey, "signin") } });
+      if (!human.ok) { setError("The spam check did not pass. Turn off any ad blocker, reload the page and try again."); return; }
       if (mode === "in") {
         const { error: failure } = await supabase.auth.signInWithPassword({ email, password });
         if (failure) { setError(failure.message === "Email not confirmed" ? "Confirm your email first using the link we sent you." : "That email and password do not match."); return; }

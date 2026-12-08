@@ -1,6 +1,6 @@
 // Google reCAPTCHA v3 (score based): rules shared by the server check and its tests.
 export const CAPTCHA_MIN_SCORE = 0.5;
-export type CaptchaAction = "join" | "download";
+export type CaptchaAction = "join" | "download" | "signin";
 export type CaptchaReply = { success?: boolean; score?: number; action?: string };
 
 /** A submission passes only when Google confirms the token, for the form it was issued on, at or above the minimum score. */
