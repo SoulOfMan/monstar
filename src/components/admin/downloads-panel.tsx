@@ -85,7 +85,7 @@ export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
   return (
     <div>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
-        <p className="min-w-0 text-muted-foreground">Beats, instrumentals, packs, samples and presets. A download shows on the site once it has a file and is switched on.</p>
+        <p className="min-w-0 text-muted-foreground">Beats, packs, samples and presets. A download shows on the site once it has a file and is switched on.</p>
         <Button onClick={() => { setError(""); setEditing("new"); }} className="shrink-0 rounded-full">Add download</Button>
       </div>
       {downloadCategories.map((category) => {

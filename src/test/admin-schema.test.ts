@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { canPublishDownload, entrySchema, fileNameFromPath, ownsStoragePath, settingsSchema, storagePathFor } from "@/lib/admin-schema";
+import { canPublishDownload, downloadEditSchema, downloadKinds, entrySchema, fileNameFromPath, ownsStoragePath, settingsSchema, storagePathFor } from "@/lib/admin-schema";
+import { downloadCategories } from "@/lib/site-content";
 
 const id = "3f2b0c1e-6a55-4a0e-9d0b-0c9f5a1b2c3d";
 
 describe("admin content rules", () => {
+  it("uses Beats instead of a separate Instrumentals category everywhere", () => {
+    expect(downloadKinds).toEqual(["beats", "packs", "samples", "presets"]);
+    expect(downloadCategories.map((category) => category.id)).toEqual([...downloadKinds]);
+    expect(downloadEditSchema.safeParse({ category: "beats", title: "Afrobeats" }).success).toBe(true);
+    expect(downloadEditSchema.safeParse({ category: "instrumentals", title: "Afrobeats" }).success).toBe(false);
+    expect(entrySchema.safeParse({ kind: "explore", title: "Instrumentals", link: "/downloads#instrumentals" }).success).toBe(false);
+    expect(settingsSchema.safeParse({ values: { downloads_instrumentals_description: "Duplicate" } }).success).toBe(false);
+  });
+
   it("only lets a download go live once it has a file", () => {
     expect(canPublishDownload(false)).toBe(false);
     expect(canPublishDownload(true)).toBe(true);

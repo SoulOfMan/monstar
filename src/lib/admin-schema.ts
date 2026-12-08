@@ -2,7 +2,7 @@ import { z } from "zod";
 import { socialPlatformIds } from "./social-platforms";
 
 export const DOWNLOAD_BUCKET = "monstar-downloads";
-export const downloadKinds = ["beats", "instrumentals", "packs", "samples", "presets"] as const;
+export const downloadKinds = ["beats", "packs", "samples", "presets"] as const;
 export const tipSections = ["music", "recording", "creating", "networking"] as const;
 export const entryKinds = ["tutorial", "tip", "motivation", "testimonial", "explore", "credit", "social"] as const;
 export type EntryKind = (typeof entryKinds)[number];
@@ -24,7 +24,6 @@ export const attachSchema = z.object({ id, path: z.string().min(1).max(400) });
 // Pages an Explore tile can open. Fixed here because each one must be a real page of the site.
 export const exploreDestinations = [
   { value: "/downloads#beats", label: "Downloads — Beats", to: "/downloads", hash: "beats" },
-  { value: "/downloads#instrumentals", label: "Downloads — Instrumentals", to: "/downloads", hash: "instrumentals" },
   { value: "/downloads#packs", label: "Downloads — Producer packs", to: "/downloads", hash: "packs" },
   { value: "/downloads#samples", label: "Downloads — Samples", to: "/downloads", hash: "samples" },
   { value: "/downloads#presets", label: "Downloads — Presets", to: "/downloads", hash: "presets" },
@@ -76,7 +75,6 @@ export const settingsGroups = [
   { title: "Downloads page", fields: [
     { key: "downloads_intro", label: "Intro", long: true },
     { key: "downloads_beats_description", label: "Beats description" },
-    { key: "downloads_instrumentals_description", label: "Instrumentals description" },
     { key: "downloads_packs_description", label: "Producer packs description" },
     { key: "downloads_samples_description", label: "Samples description" },
     { key: "downloads_presets_description", label: "Presets description" },

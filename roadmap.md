@@ -5,7 +5,8 @@
 - [x] Connect the user’s existing Supabase project.
 - [x] Create community sign-up and download tables, save Join profiles, and prepare free downloads gated by name and email.
 - [ ] Verify a real download end to end — waits on the user’s first file; private storage and gated download service are ready.
-- [ ] Add real beats, instrumentals, packs, samples and presets to Downloads — the owner uploads them in the admin page.
+- [ ] Add real beats, packs, samples and presets to Downloads — the owner uploads them in the admin page.
+- [x] Remove the duplicate Instrumentals category from Downloads, admin controls and Explore; retain Beats.
 - [x] Private admin page for downloads, uploads, tutorials, tips, motivation and community sign-ups.
 - [ ] Owner creates the admin account (monstar@giantbeats.com.ng) at /auth and confirms the email — waits on the user.
 - [ ] Real contact email, streaming/social links and real testimonials — the owner enters them in the admin.

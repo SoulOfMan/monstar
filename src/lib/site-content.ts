@@ -13,7 +13,6 @@ export const navLinks = [
 // Download sections. Their descriptions, like all other wording, are edited in the admin area.
 export const downloadCategories = [
   { id: "beats", title: "Beats", audience: "For artists" },
-  { id: "instrumentals", title: "Instrumentals", audience: "For artists & fans" },
   { id: "packs", title: "Producer packs", audience: "For producers" },
   { id: "samples", title: "Samples", audience: "For producers" },
   { id: "presets", title: "Presets", audience: "For producers" },
