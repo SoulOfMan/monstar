@@ -1,14 +1,15 @@
 // Fixed structure of the site: its pages and sections. All wording and lists are managed in the admin area.
 
+// "resources" links sit together under the Resources menu; "pages" links are always shown on their own.
 export const navLinks = [
-  { to: "/downloads", label: "Downloads" },
-  { to: "/tutorials", label: "Tutorials" },
-  { to: "/tips", label: "Tips" },
-  { to: "/mixing-mastering", label: "Mix & Master" },
-  { to: "/motivation", label: "Motivation" },
-  { to: "/bio", label: "Bio" },
-  { to: "/fan-map", label: "Fan map" },
-  { to: "/join", label: "Join" },
+  { to: "/downloads", label: "Downloads", group: "resources" },
+  { to: "/tutorials", label: "Tutorials", group: "resources" },
+  { to: "/tips", label: "Tips", group: "resources" },
+  { to: "/motivation", label: "Motivation", group: "resources" },
+  { to: "/mixing-mastering", label: "Mix & Master", group: "pages" },
+  { to: "/bio", label: "Bio", group: "pages" },
+  { to: "/fan-map", label: "Fan map", group: "pages" },
+  { to: "/join", label: "Join", group: "pages" },
 ] as const;
 
 // Download sections. Their descriptions, like all other wording, are edited in the admin area.

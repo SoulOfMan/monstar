@@ -183,6 +183,8 @@
 }
 
 body { font-family: var(--font-sans); }
+/* Wide headings can briefly outgrow a phone screen while the display font loads; never let that scroll the page sideways. */
+html, body { overflow-x: clip; }
 .font-display { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.01em; }
 @utility bg-hero-shade {
   background: linear-gradient(to bottom, color-mix(in oklab, var(--background) 55%, transparent), transparent 30%, transparent 55%, var(--background));
@@ -223,6 +225,9 @@ body { font-family: var(--font-sans); }
 .hero-nav-link { color: var(--hero-ink); background: transparent; text-transform: uppercase; letter-spacing: 0; height: 44px; padding-inline: 14px; }
 .hero-nav-link:hover { background: var(--hero-charcoal); color: var(--hero-ink); }
 .hero-join { border: 1px solid color-mix(in oklab, var(--hero-ink) 50%, transparent); border-radius: 999px; padding-inline: 24px; }
+.site-nav-link { color: color-mix(in oklab, var(--foreground) 80%, transparent); background: transparent; text-transform: uppercase; letter-spacing: 0.14em; font-size: 13px; height: 44px; padding-inline: 12px; }
+.site-nav-link:hover, .site-nav-link[aria-current="page"] { background: transparent; color: var(--primary); }
+.site-nav-join { border: 1px solid var(--border); border-radius: 999px; padding-inline: 20px; }
 .hero-opening { padding: 0 40px 24px; }
 .hero-role { margin-bottom: 14px; letter-spacing: 0; }
 .hero-title { font-size: 240px; line-height: 0.92; letter-spacing: 0; background: var(--hero-title-fill); background-clip: text; color: transparent; width: max-content; max-width: 100%; margin-left: -4px; }

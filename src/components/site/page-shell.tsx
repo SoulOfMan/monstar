@@ -26,9 +26,9 @@ export function PageShell({
         <main>
           <section className="page-stage relative h-svh min-h-[480px] w-full overflow-hidden">
             <div className="absolute inset-0">{stage}</div>
-            <header data-stage-header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col gap-2 bg-linear-to-b from-background via-background/70 to-transparent px-6 pb-10 pt-5 md:flex-row md:items-center md:justify-between md:gap-6 md:px-12">
+            <header data-stage-header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 bg-linear-to-b from-background via-background/70 to-transparent px-4 pb-10 pt-4 sm:px-6 md:px-12">
               <div className="pointer-events-auto shrink-0"><SiteBrand /></div>
-              <div className="pointer-events-auto min-w-0"><SiteNav wrap /></div>
+              <div className="pointer-events-auto"><SiteNav /></div>
             </header>
             {/* A compact panel, so the backdrop stays clear and usable around it; swiping it scrolls the page. */}
             <div data-stage-panel className="absolute bottom-12 left-3 right-3 z-10 rounded-lg border border-border bg-background/85 p-5 backdrop-blur-sm sm:left-6 sm:right-auto sm:max-w-md md:left-12 md:p-6">
@@ -46,7 +46,7 @@ export function PageShell({
   }
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="flex flex-col gap-3 border-b border-border px-6 py-5 md:flex-row md:items-center md:justify-between md:px-12">
+      <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6 md:px-12">
         <SiteBrand />
         <SiteNav />
       </header>

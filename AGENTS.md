@@ -31,15 +31,15 @@ use the editor.
 
 - Hero video is re-encoded with every frame a keyframe (ffmpeg -g 1) so scroll-scrubbing currentTime stays smooth; re-encode the same way if replaced.
 - Public hero media is served from Supabase Storage's public monstar-media bucket so external hosts such as Vercel can load it; never use Lovable-only /__l5e paths.
-- Keep the hero logo as a transparent CDN asset driven by the existing scroll progress so the emblem and opening title leave together without a separate animation loop.
-- Hero-specific navigation lives in HeroNav and derives destinations from the shared editorial links, keeping the reference-style header separate from inner-page navigation.
-- Reveal the hero after its video has a decoded frame, checking cached readiness as well as media events; dismiss the logo preloader on errors or a bounded timeout so loading cannot block navigation indefinitely.
+- The hero logo is a transparent asset driven by the shared scroll progress, so emblem and title leave together with no separate animation loop.
+- One menu (SiteNav) serves every page; each navLinks entry has a group and only "resources" ones sit under Resources.
+- Reveal the hero once its video has a decoded frame (cached readiness as well as media events); the preloader also ends on errors or a bounded timeout so it never blocks navigation.
 - Code holds only structure (pages, sections, setting keys, Explore destinations, platform icons); all wording and lists live in site_settings and content_entries so the owner edits them in the admin. New visible copy gets a key in settingsGroups (src/lib/admin-schema.ts) and a seeded row, never a literal in a component.
 - Shared site text and short lists load once in the root route loader and are read with useSite(); the router dehydrates loader data, whereas this project has no query SSR integration, so shared content must not rely on the query cache.
 - Each section a visitor opens (downloads, tutorials, tips, motivation, bio, join) is its own route wrapped in PageShell; the home page only links to them, so each is shareable and indexable. A page with a full-screen backdrop (the fan map) passes it as PageShell's stage prop, which overlays the header and a compact heading panel (data-stage-header / data-stage-panel) with click-through overlays, rather than building its own layout; the backdrop reads those two boxes to keep its content clear of them.
-- On touch screens the fan map takes every gesture on it (no cooperative gestures, no rotate or tilt) because sharing touches with page scrolling makes pinch zoom stutter; the page scrolls from the heading panel. Mouse and trackpad keep cooperative gestures.
+- On touch screens the fan map takes every gesture (no cooperative gestures, rotate or tilt), as sharing touches with page scroll makes pinch stutter; the page scrolls from the heading panel. Mouse keeps cooperative gestures.
 - The home hero and About share one sticky stage and one scroll progress value, split by HERO_END/ABOUT_START in src/routes/index.tsx, so the two clips crossfade without a section boundary; any scroll-scrubbed clip is encoded with ffmpeg -g 1.
-- Scroll-linked reveals set a 0–1 CSS variable from JS and let CSS do the motion, with the variable defaulting to 1 in CSS, so content stays visible without scripts and under reduced motion.
+- Scroll-linked reveals set a 0–1 CSS variable from JS (default 1 in CSS) and CSS does the motion, so content shows without scripts or under reduced motion.
 
 - Community submissions are lead records, not login accounts; public insert-only access never exposes or overwrites existing profiles. Keep validation in community-schema.ts and writes in TanStack server functions. Country is picked from src/lib/countries.ts (generated from the server's country centre points so the names always match a pin) and the schema rejects anything else.
 - Download listings use public RLS-scoped reads; files stay in private storage and only a validated name/email submission for a published resource may generate a short-lived signed link. Privileged handlers return no personal records.

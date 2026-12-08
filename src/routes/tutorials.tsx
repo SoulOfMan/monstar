@@ -22,7 +22,7 @@ function Tutorials() {
       title="Tutorials"
       intro={text("tutorials_intro")}
     >
-      <div className="mx-auto grid max-w-6xl gap-6 px-6 pb-24 md:grid-cols-3 md:px-12">
+      <div className="mx-auto grid max-w-6xl gap-6 px-6 pb-24 md:grid-cols-2 lg:grid-cols-3 md:px-12">
         {tutorials.length === 0 && <p className="text-muted-foreground">New tutorials are on the way.</p>}
         {tutorials.map((t, i) => (
           <article key={t.id} className="rounded-lg border border-border bg-card p-8">

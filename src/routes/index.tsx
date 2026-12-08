@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { SiteFooter } from "@/components/site/site-nav";
-import { HeroNav } from "@/components/site/hero-nav";
+import { SiteFooter, SiteNav } from "@/components/site/site-nav";
 import { ExploreSection } from "@/components/site/explore-section";
 import { Button } from "@/components/ui/button";
 import { ArrowDown, Play } from "lucide-react";
@@ -131,7 +130,7 @@ function ScrollHero() {
             <img src={monstarLogo.url} alt="" width={500} height={500} fetchPriority="high" className="hero-brand-logo object-contain" />
             <span className="font-display">MON★STAR</span>
           </Link>
-          <HeroNav />
+          <SiteNav tone="hero" />
         </header>
         <div
           className="hero-opening absolute inset-x-0 bottom-0"
@@ -220,7 +219,7 @@ function Index() {
         <div className="mx-auto max-w-6xl px-6 py-32 md:px-12">
           <p className="mb-4 text-sm uppercase tracking-[0.35em] text-primary">{text("testimonials_eyebrow")}</p>
           <h2 className="font-display mb-12 text-6xl md:text-7xl">{text("testimonials_heading")}</h2>
-          <ul className="grid gap-6 md:grid-cols-3">
+          <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {testimonials.map((t) => (
               <li key={t.id}>
                 <figure className="flex h-full flex-col rounded-lg border border-border bg-card p-8">
