@@ -244,6 +244,43 @@ export type Database = {
         }
         Relationships: []
       }
+      mix_comparisons: {
+        Row: {
+          after_path: string | null
+          before_path: string | null
+          created_at: string
+          detail: string
+          id: string
+          position: number
+          published: boolean
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          after_path?: string | null
+          before_path?: string | null
+          created_at?: string
+          detail?: string
+          id?: string
+          position?: number
+          published?: boolean
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          after_path?: string | null
+          before_path?: string | null
+          created_at?: string
+          detail?: string
+          id?: string
+          position?: number
+          published?: boolean
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
           created_at: string

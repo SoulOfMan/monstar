@@ -4,6 +4,7 @@ export const navLinks = [
   { to: "/downloads", label: "Downloads" },
   { to: "/tutorials", label: "Tutorials" },
   { to: "/tips", label: "Tips" },
+  { to: "/mixing-mastering", label: "Mix & Master" },
   { to: "/motivation", label: "Motivation" },
   { to: "/bio", label: "Bio" },
   { to: "/fan-map", label: "Fan map" },

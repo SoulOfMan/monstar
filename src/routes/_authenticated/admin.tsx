@@ -4,16 +4,18 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DownloadsPanel } from "@/components/admin/downloads-panel";
 import { EntriesPanel } from "@/components/admin/entries-panel";
+import { MixesPanel } from "@/components/admin/mixes-panel";
 import { PinsPanel } from "@/components/admin/pins-panel";
 import { SettingsPanel } from "@/components/admin/settings-panel";
 import { SignupsPanel } from "@/components/admin/signups-panel";
 import { SiteBrand } from "@/components/site/site-nav";
+import { useAdminLight } from "@/hooks/use-admin-light";
 import { supabase } from "@/integrations/supabase/client";
 import { getAdminData } from "@/lib/admin.functions";
 import { seoGroups, settingsGroups } from "@/lib/admin-schema";
 
 const adminQuery = queryOptions({ queryKey: ["admin"], queryFn: () => getAdminData() });
-const tabs = ["downloads", "tutorials", "tips", "motivation", "testimonials", "explore", "credits", "links", "text", "seo", "fans", "community"] as const;
+const tabs = ["downloads", "tutorials", "tips", "techniques", "mixes", "motivation", "testimonials", "explore", "credits", "links", "text", "seo", "fans", "community"] as const;
 type Tab = (typeof tabs)[number];
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -33,6 +35,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 function AdminFrame({ email, children }: { email?: string; children: React.ReactNode }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  useAdminLight();
   const signOut = async () => {
     await queryClient.cancelQueries();
     queryClient.clear();
@@ -40,7 +43,7 @@ function AdminFrame({ email, children }: { email?: string; children: React.React
     await navigate({ to: "/auth", replace: true });
   };
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="admin-light min-h-screen bg-background text-foreground">
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border px-6 py-5 md:px-12">
         <div className="flex min-w-0 items-center gap-4">
           <SiteBrand />
@@ -88,6 +91,8 @@ function Admin() {
           <TabsTrigger value="downloads">Downloads</TabsTrigger>
           <TabsTrigger value="tutorials">Tutorials</TabsTrigger>
           <TabsTrigger value="tips">Tips</TabsTrigger>
+          <TabsTrigger value="techniques">Techniques</TabsTrigger>
+          <TabsTrigger value="mixes">Before &amp; after</TabsTrigger>
           <TabsTrigger value="motivation">Motivation</TabsTrigger>
           <TabsTrigger value="testimonials">Testimonials</TabsTrigger>
           <TabsTrigger value="explore">Explore</TabsTrigger>
@@ -101,6 +106,8 @@ function Admin() {
         <TabsContent value="downloads" className="mt-8"><DownloadsPanel downloads={data.downloads} /></TabsContent>
         <TabsContent value="tutorials" className="mt-8"><EntriesPanel kind="tutorial" entries={data.entries} /></TabsContent>
         <TabsContent value="tips" className="mt-8"><EntriesPanel kind="tip" entries={data.entries} /></TabsContent>
+        <TabsContent value="techniques" className="mt-8"><EntriesPanel kind="technique" entries={data.entries} /></TabsContent>
+        <TabsContent value="mixes" className="mt-8"><MixesPanel mixes={data.mixes} /></TabsContent>
         <TabsContent value="motivation" className="mt-8"><EntriesPanel kind="motivation" entries={data.entries} /></TabsContent>
         <TabsContent value="testimonials" className="mt-8"><EntriesPanel kind="testimonial" entries={data.entries} /></TabsContent>
         <TabsContent value="explore" className="mt-8"><EntriesPanel kind="explore" entries={data.entries} /></TabsContent>

@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { SiteBrand } from "@/components/site/site-nav";
+import { useAdminLight } from "@/hooks/use-admin-light";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/auth")({
@@ -19,6 +20,7 @@ const fieldClass = "mt-2 w-full rounded-md border border-input bg-card px-4 py-3
 
 function Auth() {
   const navigate = useNavigate();
+  useAdminLight();
   const [mode, setMode] = useState<"in" | "up">("in");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -52,7 +54,7 @@ function Auth() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="admin-light min-h-screen bg-background text-foreground">
       <header className="border-b border-border px-6 py-5 md:px-12"><SiteBrand /></header>
       <main className="mx-auto max-w-md px-6 py-20">
         <p className="mb-4 text-sm uppercase tracking-[0.35em] text-primary">Admin</p>

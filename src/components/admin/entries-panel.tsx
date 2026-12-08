@@ -19,6 +19,7 @@ const copy: Record<EntryKind, { noun: string; intro: string }> = {
   testimonial: { noun: "testimonial", intro: "Quotes shown in the Testimonials section of the home page." },
   explore: { noun: "tile", intro: "The tiles in the Explore section of the home page, in this order." },
   credit: { noun: "credit", intro: "Artists you have worked with, listed in About and on the Bio page." },
+  technique: { noun: "technique", intro: "Your mixing and mastering techniques, shown on the Mixing & Mastering page in this order." },
   social: { noun: "link", intro: "Streaming and social links, shown as icons on the home page and in the footer." },
 };
 const levels = ["Beginner", "Intermediate", "Advanced"];
@@ -35,6 +36,7 @@ function summary(kind: EntryKind, entry: AdminEntry) {
     case "social": return entry.link ?? "";
     case "credit": return "";
     case "motivation": return entry.body;
+    case "technique": return `${entry.label ? `${entry.label} · ` : ""}${entry.body}`;
   }
 }
 
@@ -189,6 +191,14 @@ export function EntriesPanel({ kind, entries }: { kind: EntryKind; entries: Admi
                     {exploreDestinations.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                   </select>
                 </Field>
+              </>
+            )}
+            {kind === "technique" && (
+              <>
+                {input("title", "Technique", { required: true })}
+                {input("label", "Tag (optional)", { max: 80, hint: "For example: Mixing, Mastering or Vocals." })}
+                {area("body", "What it does and why you use it", 4)}
+                {area("steps", "How you do it (optional)", 6, { hint: "One step per line." })}
               </>
             )}
             {kind === "credit" && input("title", "Artist name", { required: true })}

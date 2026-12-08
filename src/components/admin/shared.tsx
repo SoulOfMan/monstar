@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 export type AdminData = Extract<Awaited<ReturnType<typeof getAdminData>>, { allowed: true }>;
 export type AdminDownload = AdminData["downloads"][number];
 export type AdminEntry = AdminData["entries"][number];
+export type AdminMix = AdminData["mixes"][number];
 export type ActionResult = { ok: true } | { ok: false; message: string };
 
 export const fieldClass = "mt-2 w-full rounded-md border border-input bg-background px-4 py-3 text-base text-foreground";

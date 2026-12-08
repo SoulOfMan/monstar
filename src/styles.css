@@ -146,6 +146,31 @@
   --sidebar-ring: oklch(0.551 0.027 264.364);
 }
 
+/* The admin area and its sign-in page are light for clarity; every public page keeps the dark look.
+   Set on the page frame and, while such a page is open, on the document so dialogs and menus match. */
+.admin-light {
+  color-scheme: light;
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.2 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0 0);
+  --primary: oklch(0.22 0 0);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.95 0 0);
+  --secondary-foreground: oklch(0.2 0 0);
+  --muted: oklch(0.95 0 0);
+  --muted-foreground: oklch(0.45 0 0);
+  --accent: oklch(0.94 0 0);
+  --accent-foreground: oklch(0.2 0 0);
+  --destructive: oklch(0.53 0.22 27);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0 0 0 / 14%);
+  --input: oklch(0 0 0 / 28%);
+  --ring: oklch(0.22 0 0);
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
@@ -299,3 +324,16 @@ body { font-family: var(--font-sans); }
 @media (pointer: coarse) { .fan-map .maplibregl-ctrl-group button { width: 44px; height: 44px; } }
 .fan-map .maplibregl-popup-content { background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 14px; }
 .fan-map .maplibregl-popup-tip { display: none; }
+
+/* Before/after player: the chosen version is filled in, and the bar shows how far the track has played. */
+.mix-switch-option { color: var(--muted-foreground); transition: background-color 0.2s, color 0.2s; }
+.mix-switch-option:hover { color: var(--foreground); }
+.mix-switch-option[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
+.mix-range { appearance: none; height: 28px; background: transparent; cursor: pointer; }
+.mix-range:disabled { cursor: default; opacity: 0.5; }
+.mix-range::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: linear-gradient(to right, var(--primary) var(--played, 0%), var(--border) var(--played, 0%)); }
+.mix-range::-moz-range-track { height: 4px; border-radius: 999px; background: var(--border); }
+.mix-range::-moz-range-progress { height: 4px; border-radius: 999px; background: var(--primary); }
+.mix-range::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 999px; background: var(--foreground); }
+.mix-range::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 999px; background: var(--foreground); }
+@media (prefers-reduced-motion: reduce) { .mix-switch-option { transition: none; } }

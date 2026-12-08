@@ -2,9 +2,13 @@ import { z } from "zod";
 import { socialPlatformIds } from "./social-platforms";
 
 export const DOWNLOAD_BUCKET = "monstar-downloads";
+// Before/after audio is streamed in the page, so this bucket is public; uploads still need an admin-issued link.
+export const MIX_BUCKET = "monstar-mixes";
+export const mixSlots = ["before", "after"] as const;
+export type MixSlot = (typeof mixSlots)[number];
 export const downloadKinds = ["beats", "packs", "samples", "presets"] as const;
 export const tipSections = ["music", "recording", "creating", "networking"] as const;
-export const entryKinds = ["tutorial", "tip", "motivation", "testimonial", "explore", "credit", "social"] as const;
+export const entryKinds = ["tutorial", "tip", "motivation", "testimonial", "explore", "credit", "social", "technique"] as const;
 export type EntryKind = (typeof entryKinds)[number];
 
 const id = z.string().uuid();
@@ -21,6 +25,14 @@ export const publishSchema = z.object({ id, published: z.boolean() });
 export const uploadSchema = z.object({ id, fileName: z.string().trim().min(1).max(200) });
 export const attachSchema = z.object({ id, path: z.string().min(1).max(400) });
 
+export const mixEditSchema = z.object({
+  id: id.optional(),
+  title: z.string().trim().min(1, "Enter a track title.").max(160),
+  detail: z.string().trim().max(600).default(""),
+});
+export const mixUploadSchema = z.object({ id, slot: z.enum(mixSlots), fileName: z.string().trim().min(1).max(200) });
+export const mixAttachSchema = z.object({ id, slot: z.enum(mixSlots), path: z.string().min(1).max(400) });
+
 // Pages an Explore tile can open. Fixed here because each one must be a real page of the site.
 export const exploreDestinations = [
   { value: "/downloads#beats", label: "Downloads — Beats", to: "/downloads", hash: "beats" },
@@ -34,6 +46,7 @@ export const exploreDestinations = [
   { value: "/tips#creating", label: "Tips — Creating", to: "/tips", hash: "creating" },
   { value: "/tips#networking", label: "Tips — Networking", to: "/tips", hash: "networking" },
   { value: "/tips", label: "Tips — all", to: "/tips", hash: "" },
+  { value: "/mixing-mastering", label: "Mixing & Mastering", to: "/mixing-mastering", hash: "" },
   { value: "/motivation", label: "Music motivation", to: "/motivation", hash: "" },
   { value: "/bio", label: "Bio", to: "/bio", hash: "" },
   { value: "/fan-map", label: "Fan map", to: "/fan-map", hash: "" },
@@ -91,10 +104,25 @@ export const settingsGroups = [
     { key: "fanmap_intro", label: "Fan map intro", long: true },
     { key: "fanmap_button", label: "Fan map button" },
   ] },
+  { title: "Mixing & Mastering page", fields: [
+    { key: "mixing_eyebrow", label: "Small line above the heading" },
+    { key: "mixing_title", label: "Heading" },
+    { key: "mixing_intro", label: "Intro", long: true },
+    { key: "mixing_techniques_heading", label: "Techniques: heading" },
+    { key: "mixing_techniques_empty", label: "Techniques: line shown while the list is empty" },
+    { key: "mixing_compare_heading", label: "Before & after: heading" },
+    { key: "mixing_compare_intro", label: "Before & after: intro", long: true },
+    { key: "mixing_compare_empty", label: "Before & after: line shown while there are no tracks" },
+    { key: "mixing_before_label", label: "Switch: name of the first version" },
+    { key: "mixing_after_label", label: "Switch: name of the second version" },
+    { key: "mixing_cta_heading", label: "Closing: heading" },
+    { key: "mixing_cta_text", label: "Closing: sentence", long: true },
+    { key: "mixing_cta_button", label: "Closing: button", hint: "Opens an email to your contact email." },
+  ] },
 ] as const satisfies readonly { title: string; fields: readonly { key: string; label: string; hint?: string; long?: boolean }[] }[];
 
 // What search engines and link previews show for each page.
-const seoPages = [["home", "Home page", "seo"], ["downloads", "Downloads", "seo_downloads"], ["tutorials", "Tutorials", "seo_tutorials"], ["tips", "Tips", "seo_tips"],
+const seoPages = [["home", "Home page", "seo"], ["downloads", "Downloads", "seo_downloads"], ["tutorials", "Tutorials", "seo_tutorials"], ["tips", "Tips", "seo_tips"], ["mixing", "Mixing & Mastering", "seo_mixing"],
   ["motivation", "Motivation", "seo_motivation"], ["bio", "Bio", "seo_bio"], ["join", "Join", "seo_join"], ["fanmap", "Fan map", "seo_fanmap"]] as const;
 export const seoGroups = seoPages.map(([, title, prefix]) => ({
   title,
@@ -135,6 +163,11 @@ export const entrySchema = z
       if (!webLink.test(entry.link)) issue("link", "Paste the full link, starting with https://");
     }
   });
+
+/** A before/after track may go live only when both versions are there to compare. */
+export function canPublishMix(hasBefore: boolean, hasAfter: boolean) {
+  return hasBefore && hasAfter;
+}
 
 /** A listing may go live only when visitors would actually receive a file. */
 export function canPublishDownload(hasFile: boolean) {

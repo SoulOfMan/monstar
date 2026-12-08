@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
-  DOWNLOAD_BUCKET, attachSchema, canPublishDownload, downloadEditSchema, entrySchema, fileNameFromPath,
+  DOWNLOAD_BUCKET, MIX_BUCKET, attachSchema, canPublishDownload, canPublishMix, mixAttachSchema, mixEditSchema, mixUploadSchema, downloadEditSchema, entrySchema, fileNameFromPath,
   idSchema, moveSchema, ownsStoragePath, publishSchema, settingsSchema, storagePathFor, uploadSchema,
 } from "./admin-schema";
 
@@ -18,7 +18,7 @@ export const getAdminData = createServerFn({ method: "GET" })
     const email = typeof context.claims["email"] === "string" ? context.claims["email"] : "";
     if (!(await isAdmin(context.supabase, context.userId))) return { allowed: false as const, email };
     const db = context.supabase;
-    const [resources, files, events, entries, signups, settings, pins] = await Promise.all([
+    const [resources, files, events, entries, signups, settings, pins, mixes] = await Promise.all([
       db.from("download_resources").select("id, category, title, detail, published").order("created_at", { ascending: false }),
       db.from("download_files").select("resource_id, storage_path"),
       db.from("download_events").select("resource_id").order("created_at", { ascending: false }).limit(1000),
@@ -26,8 +26,9 @@ export const getAdminData = createServerFn({ method: "GET" })
       db.from("community_signups").select("id, name, email, audience, phone, country, social, created_at", { count: "exact" }).order("created_at", { ascending: false }).limit(500),
       db.from("site_settings").select("key, value"),
       db.from("fan_pins").select("city, country, country_code, latitude, longitude").order("created_at", { ascending: false }).limit(1000),
+      db.from("mix_comparisons").select("id, title, detail, before_path, after_path, published").order("position").order("created_at"),
     ]);
-    if (resources.error || files.error || events.error || entries.error || signups.error || settings.error || pins.error) throw new Error("Unable to load the admin area.");
+    if (resources.error || files.error || events.error || entries.error || signups.error || settings.error || pins.error || mixes.error) throw new Error("Unable to load the admin area.");
     const fileByResource = new Map(files.data.map((file) => [file.resource_id, fileNameFromPath(file.storage_path)]));
     const counts = new Map<string, number>();
     for (const event of events.data) counts.set(event.resource_id, (counts.get(event.resource_id) ?? 0) + 1);
@@ -40,6 +41,11 @@ export const getAdminData = createServerFn({ method: "GET" })
         downloadCount: counts.get(resource.id) ?? 0,
       })),
       entries: entries.data,
+      mixes: mixes.data.map((mix) => ({
+        id: mix.id, title: mix.title, detail: mix.detail, published: mix.published,
+        beforeName: mix.before_path ? fileNameFromPath(mix.before_path) : null,
+        afterName: mix.after_path ? fileNameFromPath(mix.after_path) : null,
+      })),
       pins: groupPins(pins.data),
       settings: Object.fromEntries(settings.data.map((row) => [row.key, row.value])) as Record<string, string>,
       signups: signups.data,
@@ -138,10 +144,10 @@ export const saveEntry = createServerFn({ method: "POST" })
     const values = {
       kind,
       section: kind === "tip" ? data.section : null,
-      label: kind === "tutorial" || kind === "testimonial" || kind === "social" ? data.label || null : null,
+      label: kind === "tutorial" || kind === "testimonial" || kind === "social" || kind === "technique" ? data.label || null : null,
       title: data.title,
       body: kind === "tutorial" || kind === "credit" || kind === "social" ? "" : data.body,
-      steps: kind === "tutorial" ? data.steps : [],
+      steps: kind === "tutorial" || kind === "technique" ? data.steps : [],
       link: (kind === "tutorial" || kind === "explore" || kind === "social") && data.link ? data.link : null,
       published: data.published,
     };
@@ -215,5 +221,116 @@ export const deleteFanPins = createServerFn({ method: "POST" })
     if (!(await isAdmin(context.supabase, context.userId))) return denied;
     const { error } = await context.supabase.from("fan_pins").delete().eq("latitude", data.latitude).eq("longitude", data.longitude);
     if (error) return failed("Could not remove this pin.");
+    return { ok: true as const };
+  });
+
+// Before/after tracks for the Mixing & Mastering page.
+export const saveMix = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(mixEditSchema)
+  .handler(async ({ data, context }) => {
+    const { isAdmin } = await import("./admin.server");
+    if (!(await isAdmin(context.supabase, context.userId))) return denied;
+    const db = context.supabase;
+    const values = { title: data.title, detail: data.detail };
+    if (data.id) {
+      const { data: row, error } = await db.from("mix_comparisons").update(values).eq("id", data.id).select("id").maybeSingle();
+      if (error || !row) return failed("Could not save this track.");
+      return { ok: true as const, id: row.id };
+    }
+    const { data: last } = await db.from("mix_comparisons").select("position").order("position", { ascending: false }).limit(1).maybeSingle();
+    const { data: row, error } = await db.from("mix_comparisons").insert({ ...values, position: (last?.position ?? -1) + 1 }).select("id").maybeSingle();
+    if (error || !row) return failed("Could not add this track.");
+    return { ok: true as const, id: row.id };
+  });
+
+export const setMixPublished = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(publishSchema)
+  .handler(async ({ data, context }) => {
+    const { isAdmin } = await import("./admin.server");
+    if (!(await isAdmin(context.supabase, context.userId))) return denied;
+    if (data.published) {
+      const { data: mix } = await context.supabase.from("mix_comparisons").select("before_path, after_path").eq("id", data.id).maybeSingle();
+      if (!canPublishMix(Boolean(mix?.before_path), Boolean(mix?.after_path))) return failed("Upload both the before and the after file before showing this track on the site.");
+    }
+    const { error } = await context.supabase.from("mix_comparisons").update({ published: data.published }).eq("id", data.id);
+    if (error) return failed("Could not update this track.");
+    return { ok: true as const };
+  });
+
+export const prepareMixUpload = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(mixUploadSchema)
+  .handler(async ({ data, context }) => {
+    const { isAdmin } = await import("./admin.server");
+    if (!(await isAdmin(context.supabase, context.userId))) return denied;
+    const { data: mix } = await context.supabase.from("mix_comparisons").select("id").eq("id", data.id).maybeSingle();
+    if (!mix) return failed("This track no longer exists.");
+    // The admin role was verified above, and the link only allows writing this one path.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const path = storagePathFor(mix.id, `${data.slot}-${data.fileName}`, Date.now());
+    const { data: signed, error } = await supabaseAdmin.storage.from(MIX_BUCKET).createSignedUploadUrl(path);
+    if (error || !signed) return failed("Could not start the upload.");
+    return { ok: true as const, path: signed.path, token: signed.token };
+  });
+
+export const attachMixFile = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(mixAttachSchema)
+  .handler(async ({ data, context }) => {
+    const { isAdmin } = await import("./admin.server");
+    if (!(await isAdmin(context.supabase, context.userId))) return denied;
+    if (!ownsStoragePath(data.id, data.path)) return failed("That file does not belong to this track.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const bucket = supabaseAdmin.storage.from(MIX_BUCKET);
+    const name = data.path.split("/")[1] ?? "";
+    const { data: found } = await bucket.list(data.id, { search: name });
+    if (!found?.some((object) => object.name === name)) return failed("The upload did not finish. Please try again.");
+    const { data: previous } = await context.supabase.from("mix_comparisons").select("before_path, after_path").eq("id", data.id).maybeSingle();
+    if (!previous) return failed("This track no longer exists.");
+    const { error } = await context.supabase.from("mix_comparisons")
+      .update(data.slot === "before" ? { before_path: data.path } : { after_path: data.path }).eq("id", data.id);
+    if (error) return failed("Could not attach the file.");
+    const old = data.slot === "before" ? previous.before_path : previous.after_path;
+    if (old && old !== data.path) await bucket.remove([old]);
+    return { ok: true as const };
+  });
+
+export const moveMix = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(moveSchema)
+  .handler(async ({ data, context }) => {
+    const { isAdmin } = await import("./admin.server");
+    if (!(await isAdmin(context.supabase, context.userId))) return denied;
+    const db = context.supabase;
+    const { data: all, error } = await db.from("mix_comparisons").select("id, position").order("position").order("created_at");
+    if (error) return failed("Could not reorder.");
+    const from = all.findIndex((row) => row.id === data.id);
+    const to = data.direction === "up" ? from - 1 : from + 1;
+    const moved = all[from];
+    const other = all[to];
+    if (!moved || !other) return { ok: true as const };
+    all[from] = other;
+    all[to] = moved;
+    const results = await Promise.all(all.flatMap((row, index) => (row.position === index ? [] : [db.from("mix_comparisons").update({ position: index }).eq("id", row.id)])));
+    if (results.some((result) => result.error)) return failed("Could not reorder.");
+    return { ok: true as const };
+  });
+
+export const deleteMix = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(idSchema)
+  .handler(async ({ data, context }) => {
+    const { isAdmin } = await import("./admin.server");
+    if (!(await isAdmin(context.supabase, context.userId))) return denied;
+    const { data: mix } = await context.supabase.from("mix_comparisons").select("before_path, after_path").eq("id", data.id).maybeSingle();
+    const { error } = await context.supabase.from("mix_comparisons").delete().eq("id", data.id);
+    if (error) return failed("Could not delete this track.");
+    const paths = [mix?.before_path, mix?.after_path].flatMap((path) => (path ? [path] : []));
+    if (paths.length > 0) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await supabaseAdmin.storage.from(MIX_BUCKET).remove(paths);
+    }
     return { ok: true as const };
   });

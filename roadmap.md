@@ -15,3 +15,5 @@
 - [ ] Sitemap for search engines — waits on the site being published (or a custom domain), so it lists the real address.
 - [x] Fan map page: automatic city-level pin on join with an opt-out box, admin tab to remove pins, editable wording and search text.
 - [ ] Confirm automatic city detection on the live site — waits on the site being published; until then pins use the country typed in the Join form.
+- [x] Mixing & Mastering page with techniques and a before/after player, admin tabs for both, and a light admin and sign-in look.
+- [ ] Add real techniques and before/after tracks — the owner adds them in the admin (Techniques, Before & after).

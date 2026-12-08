@@ -16,6 +16,7 @@ import { Route as BioRouteImport } from './routes/bio'
 import { Route as DownloadsRouteImport } from './routes/downloads'
 import { Route as FanMapRouteImport } from './routes/fan-map'
 import { Route as JoinRouteImport } from './routes/join'
+import { Route as MixingMasteringRouteImport } from './routes/mixing-mastering'
 import { Route as MotivationRouteImport } from './routes/motivation'
 import { Route as TipsRouteImport } from './routes/tips'
 import { Route as TutorialsRouteImport } from './routes/tutorials'
@@ -55,6 +56,11 @@ const JoinRoute = JoinRouteImport.update({
   path: '/join',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MixingMasteringRoute = MixingMasteringRouteImport.update({
+  id: '/mixing-mastering',
+  path: '/mixing-mastering',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MotivationRoute = MotivationRouteImport.update({
   id: '/motivation',
   path: '/motivation',
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/downloads': typeof DownloadsRoute
   '/fan-map': typeof FanMapRoute
   '/join': typeof JoinRoute
+  '/mixing-mastering': typeof MixingMasteringRoute
   '/motivation': typeof MotivationRoute
   '/tips': typeof TipsRoute
   '/tutorials': typeof TutorialsRoute
@@ -95,6 +102,7 @@ export interface FileRoutesByTo {
   '/downloads': typeof DownloadsRoute
   '/fan-map': typeof FanMapRoute
   '/join': typeof JoinRoute
+  '/mixing-mastering': typeof MixingMasteringRoute
   '/motivation': typeof MotivationRoute
   '/tips': typeof TipsRoute
   '/tutorials': typeof TutorialsRoute
@@ -109,6 +117,7 @@ export interface FileRoutesById {
   '/downloads': typeof DownloadsRoute
   '/fan-map': typeof FanMapRoute
   '/join': typeof JoinRoute
+  '/mixing-mastering': typeof MixingMasteringRoute
   '/motivation': typeof MotivationRoute
   '/tips': typeof TipsRoute
   '/tutorials': typeof TutorialsRoute
@@ -123,6 +132,7 @@ export interface FileRouteTypes {
     | '/downloads'
     | '/fan-map'
     | '/join'
+    | '/mixing-mastering'
     | '/motivation'
     | '/tips'
     | '/tutorials'
@@ -135,6 +145,7 @@ export interface FileRouteTypes {
     | '/downloads'
     | '/fan-map'
     | '/join'
+    | '/mixing-mastering'
     | '/motivation'
     | '/tips'
     | '/tutorials'
@@ -148,6 +159,7 @@ export interface FileRouteTypes {
     | '/downloads'
     | '/fan-map'
     | '/join'
+    | '/mixing-mastering'
     | '/motivation'
     | '/tips'
     | '/tutorials'
@@ -162,6 +174,7 @@ export interface RootRouteChildren {
   DownloadsRoute: typeof DownloadsRoute
   FanMapRoute: typeof FanMapRoute
   JoinRoute: typeof JoinRoute
+  MixingMasteringRoute: typeof MixingMasteringRoute
   MotivationRoute: typeof MotivationRoute
   TipsRoute: typeof TipsRoute
   TutorialsRoute: typeof TutorialsRoute
@@ -218,6 +231,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JoinRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mixing-mastering': {
+      id: '/mixing-mastering'
+      path: '/mixing-mastering'
+      fullPath: '/mixing-mastering'
+      preLoaderRoute: typeof MixingMasteringRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/motivation': {
       id: '/motivation'
       path: '/motivation'
@@ -268,6 +288,7 @@ const rootRouteChildren: RootRouteChildren = {
   DownloadsRoute: DownloadsRoute,
   FanMapRoute: FanMapRoute,
   JoinRoute: JoinRoute,
+  MixingMasteringRoute: MixingMasteringRoute,
   MotivationRoute: MotivationRoute,
   TipsRoute: TipsRoute,
   TutorialsRoute: TutorialsRoute,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canPublishDownload, downloadEditSchema, downloadKinds, entrySchema, fileNameFromPath, ownsStoragePath, settingsSchema, storagePathFor } from "@/lib/admin-schema";
+import { canPublishMix, mixUploadSchema, canPublishDownload, downloadEditSchema, downloadKinds, entrySchema, fileNameFromPath, ownsStoragePath, settingsSchema, storagePathFor } from "@/lib/admin-schema";
 import { downloadCategories } from "@/lib/site-content";
 
 const id = "3f2b0c1e-6a55-4a0e-9d0b-0c9f5a1b2c3d";
@@ -50,5 +50,24 @@ describe("admin content rules", () => {
     expect(settingsSchema.safeParse({ values: { hero_title: "MONSTAR" } }).success).toBe(true);
     expect(settingsSchema.safeParse({ values: { is_admin: "true" } }).success).toBe(false);
     expect(settingsSchema.safeParse({ values: { seo_downloads_title: "Free beats" } }).success).toBe(true);
+  });
+
+  it("only lets a before/after track go live once both versions are uploaded", () => {
+    expect(canPublishMix(false, false)).toBe(false);
+    expect(canPublishMix(true, false)).toBe(false);
+    expect(canPublishMix(false, true)).toBe(false);
+    expect(canPublishMix(true, true)).toBe(true);
+  });
+
+  it("only accepts a before or an after file for a track", () => {
+    expect(mixUploadSchema.safeParse({ id, slot: "before", fileName: "rough.mp3" }).success).toBe(true);
+    expect(mixUploadSchema.safeParse({ id, slot: "after", fileName: "master.wav" }).success).toBe(true);
+    expect(mixUploadSchema.safeParse({ id, slot: "middle", fileName: "x.mp3" }).success).toBe(false);
+  });
+
+  it("accepts a technique and lets an Explore tile open the Mixing & Mastering page", () => {
+    expect(entrySchema.safeParse({ kind: "technique", title: "Parallel compression", label: "Mixing", steps: ["Send drums to a bus"] }).success).toBe(true);
+    expect(entrySchema.safeParse({ kind: "technique", title: "" }).success).toBe(false);
+    expect(entrySchema.safeParse({ kind: "explore", title: "Mixing & Mastering", link: "/mixing-mastering" }).success).toBe(true);
   });
 });

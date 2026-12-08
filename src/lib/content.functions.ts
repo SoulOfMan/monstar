@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { entryKinds } from "./admin-schema";
+import { MIX_BUCKET, entryKinds } from "./admin-schema";
 import { groupPins, type FanPin } from "./fan-location";
 
 export const listEntries = createServerFn({ method: "GET" })
@@ -51,4 +51,19 @@ export const listFanPins = createServerFn({ method: "GET" }).handler(async () =>
     if (data.length < 1000) break;
   }
   return { groups: groupPins(pins), fans: pins.length, countries: new Set(pins.map((pin) => pin.country_code)).size };
+});
+
+// Before/after tracks, with the public addresses of both versions.
+export const listMixes = createServerFn({ method: "GET" }).handler(async () => {
+  const { publicDatabase } = await import("./database.server");
+  const db = publicDatabase();
+  const { data, error } = await db.from("mix_comparisons").select("id, title, detail, before_path, after_path")
+    .eq("published", true).order("position").order("created_at");
+  if (error) throw new Error("This page is temporarily unavailable. Please try again.");
+  const bucket = db.storage.from(MIX_BUCKET);
+  return data.flatMap((mix) => (mix.before_path && mix.after_path ? [{
+    id: mix.id, title: mix.title, detail: mix.detail,
+    beforeUrl: bucket.getPublicUrl(mix.before_path).data.publicUrl,
+    afterUrl: bucket.getPublicUrl(mix.after_path).data.publicUrl,
+  }] : []));
 });
