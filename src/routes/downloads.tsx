@@ -6,7 +6,7 @@ import { downloadCategories } from "@/lib/site-content";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { listDownloads, unlockDownload } from "@/lib/community.functions";
 import { useServerFn } from "@tanstack/react-start";
-import { captchaToken } from "@/lib/captcha-client";
+import { captchaToken, useCaptcha } from "@/lib/captcha-client";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { downloadSchema } from "@/lib/community-schema";
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/downloads")({
 
 function Downloads() {
   const { text, captchaSiteKey } = useSite();
+  useCaptcha(captchaSiteKey);
   const { data: resources } = useSuspenseQuery(downloadsQuery);
   const categories = downloadCategories.map(category => ({ ...category, items: resources.filter(item => item.category === category.id) }));
   const [selected, setSelected] = useState<string | null>(null);

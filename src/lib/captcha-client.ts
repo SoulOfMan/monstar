@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import type { CaptchaAction } from "./captcha";
 
 type Recaptcha = { ready: (run: () => void) => void; execute: (key: string, options: { action: string }) => Promise<string> };
@@ -27,4 +28,11 @@ export async function captchaToken(siteKey: string, action: CaptchaAction) {
   } catch {
     return "";
   }
+}
+
+/** Loads the check as soon as a page with a protected form opens, so Google's badge is visible before anyone submits. */
+export function useCaptcha(siteKey: string) {
+  useEffect(() => {
+    if (siteKey) load(siteKey).catch(() => undefined);
+  }, [siteKey]);
 }

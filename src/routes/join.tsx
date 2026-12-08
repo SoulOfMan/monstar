@@ -8,7 +8,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { joinCommunity } from "@/lib/community.functions";
 import { signupSchema } from "@/lib/community-schema";
 import { countryNames } from "@/lib/countries";
-import { captchaToken } from "@/lib/captcha-client";
+import { captchaToken, useCaptcha } from "@/lib/captcha-client";
 
 export const Route = createFileRoute("/join")({
   head: ({ matches }) => pageHead(matches, "join"),
@@ -20,6 +20,7 @@ const field =
 
 function Join() {
   const { text, captchaSiteKey } = useSite();
+  useCaptcha(captchaSiteKey);
   const [sent, setSent] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
