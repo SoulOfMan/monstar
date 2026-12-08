@@ -129,8 +129,8 @@ const seoPages = [["home", "Home page", "seo"], ["downloads", "Downloads", "seo_
 export const seoGroups = seoPages.map(([, title, prefix]) => ({
   title,
   fields: [
-    { key: `${prefix}_title`, label: "Title in search results", hint: "Aim for about 60 characters, with the most important words first." },
-    { key: `${prefix}_description`, label: "Description in search results", hint: "Aim for about 150 characters.", long: true },
+    { key: `${prefix}_title`, label: "Title in search results", hint: "Aim for about 60 characters, with the most important words first.", ideal: 60 },
+    { key: `${prefix}_description`, label: "Description in search results", hint: "Aim for about 150 characters.", long: true, ideal: 150 },
   ],
 }));
 

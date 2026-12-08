@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -9,10 +10,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { DOWNLOAD_BUCKET, downloadEditSchema } from "@/lib/admin-schema";
 import { attachDownloadFile, deleteDownload, prepareDownloadUpload, saveDownload, setDownloadPublished } from "@/lib/admin.functions";
 import { downloadCategories } from "@/lib/site-content";
-import { ConfirmDelete, Field, StatusPill, fieldClass, type AdminDownload } from "./shared";
+import { ConfirmDelete, EmptyState, Field, ListToolbar, LiveSwitch, NoMatches, fieldClass, plural, rowClass, useListFilter, type AdminDownload } from "./shared";
 
 export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
   const queryClient = useQueryClient();
+  const filter = useListFilter(downloads, (item) => `${item.title} ${item.detail ?? ""} ${item.fileName ?? ""}`, (item) => item.published);
   const [editing, setEditing] = useState<AdminDownload | "new" | null>(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -82,42 +84,45 @@ export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
     await refresh();
   };
 
+  const add = <Button onClick={() => { setError(""); setEditing("new"); }} className="rounded-full"><Plus /> Add download</Button>;
   return (
     <div>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
-        <p className="min-w-0 text-muted-foreground">Beats, packs, samples and presets. A download shows on the site once it has a file and is switched on.</p>
-        <Button onClick={() => { setError(""); setEditing("new"); }} className="shrink-0 rounded-full">Add download</Button>
+      <ListToolbar filter={filter} placeholder="Search downloads" action={add}
+        intro="Beats, packs, samples and presets. A download shows on the site once it has a file and is switched on." />
+      <div className="mt-6 grid gap-8">
+        {downloads.length === 0 && <EmptyState action={add}>No downloads yet. Add one, attach its file and switch it on.</EmptyState>}
+        {downloads.length > 0 && filter.shown.length === 0 && <NoMatches onClear={filter.clear} />}
+        {downloadCategories.map((category) => {
+          const items = filter.shown.filter((item) => item.category === category.id);
+          if (items.length === 0 && (filter.filtering || downloads.length === 0)) return null;
+          return (
+            <section key={category.id} aria-label={category.title}>
+              <h3 className="mb-3 text-sm font-semibold text-foreground">{category.title} <span className="font-normal text-muted-foreground">({items.length})</span></h3>
+              {items.length === 0 ? (
+                <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">Nothing in {category.title.toLowerCase()} yet.</p>
+              ) : (
+                <ul className="grid gap-2">
+                  {items.map((item) => (
+                    <li key={item.id} className={rowClass}>
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-foreground">{item.title}</p>
+                        <p className="truncate text-sm text-muted-foreground">
+                          {item.fileName ?? <span className="font-medium text-destructive">No file yet</span>} · {plural(item.downloadCount, "download")}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <LiveSwitch live={item.published} name={item.title} onChange={(value) => void toggle(item, value)} />
+                        <Button variant="outline" size="sm" onClick={() => { setError(""); setEditing(item); }} aria-label={`Edit ${item.title}`}>Edit</Button>
+                        <ConfirmDelete name={item.title} onConfirm={() => void onDelete(item)} />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          );
+        })}
       </div>
-      {downloadCategories.map((category) => {
-        const items = downloads.filter((item) => item.category === category.id);
-        return (
-          <section key={category.id} aria-label={category.title} className="mt-10 border-t border-border pt-6">
-            <h3 className="font-display text-3xl">{category.title} <span className="text-base text-muted-foreground">({items.length})</span></h3>
-            {items.length === 0 ? (
-              <p className="mt-4 text-sm text-muted-foreground">Nothing here yet.</p>
-            ) : (
-              <ul className="mt-2">
-                {items.map((item) => (
-                  <li key={item.id} className="grid gap-3 border-b border-border py-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
-                    <div className="min-w-0">
-                      <p className="truncate text-lg text-foreground">{item.title}</p>
-                      <p className="truncate text-sm text-muted-foreground">
-                        {item.fileName ?? "No file yet"} · {item.downloadCount} {item.downloadCount === 1 ? "download" : "downloads"}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3">
-                      <StatusPill live={item.published} />
-                      <Switch checked={item.published} onCheckedChange={(value) => void toggle(item, value)} aria-label={`Show ${item.title} on the site`} />
-                      <Button variant="outline" size="sm" onClick={() => { setError(""); setEditing(item); }} aria-label={`Edit ${item.title}`}>Edit</Button>
-                      <ConfirmDelete name={item.title} onConfirm={() => void onDelete(item)} />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        );
-      })}
 
       <Dialog open={editing !== null} onOpenChange={(open) => { if (!open && !busy) setEditing(null); }}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">

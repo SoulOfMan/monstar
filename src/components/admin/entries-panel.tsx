@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -10,7 +10,7 @@ import { entrySchema, exploreDestinations, type EntryKind } from "@/lib/admin-sc
 import { deleteEntry, moveEntry, saveEntry } from "@/lib/admin.functions";
 import { tipGroups } from "@/lib/site-content";
 import { socialPlatforms } from "@/lib/social-platforms";
-import { ConfirmDelete, Field, StatusPill, fieldClass, type AdminEntry } from "./shared";
+import { ConfirmDelete, EmptyState, Field, ListToolbar, LiveSwitch, NoMatches, fieldClass, rowClass, useListFilter, type AdminEntry } from "./shared";
 
 const copy: Record<EntryKind, { noun: string; intro: string }> = {
   tutorial: { noun: "tutorial", intro: "Step-by-step walkthroughs shown on the Tutorials page." },
@@ -46,6 +46,11 @@ export function EntriesPanel({ kind, entries }: { kind: EntryKind; entries: Admi
   const text = copy[kind];
   const topicOrder = (entry: AdminEntry) => tipGroups.findIndex((group) => group.id === entry.section);
   const items = entries.filter((entry) => entry.kind === kind).sort((a, b) => (kind === "tip" ? topicOrder(a) - topicOrder(b) : 0));
+  const filter = useListFilter(items, (entry) => `${entry.title} ${entry.label ?? ""} ${entry.body ?? ""}`, (entry) => entry.published);
+  // Tips are listed under their topic; every other list is one group.
+  const groups = kind === "tip"
+    ? tipGroups.map((group) => ({ title: group.title, items: filter.shown.filter((entry) => entry.section === group.id) })).filter((group) => group.items.length > 0)
+    : [{ title: "", items: filter.shown }];
   const [editing, setEditing] = useState<AdminEntry | "new" | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -93,6 +98,15 @@ export function EntriesPanel({ kind, entries }: { kind: EntryKind; entries: Admi
     } catch { toast.error("Could not delete this item."); }
     await refresh();
   };
+  const onToggle = async (entry: AdminEntry, published: boolean) => {
+    const parsed = entrySchema.safeParse({ ...entry, body: entry.body ?? "", link: entry.link ?? "", published });
+    if (!parsed.success) { toast.error("Open this item and save it once before changing whether it shows."); return; }
+    try {
+      const result = await save({ data: parsed.data });
+      if (!result.ok) toast.error(result.message); else toast.success(published ? "Now showing on the site" : "Hidden from the site");
+    } catch { toast.error("Could not update this item."); }
+    await refresh();
+  };
   const onMove = async (entry: AdminEntry, direction: "up" | "down") => {
     try {
       const result = await move({ data: { id: entry.id, direction } });
@@ -113,36 +127,41 @@ export function EntriesPanel({ kind, entries }: { kind: EntryKind; entries: Admi
     </Field>
   );
 
+  const add = <Button onClick={() => { setError(""); setEditing("new"); }} className="rounded-full"><Plus /> Add {text.noun}</Button>;
   return (
     <div>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
-        <p className="min-w-0 text-muted-foreground">{text.intro}</p>
-        <Button onClick={() => { setError(""); setEditing("new"); }} className="shrink-0 rounded-full">Add {text.noun}</Button>
+      <ListToolbar filter={filter} intro={text.intro} placeholder={`Search ${text.noun}s`} action={add} />
+      {filter.filtering && items.length > 1 && <p className="mt-4 text-xs text-muted-foreground">Clear the search and filter to change the order.</p>}
+      <div className="mt-6 grid gap-8">
+        {items.length === 0 && <EmptyState action={add}>No {text.noun}s yet. Add the first one and it appears on the site straight away.</EmptyState>}
+        {items.length > 0 && filter.shown.length === 0 && <NoMatches onClear={filter.clear} />}
+        {groups.map((group) => (
+          <section key={group.title || "all"} {...(group.title ? { "aria-label": group.title } : {})}>
+            {group.title && <h3 className="mb-3 text-sm font-semibold text-foreground">{group.title} <span className="font-normal text-muted-foreground">({group.items.length})</span></h3>}
+            <ul className="grid gap-2">
+              {group.items.map((entry, index) => {
+                const canMove = (other: AdminEntry | undefined) => !filter.filtering && other !== undefined;
+                const detail = summary(kind, entry);
+                return (
+                  <li key={entry.id} className={rowClass}>
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-foreground">{entry.title}</p>
+                      {detail && <p className="truncate text-sm text-muted-foreground">{detail}</p>}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <LiveSwitch live={entry.published} name={entry.title} onChange={(value) => void onToggle(entry, value)} />
+                      <Button variant="ghost" size="icon" disabled={!canMove(group.items[index - 1])} onClick={() => void onMove(entry, "up")} aria-label={`Move ${entry.title} up`}><ArrowUp /></Button>
+                      <Button variant="ghost" size="icon" disabled={!canMove(group.items[index + 1])} onClick={() => void onMove(entry, "down")} aria-label={`Move ${entry.title} down`}><ArrowDown /></Button>
+                      <Button variant="outline" size="sm" onClick={() => { setError(""); setEditing(entry); }} aria-label={`Edit ${entry.title}`}>Edit</Button>
+                      <ConfirmDelete name={entry.title} onConfirm={() => void onDelete(entry)} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
       </div>
-      {items.length === 0 ? (
-        <p className="mt-10 border-t border-border pt-6 text-sm text-muted-foreground">Nothing here yet.</p>
-      ) : (
-        <ul className="mt-10 border-t border-border">
-          {items.map((entry, index) => {
-            const sameGroup = (other: AdminEntry | undefined) => Boolean(other) && other?.section === entry.section;
-            return (
-              <li key={entry.id} className="grid gap-3 border-b border-border py-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
-                <div className="min-w-0">
-                  <p className="truncate text-lg text-foreground">{entry.title}</p>
-                  <p className="truncate text-sm text-muted-foreground">{summary(kind, entry)}</p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <StatusPill live={entry.published} />
-                  <Button variant="ghost" size="icon" disabled={!sameGroup(items[index - 1])} onClick={() => void onMove(entry, "up")} aria-label={`Move ${entry.title} up`}><ArrowUp /></Button>
-                  <Button variant="ghost" size="icon" disabled={!sameGroup(items[index + 1])} onClick={() => void onMove(entry, "down")} aria-label={`Move ${entry.title} down`}><ArrowDown /></Button>
-                  <Button variant="outline" size="sm" onClick={() => { setError(""); setEditing(entry); }} aria-label={`Edit ${entry.title}`}>Edit</Button>
-                  <ConfirmDelete name={entry.title} onConfirm={() => void onDelete(entry)} />
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
 
       <Dialog open={editing !== null} onOpenChange={(open) => { if (!open && !busy) setEditing(null); }}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">

@@ -1,0 +1,5 @@
+# Admin screens
+
+- Admin screens are declared once in components/admin/sections.ts (menu, URL tab, heading and site link come from it); the route file only loads data and AdminShell renders it, so adding a screen is one entry plus one Panel case.
+- Lists share useListFilter/ListToolbar/LiveSwitch from shared.tsx; reordering is disabled while a search or filter is active because moves act on the full order.
+- SettingsPanel keeps every box in the form (hidden with the hidden attribute) so one Save covers all groups.

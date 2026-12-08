@@ -1,18 +1,18 @@
 import { useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { MIX_BUCKET, mixEditSchema, mixSlots } from "@/lib/admin-schema";
 import { attachMixFile, deleteMix, moveMix, prepareMixUpload, saveMix, setMixPublished } from "@/lib/admin.functions";
-import { ConfirmDelete, Field, StatusPill, fieldClass, type AdminMix } from "./shared";
+import { ConfirmDelete, EmptyState, Field, ListToolbar, LiveSwitch, NoMatches, fieldClass, rowClass, useListFilter, type AdminMix } from "./shared";
 
 export function MixesPanel({ mixes }: { mixes: AdminMix[] }) {
   const queryClient = useQueryClient();
+  const filter = useListFilter(mixes, (item) => `${item.title} ${item.detail ?? ""}`, (item) => item.published);
   const [editing, setEditing] = useState<AdminMix | "new" | null>(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -92,34 +92,34 @@ export function MixesPanel({ mixes }: { mixes: AdminMix[] }) {
     </Field>
   );
 
+  const add = <Button onClick={() => { setError(""); setEditing("new"); }} className="rounded-full"><Plus /> Add track</Button>;
+  const missing = <span className="font-medium text-destructive">no file yet</span>;
   return (
     <div>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
-        <p className="min-w-0 text-muted-foreground">Tracks visitors can switch between before and after on the Mixing &amp; Mastering page. A track shows once it has both files and is switched on.</p>
-        <Button onClick={() => { setError(""); setEditing("new"); }} className="shrink-0 rounded-full">Add track</Button>
-      </div>
-      {mixes.length === 0 ? (
-        <p className="mt-10 border-t border-border pt-6 text-sm text-muted-foreground">Nothing here yet.</p>
-      ) : (
-        <ul className="mt-10 border-t border-border">
-          {mixes.map((item, index) => (
-            <li key={item.id} className="grid gap-3 border-b border-border py-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+      <ListToolbar filter={filter} placeholder="Search tracks" action={add}
+        intro="Tracks visitors can switch between before and after on the Mixing & Mastering page. A track shows once it has both files and is switched on." />
+      {filter.filtering && mixes.length > 1 && <p className="mt-4 text-xs text-muted-foreground">Clear the search and filter to change the order.</p>}
+      <div className="mt-6 grid gap-2">
+        {mixes.length === 0 && <EmptyState action={add}>No tracks yet. Add one with its before and after files.</EmptyState>}
+        {mixes.length > 0 && filter.shown.length === 0 && <NoMatches onClear={filter.clear} />}
+        <ul className="grid gap-2">
+          {filter.shown.map((item, index) => (
+            <li key={item.id} className={rowClass}>
               <div className="min-w-0">
-                <p className="truncate text-lg text-foreground">{item.title}</p>
-                <p className="truncate text-sm text-muted-foreground">Before: {item.beforeName ?? "no file yet"} · After: {item.afterName ?? "no file yet"}</p>
+                <p className="truncate font-medium text-foreground">{item.title}</p>
+                <p className="truncate text-sm text-muted-foreground">Before: {item.beforeName ?? missing} · After: {item.afterName ?? missing}</p>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <StatusPill live={item.published} />
-                <Switch checked={item.published} onCheckedChange={(value) => void toggle(item, value)} aria-label={`Show ${item.title} on the site`} />
-                <Button variant="ghost" size="icon" disabled={index === 0} onClick={() => void onMove(item, "up")} aria-label={`Move ${item.title} up`}><ArrowUp /></Button>
-                <Button variant="ghost" size="icon" disabled={index === mixes.length - 1} onClick={() => void onMove(item, "down")} aria-label={`Move ${item.title} down`}><ArrowDown /></Button>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <LiveSwitch live={item.published} name={item.title} onChange={(value) => void toggle(item, value)} />
+                <Button variant="ghost" size="icon" disabled={filter.filtering || index === 0} onClick={() => void onMove(item, "up")} aria-label={`Move ${item.title} up`}><ArrowUp /></Button>
+                <Button variant="ghost" size="icon" disabled={filter.filtering || index === mixes.length - 1} onClick={() => void onMove(item, "down")} aria-label={`Move ${item.title} down`}><ArrowDown /></Button>
                 <Button variant="outline" size="sm" onClick={() => { setError(""); setEditing(item); }} aria-label={`Edit ${item.title}`}>Edit</Button>
                 <ConfirmDelete name={item.title} onConfirm={() => void onDelete(item)} />
               </div>
             </li>
           ))}
         </ul>
-      )}
+      </div>
 
       <Dialog open={editing !== null} onOpenChange={(open) => { if (!open && !busy) setEditing(null); }}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">
