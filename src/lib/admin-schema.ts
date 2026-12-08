@@ -79,6 +79,8 @@ export const settingsGroups = [
     { key: "contact_heading", label: "Contact: heading" },
     { key: "contact_email", label: "Contact email" },
     { key: "footer_text", label: "Footer line" },
+    { key: "footer_credit", label: "Footer: site credit" },
+    { key: "footer_credit_url", label: "Footer: site credit link", hint: "Where the site credit opens." },
   ] },
   { title: "Bio page", fields: [
     { key: "bio_title", label: "Heading" },

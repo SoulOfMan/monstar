@@ -39,7 +39,7 @@ export function SiteNav({ wrap = false }: { wrap?: boolean }) {
 export function SiteFooter() {
   const { text } = useSite();
   return (
-    <footer className="flex flex-col items-center justify-between gap-4 border-t border-border px-6 py-8 text-sm text-muted-foreground md:flex-row md:px-12">
+    <footer className="flex flex-col flex-wrap items-center justify-between gap-4 border-t border-border px-6 py-8 text-sm text-muted-foreground md:flex-row md:px-12">
       <span>{text("footer_text")}</span>
       <SocialLinks />
       <div className="flex flex-wrap justify-center gap-6">
@@ -49,6 +49,17 @@ export function SiteFooter() {
           </Link>
         ))}
       </div>
+      {text("footer_credit") && (
+        <p className="w-full text-center text-xs md:order-last">
+          {/^https?:\/\//i.test(text("footer_credit_url")) ? (
+            <a href={text("footer_credit_url")} target="_blank" rel="noopener" className="hover:text-primary">
+              {text("footer_credit")}
+            </a>
+          ) : (
+            text("footer_credit")
+          )}
+        </p>
+      )}
     </footer>
   );
 }
