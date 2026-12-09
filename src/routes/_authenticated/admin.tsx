@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { AdminFrame, AdminShell } from "@/components/admin/admin-shell";
+import { createFileRoute, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { AdminError, AdminFrame, AdminShell } from "@/components/admin/admin-shell";
 import { sectionIds, type SectionId } from "@/components/admin/sections";
 import { getAdminData } from "@/lib/admin.functions";
 
@@ -13,12 +13,18 @@ export const Route = createFileRoute("/_authenticated/admin")({
   },
   loader: ({ context }) => context.queryClient.ensureQueryData(adminQuery),
   head: () => ({ meta: [{ title: "Admin | MonStar" }, { name: "robots", content: "noindex, nofollow" }] }),
-  errorComponent: () => (
-    <AdminFrame><p role="alert" className="text-muted-foreground">The admin area could not load. Refresh the page to try again.</p></AdminFrame>
-  ),
+  errorComponent: AdminLoadError,
   notFoundComponent: () => <AdminFrame><p>Not found.</p></AdminFrame>,
   component: Admin,
 });
+
+function AdminLoadError({ error, reset }: ErrorComponentProps) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  // Drop the failed result first, or the retry would be handed the same error again.
+  const retry = () => { queryClient.removeQueries({ queryKey: ["admin"] }); void router.invalidate().then(reset); };
+  return <AdminError error={error} onRetry={retry} />;
+}
 
 function Admin() {
   const { data } = useSuspenseQuery(adminQuery);

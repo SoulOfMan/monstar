@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
-import { Route as AdminQaTmpRouteImport } from './routes/admin-qa-tmp'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BioRouteImport } from './routes/bio'
 import { Route as DownloadsRouteImport } from './routes/downloads'
@@ -30,11 +29,6 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminQaTmpRoute = AdminQaTmpRouteImport.update({
-  id: '/admin-qa-tmp',
-  path: '/admin-qa-tmp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -90,7 +84,6 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin-qa-tmp': typeof AdminQaTmpRoute
   '/auth': typeof AuthRoute
   '/bio': typeof BioRoute
   '/downloads': typeof DownloadsRoute
@@ -104,7 +97,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin-qa-tmp': typeof AdminQaTmpRoute
   '/auth': typeof AuthRoute
   '/bio': typeof BioRoute
   '/downloads': typeof DownloadsRoute
@@ -120,7 +112,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
-  '/admin-qa-tmp': typeof AdminQaTmpRoute
   '/auth': typeof AuthRoute
   '/bio': typeof BioRoute
   '/downloads': typeof DownloadsRoute
@@ -136,7 +127,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/admin-qa-tmp'
     | '/auth'
     | '/bio'
     | '/downloads'
@@ -150,7 +140,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/admin-qa-tmp'
     | '/auth'
     | '/bio'
     | '/downloads'
@@ -165,7 +154,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
-    | '/admin-qa-tmp'
     | '/auth'
     | '/bio'
     | '/downloads'
@@ -181,7 +169,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
-  AdminQaTmpRoute: typeof AdminQaTmpRoute
   AuthRoute: typeof AuthRoute
   BioRoute: typeof BioRoute
   DownloadsRoute: typeof DownloadsRoute
@@ -207,13 +194,6 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-qa-tmp': {
-      id: '/admin-qa-tmp'
-      path: '/admin-qa-tmp'
-      fullPath: '/admin-qa-tmp'
-      preLoaderRoute: typeof AdminQaTmpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -303,7 +283,6 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
-  AdminQaTmpRoute: AdminQaTmpRoute,
   AuthRoute: AuthRoute,
   BioRoute: BioRoute,
   DownloadsRoute: DownloadsRoute,

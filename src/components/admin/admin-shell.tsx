@@ -68,6 +68,34 @@ export function AdminFrame({ email, menu, children }: { email?: string; menu?: M
   );
 }
 
+/** Shown when the admin area fails to open: says whether signing in again or retrying is the fix, and keeps the reason visible. */
+export function AdminError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const reason = error instanceof Error ? error.message : String(error);
+  const expired = reason.includes("Unauthorized");
+  const signInAgain = async () => {
+    queryClient.clear();
+    await supabase.auth.signOut();
+    await navigate({ to: "/auth", replace: true });
+  };
+  return (
+    <AdminFrame>
+      <div role="alert" className="max-w-xl">
+        <h1 className="text-2xl font-semibold">{expired ? "Please sign in again" : "The admin area could not load"}</h1>
+        <p className="mt-3 text-muted-foreground">
+          {expired ? "Your sign-in could not be confirmed, so nothing was loaded. Signing in again usually fixes this." : "Something went wrong while loading your content. Try again; if it keeps happening, send the line below to whoever looks after the site."}
+        </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          {expired ? <Button onClick={() => void signInAgain()}>Sign in again</Button> : <Button onClick={onRetry}>Try again</Button>}
+          {expired && <Button variant="outline" onClick={onRetry}>Try again</Button>}
+        </div>
+        <p className="mt-6 break-words rounded-md border border-border bg-card px-3 py-2 text-xs text-muted-foreground">Details: {reason}</p>
+      </div>
+    </AdminFrame>
+  );
+}
+
 function sectionCounts(data: AdminData): SectionCounts {
   const entries = (kind: EntryKind) => data.entries.filter((entry) => entry.kind === kind).length;
   return {

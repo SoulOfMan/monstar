@@ -29,7 +29,14 @@ export const getAdminData = createServerFn({ method: "GET" })
       db.from("fan_pins").select("city, country, country_code, latitude, longitude").order("created_at", { ascending: false }).limit(1000),
       db.from("mix_comparisons").select("id, title, detail, before_path, after_path, published").order("position").order("created_at"),
     ]);
-    if (resources.error || files.error || events.error || entries.error || signups.error || settings.error || pins.error || mixes.error) throw new Error("Unable to load the admin area.");
+    // Name the list that failed, so a load problem can be traced instead of guessed at.
+    const lists = { downloads: resources, "download files": files, "download history": events, content: entries, community: signups, "site text": settings, "fan map": pins, "before & after": mixes };
+    const broken = Object.entries(lists).filter(([, result]) => result.error);
+    if (broken.length > 0) {
+      for (const [name, result] of broken) console.error(`[admin] could not read ${name}:`, result.error?.message);
+      throw new Error(`Could not read: ${broken.map(([name]) => name).join(", ")}.`);
+    }
+    if (!resources.data || !files.data || !events.data || !entries.data || !signups.data || !settings.data || !pins.data || !mixes.data) throw new Error("Could not read the admin lists.");
     const fileByResource = new Map(files.data.map((file) => [file.resource_id, fileNameFromPath(file.storage_path)]));
     const counts = new Map<string, number>();
     for (const event of events.data) counts.set(event.resource_id, (counts.get(event.resource_id) ?? 0) + 1);
