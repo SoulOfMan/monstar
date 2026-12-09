@@ -23,4 +23,10 @@ describe("admin overview: what needs attention", () => {
       ["tips", "2 tips are hidden from the site."],
     ]);
   });
+
+  it("warns when the host has no private key, since uploads and download links need it", () => {
+    const empty = { downloads: [], mixes: [], entries: [] };
+    expect(attentionItems(empty)).toHaveLength(0);
+    expect(attentionItems({ ...empty, privateKeyMissing: true })[0]?.text).toContain("SUPABASE_SERVICE_ROLE_KEY");
+  });
 });

@@ -9,8 +9,9 @@ const entryTabs = [
 ] as const;
 
 /** Things that stop content reaching visitors. Each one names the screen that fixes it. */
-export function attentionItems(data: Pick<AdminData, "downloads" | "mixes" | "entries">) {
+export function attentionItems(data: Pick<AdminData, "downloads" | "mixes" | "entries"> & { privateKeyMissing?: boolean }) {
   const items: { tab: SectionId; text: string }[] = [];
+  if (data.privateKeyMissing) items.push({ tab: "downloads", text: "This copy of the site was not given its private database key (SUPABASE_SERVICE_ROLE_KEY), so file uploads, visitor download links, new fan map pins and saved human scores will not work here until it is added to the hosting settings." });
   const are = (count: number) => (count === 1 ? "is" : "are");
   const noFile = data.downloads.filter((item) => !item.fileName).length;
   const readyHidden = data.downloads.filter((item) => item.fileName && !item.published).length;

@@ -58,6 +58,8 @@ export const getAdminData = createServerFn({ method: "GET" })
       settings: Object.fromEntries(settings.data.map((row) => [row.key, row.value])) as Record<string, string>,
       signups: signups.data,
       signupTotal: signups.count ?? signups.data.length,
+      // Uploads, download links, fan pins and saved spam scores need the private key, which only the host can supply.
+      privateKeyMissing: !process.env["SUPABASE_SERVICE_ROLE_KEY"],
     };
   });
 
