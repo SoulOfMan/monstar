@@ -8,6 +8,19 @@ async function emailSettings(): Promise<EmailSettings> {
   return Object.fromEntries(data.map((row) => [row.key, row.value]));
 }
 
+// The address the visitor is on, for links back to the site; empty when the host does not expose it.
+function siteUrl() {
+  try {
+    const request = getRequest();
+    const url = new URL(request.url);
+    const host = request.headers.get("x-forwarded-host") ?? url.host;
+    const proto = request.headers.get("x-forwarded-proto") ?? url.protocol.replace(":", "");
+    return /^[a-z0-9.-]+(:\d+)?$/i.test(host) && host !== "" ? `${proto === "http" ? "http" : "https"}://${host}` : "";
+  } catch {
+    return "";
+  }
+}
+
 async function send(email: EmailMessage | null) {
   const route = emailRoute(process.env);
   if (!email || !route) return;
@@ -30,10 +43,14 @@ async function quietly(work: (settings: EmailSettings) => Promise<unknown>) {
 }
 
 export function sendJoinEmails(member: { name: string; email: string; audience?: string | null; country?: string | null }) {
-  return quietly((settings) => Promise.all([
-    send(welcomeEmail(settings, member, new URL(getRequest().url).origin)),
-    send(ownerNotice(settings, member)),
-  ]));
+  return quietly(async (settings) => {
+    // Each email stands alone: one failing never stops the other.
+    const results = await Promise.allSettled([
+      send(welcomeEmail(settings, member, siteUrl())),
+      send(ownerNotice(settings, member)),
+    ]);
+    for (const result of results) if (result.status === "rejected") console.error("Email was not sent:", result.reason);
+  });
 }
 
 export function sendDownloadEmail(request: { name: string; email: string; title: string; url: string }) {
