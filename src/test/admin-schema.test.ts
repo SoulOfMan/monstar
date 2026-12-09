@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { canPublishMix, mixUploadSchema, canPublishDownload, downloadEditSchema, downloadKinds, entrySchema, fileNameFromPath, ownsStoragePath, settingsSchema, storagePathFor } from "@/lib/admin-schema";
 import { downloadCategories } from "@/lib/site-content";
-import { isSpotifyImage, spotifyArtistId } from "@/lib/spotify";
+import { isSpotifyImage, spotifyArtistId, spotifyReleaseUrl } from "@/lib/spotify";
 
 const id = "3f2b0c1e-6a55-4a0e-9d0b-0c9f5a1b2c3d";
 
@@ -59,6 +59,16 @@ describe("admin content rules", () => {
   it("only lets an Explore tile open a real page of the site", () => {
     expect(entrySchema.safeParse({ kind: "explore", title: "Beats", link: "/downloads#beats" }).success).toBe(true);
     expect(entrySchema.safeParse({ kind: "explore", title: "Beats", link: "https://elsewhere.example" }).success).toBe(false);
+  });
+
+  it("accepts only a Spotify song or album link for a release", () => {
+    const release = { kind: "release", title: "New single" };
+    expect(entrySchema.safeParse(release).success).toBe(false);
+    expect(entrySchema.safeParse({ ...release, link: "https://open.spotify.com/album/4aawyAB9vmqN3uQ7FjRGTy?si=abc" }).success).toBe(true);
+    expect(entrySchema.safeParse({ ...release, link: "https://open.spotify.com/intl-fr/track/4aawyAB9vmqN3uQ7FjRGTy" }).success).toBe(true);
+    expect(entrySchema.safeParse({ ...release, link: "https://open.spotify.com/artist/0Y3agQaa6g2r0YmHPOO9rh" }).success).toBe(false);
+    expect(entrySchema.safeParse({ ...release, link: "https://evil.example/album/4aawyAB9vmqN3uQ7FjRGTy" }).success).toBe(false);
+    expect(spotifyReleaseUrl("https://open.spotify.com/album/4aawyAB9vmqN3uQ7FjRGTy?si=abc")).toBe("https://open.spotify.com/album/4aawyAB9vmqN3uQ7FjRGTy");
   });
 
   it("rejects site text for boxes that do not exist", () => {

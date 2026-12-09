@@ -1,9 +1,9 @@
 import { isSpotifyImage, spotifyArtistUrl } from "./spotify";
 
-/** Name and photo of an artist from Spotify's public embed lookup (no key needed); null when Spotify has no answer. */
-export async function fetchSpotifyArtist(artistId: string) {
+/** Title and picture of a Spotify page from Spotify's public embed lookup (no key needed); null when Spotify has no answer. */
+export async function fetchSpotifyCard(url: string) {
   try {
-    const response = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(spotifyArtistUrl(artistId))}`, { signal: AbortSignal.timeout(6000) });
+    const response = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(6000) });
     if (!response.ok) return null;
     const body: unknown = await response.json();
     if (typeof body !== "object" || body === null) return null;
@@ -14,3 +14,5 @@ export async function fetchSpotifyArtist(artistId: string) {
     return null;
   }
 }
+
+export const fetchSpotifyArtist = (artistId: string) => fetchSpotifyCard(spotifyArtistUrl(artistId));

@@ -1,0 +1,3 @@
+ALTER TABLE public.content_entries DROP CONSTRAINT content_entries_kind_check;
+ALTER TABLE public.content_entries ADD CONSTRAINT content_entries_kind_check CHECK (kind = ANY (ARRAY['tutorial','tip','motivation','testimonial','explore','credit','social','technique','release']));
+INSERT INTO public.site_settings (key, value) VALUES ('releases_eyebrow', 'Discography'), ('releases_heading', 'Latest releases') ON CONFLICT (key) DO NOTHING;

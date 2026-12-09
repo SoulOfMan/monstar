@@ -1,5 +1,5 @@
 import {
-  Award, Download, Flame, GraduationCap, LayoutDashboard, LayoutGrid, Lightbulb, MapPin, Music2, Quote, Search, Share2, SlidersHorizontal, Type, Users,
+  Award, Disc3, Download, Flame, GraduationCap, LayoutDashboard, LayoutGrid, Lightbulb, MapPin, Music2, Quote, Search, Share2, SlidersHorizontal, Type, Users,
   type LucideIcon,
 } from "lucide-react";
 
@@ -18,6 +18,7 @@ export const adminSections = [
   { id: "explore", label: "Explore tiles", group: "Home page", icon: LayoutGrid, site: { to: "/", hash: "explore" } },
   { id: "testimonials", label: "Testimonials", group: "Home page", icon: Quote, site: { to: "/", hash: "testimonials" } },
   { id: "credits", label: "Credits", group: "Home page", icon: Award, site: { to: "/bio" } },
+  { id: "releases", label: "Releases", group: "Home page", icon: Disc3, site: { to: "/", hash: "releases" } },
   { id: "links", label: "Streaming & social", group: "Home page", icon: Share2, site: { to: "/", hash: "contact" } },
   { id: "text", label: "Site text", group: "Wording", icon: Type, site: { to: "/" } },
   { id: "seo", label: "SEO", group: "Wording", icon: Search },

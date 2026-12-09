@@ -20,3 +20,5 @@
 - [ ] Add real techniques and before/after tracks — the owner adds them in the admin (Techniques, Before & after).
 - [x] Google reCAPTCHA v3 on the Join and download forms, with the score saved per sign-up and download.
 - [ ] Add RECAPTCHA_SITE_KEY and RECAPTCHA_SECRET_KEY to the Vercel deployment and allow its domain in reCAPTCHA — waits on the owner.
+- [x] Releases section on the home page after the credits, with an admin Releases screen that fetches cover and title from a Spotify link.
+- [ ] Add MonStar's releases — the owner pastes each Spotify link in the admin (Releases); the section stays hidden until the first one.

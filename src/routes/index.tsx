@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteFooter, SiteNav } from "@/components/site/site-nav";
 import { ExploreSection } from "@/components/site/explore-section";
 import { CreditsScroll } from "@/components/site/credits-scroll";
+import { ReleasesSection } from "@/components/site/releases-section";
 import { Button } from "@/components/ui/button";
 import { ArrowDown, ArrowRight, Play } from "lucide-react";
 import { SocialLinks } from "@/components/site/social-links";
@@ -226,6 +227,8 @@ function Index() {
       <ScrollHero />
 
       <CreditsScroll />
+
+      <ReleasesSection />
 
       <ExploreSection />
 

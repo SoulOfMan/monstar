@@ -5,7 +5,7 @@ import { plural, type AdminData } from "./shared";
 
 const entryTabs = [
   ["tutorial", "tutorials", "tutorial"], ["tip", "tips", "tip"], ["motivation", "motivation", "quote"], ["technique", "techniques", "technique"],
-  ["explore", "explore", "Explore tile"], ["testimonial", "testimonials", "testimonial"], ["credit", "credits", "credit"], ["social", "links", "link"],
+  ["explore", "explore", "Explore tile"], ["testimonial", "testimonials", "testimonial"], ["credit", "credits", "credit"], ["release", "releases", "release"], ["social", "links", "link"],
 ] as const;
 
 /** Things that stop content reaching visitors. Each one names the screen that fixes it. */

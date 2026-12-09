@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { spotifyArtistId } from "./spotify";
+import { spotifyArtistId, spotifyReleaseUrl } from "./spotify";
 import { socialPlatformIds } from "./social-platforms";
 
 export const DOWNLOAD_BUCKET = "monstar-downloads";
@@ -9,7 +9,7 @@ export const mixSlots = ["before", "after"] as const;
 export type MixSlot = (typeof mixSlots)[number];
 export const downloadKinds = ["beats", "packs", "samples", "presets"] as const;
 export const tipSections = ["music", "recording", "creating", "networking"] as const;
-export const entryKinds = ["tutorial", "tip", "motivation", "testimonial", "explore", "credit", "social", "technique"] as const;
+export const entryKinds = ["tutorial", "tip", "motivation", "testimonial", "explore", "credit", "social", "technique", "release"] as const;
 export type EntryKind = (typeof entryKinds)[number];
 
 const id = z.string().uuid();
@@ -74,6 +74,10 @@ export const settingsGroups = [
   { title: "Home: scrolling credits", fields: [
     { key: "credits_eyebrow", label: "Small line above the heading" },
     { key: "credits_heading", label: "Heading" },
+  ] },
+  { title: "Home: releases", fields: [
+    { key: "releases_eyebrow", label: "Small line above the heading" },
+    { key: "releases_heading", label: "Heading" },
   ] },
   { title: "Home: Explore, Testimonials and Contact", fields: [
     { key: "explore_eyebrow", label: "Explore: small line" },
@@ -172,6 +176,7 @@ export const entrySchema = z
     if (entry.kind === "testimonial" && entry.body === "") issue("body", "Enter the quote.");
     if (entry.kind === "explore" && !exploreDestinations.some((destination) => destination.value === entry.link)) issue("link", "Choose a page for this tile to open.");
     if (entry.kind === "credit" && entry.link !== "" && spotifyArtistId(entry.link) === null) issue("link", "Paste the link to the artist's Spotify page, starting with https://open.spotify.com/artist/");
+    if (entry.kind === "release" && spotifyReleaseUrl(entry.link) === null) issue("link", "Paste the link to a song, EP or album on Spotify, starting with https://open.spotify.com/");
     if (entry.kind === "social") {
       if (!socialPlatformIds.some((platform) => platform === entry.label)) issue("label", "Choose a platform.");
       if (!webLink.test(entry.link)) issue("link", "Paste the full link, starting with https://");

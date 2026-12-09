@@ -26,7 +26,7 @@ export const getSiteContent = createServerFn({ method: "GET" }).handler(async ()
   const [settings, entries] = await Promise.all([
     db.from("site_settings").select("key, value"),
     db.from("content_entries").select("id, kind, label, title, body, link, image_url")
-      .in("kind", ["testimonial", "explore", "credit", "social"]).eq("published", true).order("position").order("created_at"),
+      .in("kind", ["testimonial", "explore", "credit", "social", "release"]).eq("published", true).order("position").order("created_at"),
   ]);
   if (settings.error || entries.error) throw new Error("The site is temporarily unavailable. Please try again.");
   const of = (kind: string) => entries.data.filter((entry) => entry.kind === kind).map(({ kind: _kind, ...entry }) => entry);
@@ -35,6 +35,7 @@ export const getSiteContent = createServerFn({ method: "GET" }).handler(async ()
     testimonials: of("testimonial"),
     explore: of("explore"),
     credits: of("credit").map((entry) => ({ name: entry.title, link: entry.link, image: entry.image_url })),
+    releases: of("release").map((entry) => ({ id: entry.id, title: entry.title, label: entry.label, link: entry.link, image: entry.image_url })),
     socials: of("social"),
     // Public half of the reCAPTCHA keys; empty until both keys are set, which keeps the check off.
     captchaSiteKey: captchaKeys()?.siteKey ?? "",

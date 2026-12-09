@@ -326,6 +326,21 @@ html, body { overflow-x: clip; }
 }
 
 /* Explore: scroll position sets --h and --t (0 to 1); hover adds a pointer-following highlight. */
+.releases-head { --h: 1; }
+.releases-head-eyebrow { opacity: var(--h); }
+.releases-head-title { opacity: var(--h); transform: translateX(calc((1 - var(--h)) * -14%)); letter-spacing: calc(0.01em + (1 - var(--h)) * 0.3em); }
+.release-card { --t: 1; opacity: var(--t); transform: translateY(calc((1 - var(--t)) * 28%)) scale(calc(0.92 + var(--t) * 0.08)); }
+.release-card-link { display: block; }
+.release-card-cover { position: relative; display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-lg, 0.5rem); background: var(--card); }
+.release-card-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform 500ms ease; }
+.release-card-arrow { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; padding: 10px; border-radius: 999px; background: var(--foreground); color: var(--background); opacity: 0; transform: translate(-6px, 6px); transition: opacity 300ms ease, transform 300ms ease; }
+.release-card-title { overflow-wrap: anywhere; transition: transform 300ms ease; }
+.release-card-link:hover img, .release-card-link:focus-visible img { transform: scale(1.06); }
+.release-card-link:hover .release-card-arrow, .release-card-link:focus-visible .release-card-arrow { opacity: 1; transform: none; }
+.release-card-link:hover .release-card-title, .release-card-link:focus-visible .release-card-title { transform: translateX(6px); }
+@media (prefers-reduced-motion: reduce) {
+  .release-card-cover img, .release-card-arrow, .release-card-title { transition: none; }
+}
 .explore-head { --h: 1; }
 .explore-head-eyebrow { opacity: var(--h); }
 .explore-head-title { opacity: var(--h); transform: translateX(calc((1 - var(--h)) * -14%)); letter-spacing: calc(0.01em + (1 - var(--h)) * 0.3em); }

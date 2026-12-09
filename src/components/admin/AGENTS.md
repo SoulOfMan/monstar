@@ -3,4 +3,4 @@
 - Admin screens are declared once in components/admin/sections.ts (menu, URL tab, heading and site link come from it); the route file only loads data and AdminShell renders it, so adding a screen is one entry plus one Panel case.
 - Lists share useListFilter/ListToolbar/LiveSwitch from shared.tsx; reordering is disabled while a search or filter is active because moves act on the full order.
 - SettingsPanel keeps every box in the form (hidden with the hidden attribute) so one Save covers all groups.
-- A credit's photo is fetched on the server from its Spotify artist link (keyless oEmbed, rules in src/lib/spotify.ts) when the link changes; the browser never supplies image_url, so only Spotify-hosted images reach the site.
+- A credit's photo and a release's cover are fetched on the server from the Spotify link (keyless oEmbed, rules in src/lib/spotify.ts) when the link changes; the browser never supplies image_url, so only Spotify-hosted images reach the site.

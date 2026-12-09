@@ -73,7 +73,7 @@ function sectionCounts(data: AdminData): SectionCounts {
   return {
     downloads: data.downloads.length, tutorials: entries("tutorial"), tips: entries("tip"), motivation: entries("motivation"),
     techniques: entries("technique"), mixes: data.mixes.length, explore: entries("explore"), testimonials: entries("testimonial"),
-    credits: entries("credit"), links: entries("social"), community: data.signupTotal, fans: data.pins.reduce((sum, pin) => sum + pin.count, 0),
+    credits: entries("credit"), releases: entries("release"), links: entries("social"), community: data.signupTotal, fans: data.pins.reduce((sum, pin) => sum + pin.count, 0),
   };
 }
 
@@ -89,6 +89,7 @@ function Panel({ id, data, counts }: { id: SectionId; data: AdminData; counts: S
     case "explore": return <EntriesPanel kind="explore" entries={data.entries} />;
     case "testimonials": return <EntriesPanel kind="testimonial" entries={data.entries} />;
     case "credits": return <EntriesPanel kind="credit" entries={data.entries} />;
+    case "releases": return <EntriesPanel kind="release" entries={data.entries} />;
     case "links": return <EntriesPanel kind="social" entries={data.entries} />;
     case "text": return <SettingsPanel settings={data.settings} groups={settingsGroups} intro="The wording on every page. Pick a part of the site, change any box and save; an empty box hides that line." saveLabel="Save site text" />;
     case "seo": return <SettingsPanel settings={data.settings} groups={seoGroups} intro="How each page appears in Google and when a link is shared. Clear, specific wording helps the right people find you." saveLabel="Save SEO" />;
