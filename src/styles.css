@@ -279,6 +279,52 @@ html, body { overflow-x: clip; }
   .hero-preloader-ready { transition: none; }
 }
 
+/* Artist credits: vertical scroll drives a horizontal strip, with the current card fully lit. */
+.credits-scroll { --credits-progress: 0; position: relative; border-block: 1px solid var(--border); background: var(--background); }
+.credits-scroll-stage { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: clamp(20px, 4vh, 42px); padding-block: clamp(32px, 6vh, 72px) 24px; overflow: hidden; }
+.credits-scroll[data-animated="true"] .credits-scroll-stage { position: sticky; top: 0; height: 100svh; min-height: 0; }
+.credits-scroll-head { padding-inline: max(24px, 6vw); }
+.credits-viewport { width: 100%; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
+.credits-viewport::-webkit-scrollbar { display: none; }
+.credits-scroll[data-animated="true"] .credits-viewport { overflow: hidden; scroll-snap-type: none; }
+.credits-track { position: relative; display: flex; gap: clamp(16px, 2vw, 30px); width: max-content; padding-inline: max(24px, 6vw); }
+.credits-scroll[data-animated="true"] .credits-track { will-change: transform; }
+.credit-flash-card {
+  --focus: 1; position: relative; flex: none; width: clamp(270px, 34vw, 440px); height: clamp(300px, 50svh, 500px);
+  overflow: hidden; scroll-snap-align: center; border: 1px solid var(--border); border-radius: 8px; background: var(--card);
+  opacity: calc(0.24 + var(--focus) * 0.76); transform: scale(calc(0.9 + var(--focus) * 0.1));
+}
+.credit-flash-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 25%, color-mix(in oklab, var(--foreground) 12%, transparent) 50%, transparent 75%);
+  opacity: calc(var(--focus) * 0.65); transform: translateX(calc((1 - var(--focus)) * 80%));
+}
+.credit-flash-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(calc(1 - var(--focus))) brightness(calc(0.55 + var(--focus) * 0.35)); transform: scale(calc(1.08 - var(--focus) * 0.08)); }
+.credit-flash-initial { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted-foreground); font-size: clamp(160px, 22vw, 300px); line-height: 1; opacity: calc(0.12 + var(--focus) * 0.16); }
+.credit-flash-shade { position: absolute; inset: 0; background: linear-gradient(to top, color-mix(in oklab, var(--background) 94%, transparent), transparent 62%); }
+.credit-flash-number { position: absolute; top: 22px; left: 22px; color: var(--foreground); opacity: 0.75; }
+.credit-flash-name { position: absolute; right: 22px; bottom: 22px; left: 22px; color: var(--foreground); font-size: clamp(34px, 4vw, 62px); line-height: 0.92; overflow-wrap: anywhere; }
+.credit-flash-link { position: absolute; top: 12px; right: 12px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 999px; background: color-mix(in oklab, var(--background) 65%, transparent); color: var(--foreground); }
+.credit-flash-link:hover, .credit-flash-link:focus-visible { background: var(--foreground); color: var(--background); }
+.credit-flash-link svg { width: 20px; height: 20px; }
+.credits-scroll-meta { display: flex; align-items: center; gap: 22px; padding-inline: max(24px, 6vw); }
+.credits-scroll-progress { flex: 1; height: 1px; overflow: hidden; background: var(--border); }
+.credits-scroll-progress span { display: block; width: 100%; height: 100%; background: var(--primary); transform: scaleX(var(--credits-progress)); transform-origin: left; }
+@media (max-width: 639px) {
+  .credit-flash-card { width: min(78vw, 340px); height: clamp(290px, 48svh, 430px); }
+  .credit-flash-name { font-size: clamp(34px, 11vw, 50px); }
+}
+@media (max-height: 600px) {
+  .credits-scroll-stage { gap: 12px; padding-block: 16px; }
+  .credits-scroll-head h2 { font-size: 40px; }
+  .credits-scroll-head p { margin-bottom: 6px; }
+  .credit-flash-card { height: 210px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .credit-flash-card, .credit-flash-image, .credit-flash-card::after { opacity: 1; transform: none; }
+  .credit-flash-image { filter: none; }
+}
+
 /* Explore: scroll position sets --h and --t (0 to 1); hover adds a pointer-following highlight. */
 .explore-head { --h: 1; }
 .explore-head-eyebrow { opacity: var(--h); }

@@ -11,6 +11,7 @@
 - [ ] Owner creates the admin account (monstar@giantbeats.com.ng) at /auth and confirms the email — waits on the user.
 - [ ] Real contact email, streaming/social links and real testimonials — the owner enters them in the admin.
 - [x] All site wording, testimonials, Explore tiles, credits and streaming/social links editable in the admin.
+- [x] Home-page artist credits cards flash horizontally with scroll after About and release into Explore after the last card.
 - [x] SEO tab in the admin with a search title and description for every page.
 - [ ] Sitemap for search engines — waits on the site being published (or a custom domain), so it lists the real address.
 - [x] Fan map page: automatic city-level pin on join with an opt-out box, admin tab to remove pins, editable wording and search text.

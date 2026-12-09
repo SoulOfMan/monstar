@@ -71,6 +71,10 @@ export const settingsGroups = [
     { key: "about_credits_intro", label: "Sentence before the list of credits", long: true },
     { key: "about_bio_link", label: "Link to the Bio page", hint: "Leave empty to hide the link." },
   ] },
+  { title: "Home: scrolling credits", fields: [
+    { key: "credits_eyebrow", label: "Small line above the heading" },
+    { key: "credits_heading", label: "Heading" },
+  ] },
   { title: "Home: Explore, Testimonials and Contact", fields: [
     { key: "explore_eyebrow", label: "Explore: small line" },
     { key: "explore_heading", label: "Explore: heading" },

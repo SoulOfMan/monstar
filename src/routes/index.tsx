@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteFooter, SiteNav } from "@/components/site/site-nav";
 import { ExploreSection } from "@/components/site/explore-section";
+import { CreditsScroll } from "@/components/site/credits-scroll";
 import { Button } from "@/components/ui/button";
 import { ArrowDown, ArrowRight, Play } from "lucide-react";
 import { SocialLinks } from "@/components/site/social-links";
@@ -97,7 +98,7 @@ function ScrollHero() {
   const creditsIn = clamp01((aboutP - 0.44) / 0.16);
   const bioIn = clamp01((aboutP - 0.5) / 0.16);
   const rise = (n: number) => ({ opacity: n, transform: `translateY(${(1 - n) * 28}px)` });
-  const nextTarget = p > 0.82 ? "explore" : "about";
+  const nextTarget = p > 0.82 ? "credits" : "about";
 
   return (
     <section ref={wrap} className="relative" style={{ height: `${TRACK_VH}vh` }} aria-label="Intro and about">
@@ -223,6 +224,8 @@ function Index() {
   return (
     <main className="bg-background text-foreground">
       <ScrollHero />
+
+      <CreditsScroll />
 
       <ExploreSection />
 
