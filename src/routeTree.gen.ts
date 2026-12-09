@@ -21,7 +21,6 @@ import { Route as MotivationRouteImport } from './routes/motivation'
 import { Route as TipsRouteImport } from './routes/tips'
 import { Route as TutorialsRouteImport } from './routes/tutorials'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
-import { Route as ApiEmailQaTmpRouteImport } from './routes/api/email-qa-tmp'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -82,11 +81,6 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const ApiEmailQaTmpRoute = ApiEmailQaTmpRouteImport.update({
-  id: '/api/email-qa-tmp',
-  path: '/api/email-qa-tmp',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -100,7 +94,6 @@ export interface FileRoutesByFullPath {
   '/tips': typeof TipsRoute
   '/tutorials': typeof TutorialsRoute
   '/admin': typeof AuthenticatedAdminRoute
-  '/api/email-qa-tmp': typeof ApiEmailQaTmpRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -114,7 +107,6 @@ export interface FileRoutesByTo {
   '/tips': typeof TipsRoute
   '/tutorials': typeof TutorialsRoute
   '/admin': typeof AuthenticatedAdminRoute
-  '/api/email-qa-tmp': typeof ApiEmailQaTmpRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -130,7 +122,6 @@ export interface FileRoutesById {
   '/tips': typeof TipsRoute
   '/tutorials': typeof TutorialsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
-  '/api/email-qa-tmp': typeof ApiEmailQaTmpRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -146,7 +137,6 @@ export interface FileRouteTypes {
     | '/tips'
     | '/tutorials'
     | '/admin'
-    | '/api/email-qa-tmp'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -160,7 +150,6 @@ export interface FileRouteTypes {
     | '/tips'
     | '/tutorials'
     | '/admin'
-    | '/api/email-qa-tmp'
   id:
     | '__root__'
     | '/'
@@ -175,7 +164,6 @@ export interface FileRouteTypes {
     | '/tips'
     | '/tutorials'
     | '/_authenticated/admin'
-    | '/api/email-qa-tmp'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -190,7 +178,6 @@ export interface RootRouteChildren {
   MotivationRoute: typeof MotivationRoute
   TipsRoute: typeof TipsRoute
   TutorialsRoute: typeof TutorialsRoute
-  ApiEmailQaTmpRoute: typeof ApiEmailQaTmpRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -279,13 +266,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/email-qa-tmp': {
-      id: '/api/email-qa-tmp'
-      path: '/api/email-qa-tmp'
-      fullPath: '/api/email-qa-tmp'
-      preLoaderRoute: typeof ApiEmailQaTmpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -312,7 +292,6 @@ const rootRouteChildren: RootRouteChildren = {
   MotivationRoute: MotivationRoute,
   TipsRoute: TipsRoute,
   TutorialsRoute: TutorialsRoute,
-  ApiEmailQaTmpRoute: ApiEmailQaTmpRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
