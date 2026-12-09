@@ -60,6 +60,7 @@ export const getAdminData = createServerFn({ method: "GET" })
       signupTotal: signups.count ?? signups.data.length,
       // Uploads, download links, fan pins and saved spam scores need the private key, which only the host can supply.
       privateKeyMissing: !process.env["SUPABASE_SERVICE_ROLE_KEY"],
+      emailKeyMissing: !process.env["RESEND_API_KEY"],
     };
   });
 

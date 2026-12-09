@@ -2,6 +2,8 @@ import { createServerFn } from '@tanstack/react-start';
 import { signupSchema, downloadSchema } from './community-schema';
 import { fileNameFromPath } from './admin-schema';
 
+const EMAIL_LINK_SECONDS = 60 * 60 * 24;
+
 // Visitors cannot set their own score, so the server adds it after the sign-up is saved.
 async function recordSignupScore(email: string, score: number | null) {
   if (score === null) return;
@@ -29,6 +31,8 @@ export const joinCommunity = createServerFn({ method: 'POST' })
       await recordSignupScore(data.email, captcha.score);
       const { dropFanPin } = await import('./fan-pins.server');
       await dropFanPin(data.onMap, data.country);
+      const { sendJoinEmails } = await import('./email.server');
+      await sendJoinEmails({ name: data.name, email: data.email, audience: data.audience ?? null, country: data.country });
     }
     return { ok: true };
   });
@@ -50,7 +54,7 @@ export const unlockDownload = createServerFn({ method: 'POST' })
     const { publicDatabase } = await import('./database.server');
     const db = publicDatabase();
     const { data: resource, error: lookupError } = await db.from('download_resources')
-      .select('id').eq('id', data.resourceId).eq('published', true).maybeSingle();
+      .select('id, title').eq('id', data.resourceId).eq('published', true).maybeSingle();
     if (lookupError || !resource) return { ok: false as const, url: null };
     // Privileged access is restricted to this published resource after validated lead submission.
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
@@ -64,5 +68,11 @@ export const unlockDownload = createServerFn({ method: 'POST' })
     if (eventError) return { ok: false as const, url: null };
     const { data: signed, error } = await supabaseAdmin.storage.from('monstar-downloads').createSignedUrl(file.storage_path, 300, { download: fileNameFromPath(file.storage_path) });
     if (error || !signed) return { ok: false as const, url: null };
+    // The emailed link lasts a day, so the file can still be fetched after the page is closed.
+    const { data: later } = await supabaseAdmin.storage.from('monstar-downloads').createSignedUrl(file.storage_path, EMAIL_LINK_SECONDS, { download: fileNameFromPath(file.storage_path) });
+    if (later) {
+      const { sendDownloadEmail } = await import('./email.server');
+      await sendDownloadEmail({ name: data.name, email: data.email, title: resource.title, url: later.signedUrl });
+    }
     return { ok: true as const, url: signed.signedUrl };
   });
