@@ -47,7 +47,12 @@ function Join() {
     setPending(true);
     try {
       const result = await request({ data: { ...data, captchaToken: await captchaToken(captchaSiteKey, 'join') } });
-      if (!result.ok) { setError('We could not send your code. Please try again.'); return; }
+      if (!result.ok) {
+        setError(result.reason === 'unavailable' ? 'Joining is not available right now. Please try again later.'
+          : result.reason === 'check' ? 'The spam check did not pass. Turn off any ad blocker, reload the page and try again.'
+          : 'We could not send your code. Please try again.');
+        return;
+      }
       setDetails(data);
       setStep('code');
       setWait(RESEND_SECONDS);

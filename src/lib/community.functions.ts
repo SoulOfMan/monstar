@@ -19,13 +19,13 @@ export const requestJoinCode = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const { checkCaptcha } = await import('./captcha.server');
     const captcha = await checkCaptcha(data.captchaToken, 'join');
-    if (!captcha.ok) return { ok: false };
+    if (!captcha.ok) return { ok: false, reason: 'check' as const };
     const { requestCode } = await import('./join.server');
-    const ok = await requestCode({
+    const outcome = await requestCode({
       name: data.name, email: data.email, audience: data.audience ?? null,
       phone: data.phone, country: data.country, social: data.social,
     }, data.onMap, captcha.score);
-    return { ok };
+    return { ok: outcome === 'ok', reason: outcome };
   });
 
 export const confirmJoin = createServerFn({ method: 'POST' })

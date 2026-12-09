@@ -15,17 +15,18 @@ export function joinAvailable() {
   return Boolean(process.env["SUPABASE_SERVICE_ROLE_KEY"] && process.env["RESEND_API_KEY"]);
 }
 
-/** Step 1: keeps the sign-up aside and emails a code. Answers the same for members and non-members. */
+/** Step 1: keeps the sign-up aside and emails a code. Answers the same for members and non-members.
+ * "unavailable" means this host lacks a key it needs, which says nothing about the person. */
 export async function requestCode(profile: Profile, onMap: boolean, score: number | null) {
-  if (!joinAvailable()) return false;
+  if (!joinAvailable()) return "unavailable" as const;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const [member, waiting] = await Promise.all([
     supabaseAdmin.from("community_signups").select("id").eq("email", profile.email).maybeSingle(),
     supabaseAdmin.from("signup_codes").select("last_sent_at").eq("email", profile.email).maybeSingle(),
   ]);
-  if (member.error || waiting.error) return false;
+  if (member.error || waiting.error) return "failed" as const;
   const verdict = requestVerdict({ member: Boolean(member.data), lastSentAt: waiting.data?.last_sent_at ?? null, now: Date.now() });
-  if (verdict !== "send") return true;
+  if (verdict !== "send") return "ok" as const;
   // The map spot is chosen now, on the server, from where the form was sent; the browser never supplies it.
   const { pickFanPin } = await import("./fan-pins.server");
   const pin = pickFanPin(onMap, profile.country);
@@ -36,11 +37,11 @@ export async function requestCode(profile: Profile, onMap: boolean, score: numbe
     id, email: profile.email, code_hash: await hashCode(id, code), profile, pin, captcha_score: score,
     expires_at: new Date(Date.now() + CODE_MINUTES * 60_000).toISOString(),
   });
-  if (error) return false;
+  if (error) return "failed" as const;
   const { sendCodeEmail } = await import("./email.server");
-  if (await sendCodeEmail({ name: profile.name, email: profile.email }, code)) return true;
+  if (await sendCodeEmail({ name: profile.name, email: profile.email }, code)) return "ok" as const;
   await supabaseAdmin.from("signup_codes").delete().eq("id", id);
-  return false;
+  return "failed" as const;
 }
 
 /** Step 2: a correct code adds the member, drops their pin and sends the welcome and the owner's notice. */
