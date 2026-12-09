@@ -1,5 +1,5 @@
 import { getRequest } from "@tanstack/react-start/server";
-import { downloadEmail, emailRoute, ownerNotice, welcomeEmail, type EmailMessage, type EmailSettings } from "./email";
+import { codeEmail, downloadEmail, emailRoute, ownerNotice, welcomeEmail, type EmailMessage, type EmailSettings } from "./email";
 
 async function emailSettings(): Promise<EmailSettings> {
   const { publicDatabase } = await import("./database.server");
@@ -23,13 +23,14 @@ function siteUrl() {
 
 async function send(email: EmailMessage | null) {
   const route = emailRoute(process.env);
-  if (!email || !route) return;
+  if (!email || !route) return false;
   const response = await fetch(route.url, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...route.headers },
     body: JSON.stringify({ from: email.from, to: [email.to], subject: email.subject, html: email.html, text: email.text, ...(email.replyTo ? { reply_to: email.replyTo } : {}) }),
   });
   if (!response.ok) console.error(`Email was not sent [${response.status}]: ${await response.text()}`);
+  return response.ok;
 }
 
 // Emails never fail the form that triggers them: the sign-up or download has already happened.
@@ -55,4 +56,14 @@ export function sendJoinEmails(member: { name: string; email: string; audience?:
 
 export function sendDownloadEmail(request: { name: string; email: string; title: string; url: string }) {
   return quietly((settings) => send(downloadEmail(settings, request)));
+}
+
+/** The code that confirms a sign-up. Unlike the other emails its outcome matters: without it nobody can join. */
+export async function sendCodeEmail(member: { name: string; email: string }, code: string) {
+  try {
+    return await send(codeEmail(await emailSettings(), member, code));
+  } catch (error) {
+    console.error("Email was not sent:", error);
+    return false;
+  }
 }

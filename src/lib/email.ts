@@ -70,6 +70,17 @@ function message(settings: EmailSettings, to: string, subject: string, parts: Om
   return { from, to, subject: oneLine(subject), html: layout(content), text: plain(content), ...(replyTo ? { replyTo } : {}) };
 }
 
+/** The code that confirms a sign-up. The code is always in the email, even if the owner's wording leaves {code} out. */
+export function codeEmail(settings: EmailSettings, member: { name: string; email: string }, code: string) {
+  const values = { name: member.name, code };
+  const subject = fill(settings["email_code_subject"] ?? "", values) || `Your code: ${code}`;
+  const text = fill(settings["email_code_text"] ?? "", values);
+  return message(settings, member.email, subject, {
+    heading: fill(settings["email_code_heading"] ?? "", values) || subject,
+    body: text.includes(code) ? text : `${text}\n\n${code}`.trim(),
+  });
+}
+
 /** Welcome for a brand-new member. An empty subject switches it off. */
 export function welcomeEmail(settings: EmailSettings, member: { name: string; email: string }, siteUrl: string) {
   const values = { name: member.name };

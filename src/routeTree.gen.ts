@@ -21,6 +21,7 @@ import { Route as MotivationRouteImport } from './routes/motivation'
 import { Route as TipsRouteImport } from './routes/tips'
 import { Route as TutorialsRouteImport } from './routes/tutorials'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ApiJoinQaTmpRouteImport } from './routes/api/join-qa-tmp'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -81,6 +82,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiJoinQaTmpRoute = ApiJoinQaTmpRouteImport.update({
+  id: '/api/join-qa-tmp',
+  path: '/api/join-qa-tmp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/tips': typeof TipsRoute
   '/tutorials': typeof TutorialsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/api/join-qa-tmp': typeof ApiJoinQaTmpRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -107,6 +114,7 @@ export interface FileRoutesByTo {
   '/tips': typeof TipsRoute
   '/tutorials': typeof TutorialsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/api/join-qa-tmp': typeof ApiJoinQaTmpRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -122,6 +130,7 @@ export interface FileRoutesById {
   '/tips': typeof TipsRoute
   '/tutorials': typeof TutorialsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/api/join-qa-tmp': typeof ApiJoinQaTmpRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/tips'
     | '/tutorials'
     | '/admin'
+    | '/api/join-qa-tmp'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/tips'
     | '/tutorials'
     | '/admin'
+    | '/api/join-qa-tmp'
   id:
     | '__root__'
     | '/'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/tips'
     | '/tutorials'
     | '/_authenticated/admin'
+    | '/api/join-qa-tmp'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -178,6 +190,7 @@ export interface RootRouteChildren {
   MotivationRoute: typeof MotivationRoute
   TipsRoute: typeof TipsRoute
   TutorialsRoute: typeof TutorialsRoute
+  ApiJoinQaTmpRoute: typeof ApiJoinQaTmpRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -266,6 +279,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/join-qa-tmp': {
+      id: '/api/join-qa-tmp'
+      path: '/api/join-qa-tmp'
+      fullPath: '/api/join-qa-tmp'
+      preLoaderRoute: typeof ApiJoinQaTmpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -292,6 +312,7 @@ const rootRouteChildren: RootRouteChildren = {
   MotivationRoute: MotivationRoute,
   TipsRoute: TipsRoute,
   TutorialsRoute: TutorialsRoute,
+  ApiJoinQaTmpRoute: ApiJoinQaTmpRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
-import { signupSchema, downloadSchema } from './community-schema';
+import { signupSchema, downloadSchema, confirmSchema } from './community-schema';
 import { fileNameFromPath } from './admin-schema';
 
 const EMAIL_LINK_SECONDS = 60 * 60 * 24;
@@ -13,28 +13,29 @@ async function recordSignupScore(email: string, score: number | null) {
   } catch { /* the sign-up itself is already saved */ }
 }
 
-export const joinCommunity = createServerFn({ method: 'POST' })
+// Joining takes two steps: a code is emailed first, and only the right code adds the member.
+export const requestJoinCode = createServerFn({ method: 'POST' })
   .inputValidator(signupSchema)
   .handler(async ({ data }) => {
     const { checkCaptcha } = await import('./captcha.server');
     const captcha = await checkCaptcha(data.captchaToken, 'join');
     if (!captcha.ok) return { ok: false };
-    const { publicDatabase } = await import('./database.server');
-    const { error } = await publicDatabase().from('community_signups').insert({
+    const { requestCode } = await import('./join.server');
+    const ok = await requestCode({
       name: data.name, email: data.email, audience: data.audience ?? null,
       phone: data.phone, country: data.country, social: data.social,
-    });
-    // Never reveal whether an email is already on the list or overwrite an existing profile.
-    if (error && error.code !== '23505') return { ok: false };
-    // Only a brand-new member adds a pin, so joining twice never doubles a city.
-    if (!error) {
-      await recordSignupScore(data.email, captcha.score);
-      const { dropFanPin } = await import('./fan-pins.server');
-      await dropFanPin(data.onMap, data.country);
-      const { sendJoinEmails } = await import('./email.server');
-      await sendJoinEmails({ name: data.name, email: data.email, audience: data.audience ?? null, country: data.country });
-    }
-    return { ok: true };
+    }, data.onMap, captcha.score);
+    return { ok };
+  });
+
+export const confirmJoin = createServerFn({ method: 'POST' })
+  .inputValidator(confirmSchema)
+  .handler(async ({ data }) => {
+    const { checkCaptcha } = await import('./captcha.server');
+    const captcha = await checkCaptcha(data.captchaToken, 'join');
+    if (!captcha.ok) return { ok: false as const, reason: 'failed' as const };
+    const { confirmCode } = await import('./join.server');
+    return confirmCode(data.email, data.code);
   });
 
 export const listDownloads = createServerFn({ method: 'GET' }).handler(async () => {

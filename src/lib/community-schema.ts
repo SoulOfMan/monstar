@@ -14,3 +14,9 @@ export const signupSchema = z.object({
   website: z.string().max(0, 'Unable to submit.').default(''),
 });
 export const downloadSchema = signupSchema.extend({ resourceId: z.string().uuid() });
+// Second step of joining: the six-digit code from the email.
+export const confirmSchema = z.object({
+  email: z.string().trim().email().max(254).transform(value => value.toLowerCase()),
+  code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code.'),
+  captchaToken: z.string().max(4000).default(''),
+});

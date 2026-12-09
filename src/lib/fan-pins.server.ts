@@ -19,17 +19,13 @@ function detectLocation(): DetectedLocation | null {
   return { city, countryCode, latitude, longitude };
 }
 
-/** Drops a pin for a new member. Never throws: a missing pin must not fail a sign-up. */
-export async function dropFanPin(onMap: boolean, typedCountry: string) {
+/** Chooses a new member's map spot from the visit's approximate location. Never throws: no spot must not fail a sign-up. */
+export function pickFanPin(onMap: boolean, typedCountry: string) {
   try {
     const countries = countryCentroids.map(([code, name, latitude, longitude]) => ({ code, name, latitude, longitude }));
-    const pin = choosePin({ onMap, detected: onMap ? detectLocation() : null, typedCountry, countries });
-    if (!pin) return;
-    // Visitors have no write access to pins; the server adds exactly one, built only from validated values.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("fan_pins").insert(pin);
-    if (error) console.error("Fan pin was not saved:", error.message);
+    return choosePin({ onMap, detected: onMap ? detectLocation() : null, typedCountry, countries });
   } catch (error) {
-    console.error("Fan pin was not saved:", error);
+    console.error("Fan pin was not chosen:", error);
+    return null;
   }
 }

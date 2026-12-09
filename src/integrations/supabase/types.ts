@@ -290,6 +290,49 @@ export type Database = {
         }
         Relationships: []
       }
+      signup_codes: {
+        Row: {
+          attempts: number
+          captcha_score: number | null
+          code_hash: string
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          last_sent_at: string
+          pin: Json | null
+          profile: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          captcha_score?: number | null
+          code_hash: string
+          created_at?: string
+          email: string
+          expires_at: string
+          id?: string
+          last_sent_at?: string
+          pin?: Json | null
+          profile: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          captcha_score?: number | null
+          code_hash?: string
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          last_sent_at?: string
+          pin?: Json | null
+          profile?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
           created_at: string
