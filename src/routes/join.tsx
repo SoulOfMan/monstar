@@ -80,6 +80,7 @@ function Join() {
       if (result.ok) setStep('done');
       else if (result.reason === 'expired') setError('That code has expired or was tried too many times. Send a new code.');
       else if (result.reason === 'invalid') setError('That code is not right. Check the email and try again.');
+      else if (result.reason === 'check') setError('The spam check did not pass. Turn off any ad blocker, reload the page and try again.');
       else setError(failed);
     } catch { setError(failed); }
     finally { setPending(false); }

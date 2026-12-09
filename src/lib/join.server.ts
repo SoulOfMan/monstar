@@ -46,7 +46,7 @@ export async function requestCode(profile: Profile, onMap: boolean, score: numbe
 
 /** Step 2: a correct code adds the member, drops their pin and sends the welcome and the owner's notice. */
 export async function confirmCode(email: string, code: string) {
-  if (!joinAvailable()) return { ok: false as const, reason: "invalid" as const };
+  if (!joinAvailable()) return { ok: false as const, reason: "failed" as const };
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: row, error } = await supabaseAdmin.from("signup_codes")
     .select("id, code_hash, profile, pin, attempts, captcha_score, expires_at").eq("email", email).maybeSingle();

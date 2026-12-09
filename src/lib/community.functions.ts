@@ -33,7 +33,7 @@ export const confirmJoin = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const { checkCaptcha } = await import('./captcha.server');
     const captcha = await checkCaptcha(data.captchaToken, 'join');
-    if (!captcha.ok) return { ok: false as const, reason: 'failed' as const };
+    if (!captcha.ok) return { ok: false as const, reason: 'check' as const };
     const { confirmCode } = await import('./join.server');
     return confirmCode(data.email, data.code);
   });
@@ -51,7 +51,7 @@ export const unlockDownload = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const { checkCaptcha } = await import('./captcha.server');
     const captcha = await checkCaptcha(data.captchaToken, 'download');
-    if (!captcha.ok) return { ok: false as const, url: null };
+    if (!captcha.ok) return { ok: false as const, url: null, reason: 'check' as const };
     const { publicDatabase } = await import('./database.server');
     const db = publicDatabase();
     const { data: resource, error: lookupError } = await db.from('download_resources')

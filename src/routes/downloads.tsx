@@ -39,7 +39,7 @@ function Downloads() {
     try {
       const result = await unlock({ data: { ...parsed.data, captchaToken: await captchaToken(captchaSiteKey, 'download') } });
       if (result.ok) setUrl(result.url);
-      else setError('This download is unavailable. Please try again later.');
+      else setError('reason' in result && result.reason === 'check' ? 'The spam check did not pass. Turn off any ad blocker, reload the page and try again.' : 'This download is unavailable. Please try again later.');
     } catch { setError('Unable to prepare your download. Please try again.'); }
     finally { setPending(false); }
   };
