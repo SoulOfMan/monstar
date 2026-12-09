@@ -19,7 +19,11 @@ export async function checkCaptcha(token: string, action: CaptchaAction) {
       body: new URLSearchParams({ secret: keys.secret, response: token }),
     });
     if (!response.ok) return { ok: false, score: null };
-    return captchaVerdict((await response.json()) as CaptchaReply, action);
+    const reply = (await response.json()) as CaptchaReply;
+    const verdict = captchaVerdict(reply, action);
+    // Logged (no personal details) so a refused form can be explained later.
+    if (!verdict.ok) console.warn("Spam check refused a form:", JSON.stringify({ action, score: verdict.score, reply }));
+    return verdict;
   } catch {
     return { ok: false, score: null };
   }
