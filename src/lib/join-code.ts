@@ -27,3 +27,7 @@ export function codeVerdict(input: { expiresAt: string; attempts: number; matche
   if (input.attempts >= MAX_TRIES) return "locked" as const;
   return input.matches ? ("ok" as const) : ("invalid" as const);
 }
+
+/** The keys a host needs before anyone can join: the private database key and the email key. Returns the missing names. */
+export const JOIN_KEYS = ["SUPABASE_SERVICE_ROLE_KEY", "RESEND_API_KEY"] as const;
+export const missingJoinKeys = (env: Record<string, string | undefined>) => JOIN_KEYS.filter((name) => !env[name]?.trim());

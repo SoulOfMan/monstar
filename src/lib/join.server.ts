@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CODE_MINUTES, codeVerdict, hashCode, makeCode, requestVerdict } from "./join-code";
+import { CODE_MINUTES, codeVerdict, hashCode, makeCode, missingJoinKeys, requestVerdict } from "./join-code";
 
 const profileSchema = z.object({
   name: z.string(), email: z.string(), audience: z.string().nullable(),
@@ -12,7 +12,10 @@ type Profile = z.infer<typeof profileSchema>;
 
 /** True when this host can run the confirm-by-code sign-up: it needs the private database key and the email key. */
 export function joinAvailable() {
-  return Boolean(process.env["SUPABASE_SERVICE_ROLE_KEY"] && process.env["RESEND_API_KEY"]);
+  const missing = missingJoinKeys(process.env);
+  // Names only, never values: this is what tells the owner which key the host lacks.
+  if (missing.length > 0) console.error(`Joining is unavailable on this host: missing ${missing.join(", ")}.`);
+  return missing.length === 0;
 }
 
 /** Step 1: keeps the sign-up aside and emails a code. Answers the same for members and non-members.

@@ -11,6 +11,7 @@ import { seoGroups, settingsGroups, type EntryKind } from "@/lib/admin-schema";
 import { AdminNav } from "./admin-nav";
 import { DownloadsPanel } from "./downloads-panel";
 import { EntriesPanel } from "./entries-panel";
+import { HealthPanel } from "./health-panel";
 import { MixesPanel } from "./mixes-panel";
 import { OverviewPanel } from "./overview-panel";
 import { PinsPanel } from "./pins-panel";
@@ -123,6 +124,7 @@ function Panel({ id, data, counts }: { id: SectionId; data: AdminData; counts: S
     case "seo": return <SettingsPanel settings={data.settings} groups={seoGroups} intro="How each page appears in Google and when a link is shared. Clear, specific wording helps the right people find you." saveLabel="Save SEO" />;
     case "community": return <SignupsPanel signups={data.signups} total={data.signupTotal} />;
     case "fans": return <PinsPanel pins={data.pins} />;
+    case "check": return <HealthPanel />;
   }
 }
 

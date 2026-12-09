@@ -1,7 +1,7 @@
 import { getRequest } from "@tanstack/react-start/server";
 import { codeEmail, downloadEmail, emailRoute, ownerNotice, welcomeEmail, type EmailMessage, type EmailSettings } from "./email";
 
-async function emailSettings(): Promise<EmailSettings> {
+export async function emailSettings(): Promise<EmailSettings> {
   const { publicDatabase } = await import("./database.server");
   const { data, error } = await publicDatabase().from("site_settings").select("key, value").like("key", "email\\_%");
   if (error) throw new Error(error.message);
@@ -21,16 +21,21 @@ function siteUrl() {
   }
 }
 
-async function send(email: EmailMessage | null) {
+async function deliver(email: EmailMessage) {
   const route = emailRoute(process.env);
-  if (!email || !route) return false;
+  if (!route) return { ok: false, status: 0, detail: "no email key" };
   const response = await fetch(route.url, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...route.headers },
     body: JSON.stringify({ from: email.from, to: [email.to], subject: email.subject, html: email.html, text: email.text, ...(email.replyTo ? { reply_to: email.replyTo } : {}) }),
   });
-  if (!response.ok) console.error(`Email was not sent [${response.status}]: ${await response.text()}`);
-  return response.ok;
+  const detail = response.ok ? "" : (await response.text()).slice(0, 300);
+  if (!response.ok) console.error(`Email was not sent [${response.status}]: ${detail}`);
+  return { ok: response.ok, status: response.status, detail };
+}
+
+async function send(email: EmailMessage | null) {
+  return email ? (await deliver(email)).ok : false;
 }
 
 // Emails never fail the form that triggers them: the sign-up or download has already happened.
@@ -65,5 +70,20 @@ export async function sendCodeEmail(member: { name: string; email: string }, cod
   } catch (error) {
     console.error("Email was not sent:", error);
     return false;
+  }
+}
+
+/** Admin site check: sends the real code email to the admin's own address and reports exactly what the email service said. */
+export async function sendTestCodeEmail(to: string) {
+  try {
+    if (!emailRoute(process.env)) return { ok: false, text: "RESEND_API_KEY is missing on this copy of the site, so no email can be sent." };
+    const email = codeEmail(await emailSettings(), { name: "MonStar", email: to }, "123456");
+    if (!email) return { ok: false, text: "The sending address under Site text → Emails is empty or not a valid email address." };
+    const result = await deliver(email);
+    return result.ok
+      ? { ok: true, text: `A test code email was accepted for ${to}. If it is not in the inbox within a minute, look in Spam or Promotions.` }
+      : { ok: false, text: `The email service refused the message (${result.status}): ${result.detail || "no reason given"}` };
+  } catch (error) {
+    return { ok: false, text: `The email could not be sent: ${error instanceof Error ? error.message : "unknown error"}` };
   }
 }

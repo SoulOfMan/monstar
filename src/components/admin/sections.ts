@@ -1,5 +1,5 @@
 import {
-  Award, Disc3, Download, Flame, GraduationCap, LayoutDashboard, LayoutGrid, Lightbulb, MapPin, Music2, Quote, Search, Share2, SlidersHorizontal, Type, Users,
+  Activity, Award, Disc3, Download, Flame, GraduationCap, LayoutDashboard, LayoutGrid, Lightbulb, MapPin, Music2, Quote, Search, Share2, SlidersHorizontal, Type, Users,
   type LucideIcon,
 } from "lucide-react";
 
@@ -24,6 +24,7 @@ export const adminSections = [
   { id: "seo", label: "SEO", group: "Wording", icon: Search },
   { id: "community", label: "Community", group: "Audience", icon: Users, site: { to: "/join" } },
   { id: "fans", label: "Fan map", group: "Audience", icon: MapPin, site: { to: "/fan-map" } },
+  { id: "check", label: "Site check", group: "Audience", icon: Activity },
 ] as const satisfies readonly Section[];
 
 export type SectionId = (typeof adminSections)[number]["id"];

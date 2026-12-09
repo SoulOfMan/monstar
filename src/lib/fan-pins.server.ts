@@ -10,11 +10,13 @@ function detectLocation(): DetectedLocation | null {
   const request = getRequest();
   const cf = (request as unknown as { cf?: Record<string, unknown> }).cf;
   const header = (name: string) => request.headers.get(name);
-  let city = text(cf?.["city"]) ?? header("cf-ipcity");
+  // Cloudflare and Vercel name these headers differently; whichever the host sends is used.
+  const either = (name: string) => header(`cf-ip${name}`) ?? header(`x-vercel-ip-${name}`);
+  let city = text(cf?.["city"]) ?? either("city");
   if (city) { try { city = decodeURIComponent(city); } catch { /* keep the raw value */ } }
-  const countryCode = text(cf?.["country"]) ?? header("cf-ipcountry");
-  const latitude = cf?.["latitude"] ?? header("cf-iplatitude");
-  const longitude = cf?.["longitude"] ?? header("cf-iplongitude");
+  const countryCode = text(cf?.["country"]) ?? either("country");
+  const latitude = cf?.["latitude"] ?? either("latitude");
+  const longitude = cf?.["longitude"] ?? either("longitude");
   if (!countryCode && latitude == null) return null;
   return { city, countryCode, latitude, longitude };
 }

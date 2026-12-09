@@ -4,3 +4,4 @@
 - Lists share useListFilter/ListToolbar/LiveSwitch from shared.tsx; reordering is disabled while a search or filter is active because moves act on the full order.
 - SettingsPanel keeps every box in the form (hidden with the hidden attribute) so one Save covers all groups.
 - A credit's photo and a release's cover are fetched on the server from the Spotify link (keyless oEmbed, rules in src/lib/spotify.ts) when the link changes; the browser never supplies image_url, so only Spotify-hosted images reach the site.
+- The Site check screen (health.server.ts, wording in src/lib/health.ts) probes each dependency of joining on the current host and reports names and faults only, never key values; a new host-supplied key or outside service that a public form depends on gets a probe there.
