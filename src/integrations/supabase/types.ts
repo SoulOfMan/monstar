@@ -240,9 +240,11 @@ export type Database = {
         Row: {
           category: string
           created_at: string
+          description: string
           detail: string
           id: string
           published: boolean
+          thumbnail_path: string | null
           title: string
           updated_at: string
         }
@@ -250,18 +252,22 @@ export type Database = {
         Insert: {
           category: string
           created_at?: string
+          description?: string
           detail?: string
           id?: string
           published?: boolean
+          thumbnail_path?: string | null
           title: string
           updated_at?: string
         }
         Update: {
           category?: string
           created_at?: string
+          description?: string
           detail?: string
           id?: string
           published?: boolean
+          thumbnail_path?: string | null
           title?: string
           updated_at?: string
         }
