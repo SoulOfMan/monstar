@@ -1,0 +1,1 @@
+- Keep the Resources dropdown non-modal so opening it never applies body scroll locking, which hides the home page's sticky video stage at nonzero scroll positions.

@@ -28,7 +28,7 @@ export function SiteNav({ tone = "page" }: { tone?: "page" | "hero" }) {
   return (
     <nav aria-label="Main" className="flex shrink-0 items-center gap-1 lg:gap-2">
       <div className="hidden items-center gap-1 lg:flex lg:gap-2">
-        <DropdownMenu>
+        <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className={link}>
               Resources
