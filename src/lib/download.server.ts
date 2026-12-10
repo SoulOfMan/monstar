@@ -25,7 +25,7 @@ export async function requestDownloadCode(email: string, resourceId: string, sco
   const id = crypto.randomUUID();
   const code = makeCode(crypto.getRandomValues(new Uint32Array(1))[0] ?? 0);
   const reservation = await supabaseAdmin.rpc('reserve_download_code', {
-    _id: id, _email: email, _resource_id: resourceId, _hash: await hashCode(id, code), _score: score,
+    _id: id, _email: email, _resource_id: resourceId, _hash: await hashCode(id, code), ...(score === null ? {} : { _score: score }),
   });
   if (reservation.error) return { ok: false as const, reason: 'failed' as const };
   if (!reservation.data) return { ok: true as const };

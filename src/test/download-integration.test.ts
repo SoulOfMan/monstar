@@ -1,0 +1,90 @@
+// Opt-in real-service test. Fixtures are created/removed through the database data tool.
+// Never prints code values or signed links. Uses only the email provider's test inbox.
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { requestDownloadCode, confirmDownloadCode } from '@/lib/download.server';
+import { supabaseAdmin as db } from '@/integrations/supabase/client.server';
+import { hashCode } from '@/lib/join-code';
+
+const email = 'delivered@resend.dev';
+const first = 'dc9d8e93-81d4-414e-a4b1-ae6261072e01';
+const other = 'dc9d8e93-81d4-414e-a4b1-ae6261072e02';
+const realFetch = globalThis.fetch;
+const letters: { text: string; status: number }[] = [];
+let code = '';
+let membersBefore = 0;
+let pinsBefore = 0;
+const run = process.env['RUN_DOWNLOAD_INTEGRATION'] === '1';
+
+describe.skipIf(!run)('real member download OTP and private file', () => {
+  beforeAll(async () => {
+    globalThis.fetch = async (input, init) => {
+      const response = await realFetch(input, init);
+      if (String(input).endsWith('/emails') && typeof init?.body === 'string') {
+        const body = JSON.parse(init.body) as { text: string };
+        letters.push({ text: body.text, status: response.status });
+      }
+      return response;
+    };
+    membersBefore = (await db.from('community_signups').select('id', { count: 'exact', head: true })).count ?? 0;
+    pinsBefore = (await db.from('fan_pins').select('id', { count: 'exact', head: true })).count ?? 0;
+    const upload = await db.storage.from('monstar-downloads').upload(`${first}/qa.txt`, new Blob(['MonStar download OTP test file\n'], { type: 'text/plain' }), { upsert: true });
+    expect(upload.error).toBeNull();
+  }, 30000);
+  afterAll(async () => { globalThis.fetch = realFetch; }, 30000);
+
+  it('refuses non-members without creating a code or sending email', async () => {
+    const result = await requestDownloadCode('not-a-member-qa@example.com', first, 0.9);
+    expect(result).toEqual({ ok: false, reason: 'member' });
+    expect(letters).toHaveLength(0);
+  });
+  it('emails one code and sends nothing again within 60 seconds', async () => {
+    expect(await requestDownloadCode(email, first, 0.9)).toEqual({ ok: true });
+    expect(letters).toHaveLength(1);
+    expect(letters[0]?.status).toBe(200);
+    const found = letters[0]?.text.match(/\b\d{6}\b/);
+    if (!found?.[0]) throw new Error('The test code email contained no code');
+    code = found[0];
+    expect(await requestDownloadCode(email, first, 0.9)).toEqual({ ok: true });
+    expect(letters).toHaveLength(1);
+    expect(await db.rpc('reserve_download_code', { _id: crypto.randomUUID(), _email: email, _resource_id: first, _hash: await hashCode('test', '654321') })).toMatchObject({ data: false, error: null });
+  });
+  it('cannot use a code for another resource and exposes no file link on a wrong code', async () => {
+    const wrongResource = await confirmDownloadCode(email, other, code, 0.9);
+    expect(wrongResource).toEqual({ ok: false, reason: 'invalid' });
+    const wrongCode = code === '999999' ? '888888' : '999999';
+    expect(await confirmDownloadCode(email, first, wrongCode, 0.9)).toEqual({ ok: false, reason: 'invalid' });
+  });
+  it('confirms once, reads the private file and emails a 24-hour link without adding a member or pin', async () => {
+    const result = await confirmDownloadCode(email, first, code, 0.9);
+    if (!result.ok) throw new Error(`Test confirmation failed: ${result.reason}`);
+    const response = await realFetch(result.url);
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe('MonStar download OTP test file\n');
+    const token = new URL(result.url).searchParams.get('token');
+    if (!token) throw new Error('Missing download token');
+    const part = token.split('.')[1];
+    if (!part) throw new Error('Missing expiry');
+    const payload = JSON.parse(Buffer.from(part, 'base64url').toString()) as { exp: number; iat: number };
+    expect(payload.exp - payload.iat).toBe(300);
+    expect(letters).toHaveLength(2);
+    expect(letters[1]?.status).toBe(200);
+    const emailedUrl = letters[1]?.text.match(/https:\/\/\S+/)?.[0];
+    if (!emailedUrl) throw new Error('Missing emailed link');
+    const emailToken = new URL(emailedUrl).searchParams.get('token')?.split('.')[1];
+    if (!emailToken) throw new Error('Missing emailed expiry');
+    const emailPayload = JSON.parse(Buffer.from(emailToken, 'base64url').toString()) as { exp: number; iat: number };
+    expect(emailPayload.exp - emailPayload.iat).toBe(86400);
+    expect((await db.from('community_signups').select('id', { count: 'exact', head: true })).count).toBe(membersBefore);
+    expect((await db.from('fan_pins').select('id', { count: 'exact', head: true })).count).toBe(pinsBefore);
+    expect((await db.from('download_events').select('id, captcha_score').eq('resource_id', first).eq('email', email)).data).toHaveLength(1);
+    expect(await confirmDownloadCode(email, first, code, 0.9)).toEqual({ ok: false, reason: 'invalid' });
+    expect((await db.from('download_codes').select('id').eq('email', email).eq('resource_id', first)).data).toHaveLength(0);
+  });
+  it('rejects an expired code at 10 minutes and a correct code after 5 wrong attempts', async () => {
+    // These time/attempt fixtures are prepared by the data tool before this test run.
+    const expired = 'dc9d8e93-81d4-414e-a4b1-ae6261072e03';
+    const locked = 'dc9d8e93-81d4-414e-a4b1-ae6261072e04';
+    expect((await db.rpc('consume_download_code', { _id: expired, _email: email, _resource_id: other, _hash: await hashCode(expired, '123456') })).data).toBe('expired');
+    expect((await db.rpc('consume_download_code', { _id: locked, _email: email, _resource_id: first, _hash: await hashCode(locked, '123456') })).data).toBe('expired');
+  });
+});

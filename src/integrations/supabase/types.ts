@@ -452,7 +452,7 @@ export type Database = {
           _hash: string
           _id: string
           _resource_id: string
-          _score: number
+          _score?: number
         }
         Returns: boolean
       }
