@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BioRouteImport } from './routes/bio'
+import { Route as ComingSoonRouteImport } from './routes/coming-soon'
 import { Route as DownloadsRouteImport } from './routes/downloads'
 import { Route as FanMapRouteImport } from './routes/fan-map'
 import { Route as JoinRouteImport } from './routes/join'
@@ -25,7 +26,7 @@ import { Route as DownloadsBeatsRouteImport } from './routes/downloads_.beats'
 import { Route as DownloadsPacksRouteImport } from './routes/downloads_.packs'
 import { Route as DownloadsPresetsRouteImport } from './routes/downloads_.presets'
 import { Route as DownloadsSamplesRouteImport } from './routes/downloads_.samples'
-import { Route as DownloadsItemIdRouteImport } from './routes/downloads_.item.$id'
+import { Route as DownloadsItemSlugRouteImport } from './routes/downloads_.item.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -44,6 +45,11 @@ const AuthRoute = AuthRouteImport.update({
 const BioRoute = BioRouteImport.update({
   id: '/bio',
   path: '/bio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComingSoonRoute = ComingSoonRouteImport.update({
+  id: '/coming-soon',
+  path: '/coming-soon',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DownloadsRoute = DownloadsRouteImport.update({
@@ -106,9 +112,9 @@ const DownloadsSamplesRoute = DownloadsSamplesRouteImport.update({
   path: '/downloads/samples',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DownloadsItemIdRoute = DownloadsItemIdRouteImport.update({
-  id: '/downloads_/item/$id',
-  path: '/downloads/item/$id',
+const DownloadsItemSlugRoute = DownloadsItemSlugRouteImport.update({
+  id: '/downloads_/item/$slug',
+  path: '/downloads/item/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/bio': typeof BioRoute
+  '/coming-soon': typeof ComingSoonRoute
   '/downloads': typeof DownloadsRoute
   '/fan-map': typeof FanMapRoute
   '/join': typeof JoinRoute
@@ -128,12 +135,13 @@ export interface FileRoutesByFullPath {
   '/downloads/packs': typeof DownloadsPacksRoute
   '/downloads/presets': typeof DownloadsPresetsRoute
   '/downloads/samples': typeof DownloadsSamplesRoute
-  '/downloads/item/$id': typeof DownloadsItemIdRoute
+  '/downloads/item/$slug': typeof DownloadsItemSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/bio': typeof BioRoute
+  '/coming-soon': typeof ComingSoonRoute
   '/downloads': typeof DownloadsRoute
   '/fan-map': typeof FanMapRoute
   '/join': typeof JoinRoute
@@ -146,7 +154,7 @@ export interface FileRoutesByTo {
   '/downloads/packs': typeof DownloadsPacksRoute
   '/downloads/presets': typeof DownloadsPresetsRoute
   '/downloads/samples': typeof DownloadsSamplesRoute
-  '/downloads/item/$id': typeof DownloadsItemIdRoute
+  '/downloads/item/$slug': typeof DownloadsItemSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -154,6 +162,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/bio': typeof BioRoute
+  '/coming-soon': typeof ComingSoonRoute
   '/downloads': typeof DownloadsRoute
   '/fan-map': typeof FanMapRoute
   '/join': typeof JoinRoute
@@ -166,7 +175,7 @@ export interface FileRoutesById {
   '/downloads_/packs': typeof DownloadsPacksRoute
   '/downloads_/presets': typeof DownloadsPresetsRoute
   '/downloads_/samples': typeof DownloadsSamplesRoute
-  '/downloads_/item/$id': typeof DownloadsItemIdRoute
+  '/downloads_/item/$slug': typeof DownloadsItemSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -174,6 +183,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/bio'
+    | '/coming-soon'
     | '/downloads'
     | '/fan-map'
     | '/join'
@@ -186,12 +196,13 @@ export interface FileRouteTypes {
     | '/downloads/packs'
     | '/downloads/presets'
     | '/downloads/samples'
-    | '/downloads/item/$id'
+    | '/downloads/item/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/bio'
+    | '/coming-soon'
     | '/downloads'
     | '/fan-map'
     | '/join'
@@ -204,13 +215,14 @@ export interface FileRouteTypes {
     | '/downloads/packs'
     | '/downloads/presets'
     | '/downloads/samples'
-    | '/downloads/item/$id'
+    | '/downloads/item/$slug'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/bio'
+    | '/coming-soon'
     | '/downloads'
     | '/fan-map'
     | '/join'
@@ -223,7 +235,7 @@ export interface FileRouteTypes {
     | '/downloads_/packs'
     | '/downloads_/presets'
     | '/downloads_/samples'
-    | '/downloads_/item/$id'
+    | '/downloads_/item/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -231,6 +243,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   BioRoute: typeof BioRoute
+  ComingSoonRoute: typeof ComingSoonRoute
   DownloadsRoute: typeof DownloadsRoute
   FanMapRoute: typeof FanMapRoute
   JoinRoute: typeof JoinRoute
@@ -242,7 +255,7 @@ export interface RootRouteChildren {
   DownloadsPacksRoute: typeof DownloadsPacksRoute
   DownloadsPresetsRoute: typeof DownloadsPresetsRoute
   DownloadsSamplesRoute: typeof DownloadsSamplesRoute
-  DownloadsItemIdRoute: typeof DownloadsItemIdRoute
+  DownloadsItemSlugRoute: typeof DownloadsItemSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -273,6 +286,13 @@ declare module '@tanstack/react-router' {
       path: '/bio'
       fullPath: '/bio'
       preLoaderRoute: typeof BioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/coming-soon': {
+      id: '/coming-soon'
+      path: '/coming-soon'
+      fullPath: '/coming-soon'
+      preLoaderRoute: typeof ComingSoonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/downloads': {
@@ -359,11 +379,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DownloadsSamplesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/downloads_/item/$id': {
-      id: '/downloads_/item/$id'
-      path: '/downloads/item/$id'
-      fullPath: '/downloads/item/$id'
-      preLoaderRoute: typeof DownloadsItemIdRouteImport
+    '/downloads_/item/$slug': {
+      id: '/downloads_/item/$slug'
+      path: '/downloads/item/$slug'
+      fullPath: '/downloads/item/$slug'
+      preLoaderRoute: typeof DownloadsItemSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -385,6 +405,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   BioRoute: BioRoute,
+  ComingSoonRoute: ComingSoonRoute,
   DownloadsRoute: DownloadsRoute,
   FanMapRoute: FanMapRoute,
   JoinRoute: JoinRoute,
@@ -396,7 +417,7 @@ const rootRouteChildren: RootRouteChildren = {
   DownloadsPacksRoute: DownloadsPacksRoute,
   DownloadsPresetsRoute: DownloadsPresetsRoute,
   DownloadsSamplesRoute: DownloadsSamplesRoute,
-  DownloadsItemIdRoute: DownloadsItemIdRoute,
+  DownloadsItemSlugRoute: DownloadsItemSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

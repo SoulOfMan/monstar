@@ -7,6 +7,9 @@ type Props = { title: string; detail: string; beforeUrl: string; afterUrl: strin
 
 // Only one track plays at a time across the page.
 let stopCurrent: (() => void) | null = null;
+/** Other players on the page (the download preview) join the same one-at-a-time rule. */
+export function takeTurn(pause: () => void) { if (stopCurrent && stopCurrent !== pause) stopCurrent(); stopCurrent = pause; }
+export function leaveTurn(pause: () => void) { if (stopCurrent === pause) stopCurrent = null; }
 
 // One audio engine for the page; browsers allow it to start only after a tap, so it is created on first play.
 let engine: AudioContext | null = null;
@@ -26,7 +29,7 @@ async function decodePeaks(url: string) {
   const channels = Array.from({ length: buffer.numberOfChannels }, (_, index) => buffer.getChannelData(index));
   return levelsFrom(channels, PEAKS, Math.max(1, Math.floor(buffer.length / PEAKS / 500)));
 }
-function loadPeaks(url: string) {
+export function loadPeaks(url: string) {
   let pending = waveforms.get(url);
   if (!pending) {
     pending = decoding.then(() => decodePeaks(url)).catch(() => null);
@@ -37,7 +40,7 @@ function loadPeaks(url: string) {
 }
 
 /** Sizes a canvas for sharp drawing at its on-screen size and clears it. */
-function prepare(canvas: HTMLCanvasElement | null) {
+export function prepare(canvas: HTMLCanvasElement | null) {
   const context = canvas?.getContext("2d");
   if (!canvas || !context) return null;
   const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -53,7 +56,7 @@ function prepare(canvas: HTMLCanvasElement | null) {
 }
 const spectrumMarks = [[100, "100"], [1000, "1k"], [10000, "10k"]] as const;
 
-const clock = (seconds: number) => {
+export const clock = (seconds: number) => {
   const whole = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 };

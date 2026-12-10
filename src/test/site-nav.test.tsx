@@ -6,7 +6,7 @@ import { SiteNav } from "@/components/site/site-nav";
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ to, activeProps: _activeProps, ...props }: ComponentProps<"a"> & { to: string; activeProps?: unknown }) => <a href={to} {...props} />,
 }));
-vi.mock("@/lib/site-query", () => ({ useSite: vi.fn() }));
+vi.mock("@/lib/site-query", () => ({ useSite: () => ({ text: () => "" }), useLocked: () => false }));
 vi.mock("@/components/site/social-links", () => ({ SocialLinks: () => null }));
 
 afterEach(cleanup);

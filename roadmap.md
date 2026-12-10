@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Use the official Paystack donation link across download category/detail pages and the shared footer.
+
 - [x] Update the home-page hero to match the supplied photo while preserving scroll video and the logo preloader.
 - [ ] Hero listening button — the owner pastes the latest beat link in the admin (Site text).
 - [x] Connect the user’s existing Supabase project.
@@ -27,3 +29,5 @@
 - [x] Separate Beats, Producer packs, Samples and Presets into individual pages, with Downloads as the entry point and existing Explore links preserved.
 - [x] Give every download its own details page with a full description and an admin-uploaded picture (thumbnail).
 - [x] Optional preview audio for beats, packs and samples, uploaded in the admin and playable on the download page.
+- [x] Preview clips play in a waveform player, and the admin picks which 40 seconds of the track become the preview.
+- [x] Download links use the item's name instead of its id (old links redirect), and visitors can rate each download with stars.

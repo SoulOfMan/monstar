@@ -236,6 +236,45 @@ export type Database = {
           },
         ]
       }
+      download_ratings: {
+        Row: {
+          captcha_score: number | null
+          created_at: string
+          id: string
+          resource_id: string
+          stars: number
+          updated_at: string
+          voter_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          captcha_score?: number | null
+          created_at?: string
+          id?: string
+          resource_id: string
+          stars: number
+          updated_at?: string
+          voter_hash: string
+        }
+        Update: {
+          captcha_score?: number | null
+          created_at?: string
+          id?: string
+          resource_id?: string
+          stars?: number
+          updated_at?: string
+          voter_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "download_ratings_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: false
+            referencedRelation: "download_resources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       download_resources: {
         Row: {
           category: string
@@ -245,6 +284,9 @@ export type Database = {
           id: string
           preview_path: string | null
           published: boolean
+          rating_count: number
+          rating_sum: number
+          slug: string
           thumbnail_path: string | null
           title: string
           updated_at: string
@@ -258,6 +300,9 @@ export type Database = {
           id?: string
           preview_path?: string | null
           published?: boolean
+          rating_count?: number
+          rating_sum?: number
+          slug?: string
           thumbnail_path?: string | null
           title: string
           updated_at?: string
@@ -270,6 +315,9 @@ export type Database = {
           id?: string
           preview_path?: string | null
           published?: boolean
+          rating_count?: number
+          rating_sum?: number
+          slug?: string
           thumbnail_path?: string | null
           title?: string
           updated_at?: string
@@ -446,6 +494,10 @@ export type Database = {
           _id: string
           _resource_id: string
         }
+        Returns: string
+      }
+      download_slug_for: {
+        Args: { p_id: string; p_title: string }
         Returns: string
       }
       has_role: {

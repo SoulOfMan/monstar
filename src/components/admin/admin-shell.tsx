@@ -7,7 +7,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { SiteBrand } from "@/components/site/site-nav";
 import { useAdminLight } from "@/hooks/use-admin-light";
 import { supabase } from "@/integrations/supabase/client";
-import { seoGroups, settingsGroups, type EntryKind } from "@/lib/admin-schema";
+import { launchGroups, seoGroups, settingsGroups, type EntryKind } from "@/lib/admin-schema";
 import { AdminNav } from "./admin-nav";
 import { DownloadsPanel } from "./downloads-panel";
 import { EntriesPanel } from "./entries-panel";
@@ -120,6 +120,7 @@ function Panel({ id, data, counts }: { id: SectionId; data: AdminData; counts: S
     case "credits": return <EntriesPanel kind="credit" entries={data.entries} />;
     case "releases": return <EntriesPanel kind="release" entries={data.entries} />;
     case "links": return <EntriesPanel kind="social" entries={data.entries} />;
+    case "launch": return <SettingsPanel settings={data.settings} groups={launchGroups} intro="Hold visitors at a countdown page with your logo until launch day. Switch it on, pick the date and save; the site opens by itself when the countdown ends. While you are signed in here, you can still open the full site from the countdown page." saveLabel="Save coming soon" />;
     case "text": return <SettingsPanel settings={data.settings} groups={settingsGroups} intro="The wording on every page. Pick a part of the site, change any box and save; an empty box hides that line." saveLabel="Save site text" />;
     case "seo": return <SettingsPanel settings={data.settings} groups={seoGroups} intro="How each page appears in Google and when a link is shared. Clear, specific wording helps the right people find you." saveLabel="Save SEO" />;
     case "community": return <SignupsPanel signups={data.signups} total={data.signupTotal} />;

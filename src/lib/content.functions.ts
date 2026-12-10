@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { MIX_BUCKET, entryKinds } from "./admin-schema";
 import { groupPins, type FanPin } from "./fan-location";
+import { launchState } from "./launch";
 
 export const listEntries = createServerFn({ method: "GET" })
   .inputValidator(z.object({ kind: z.enum(entryKinds) }))
@@ -30,8 +31,11 @@ export const getSiteContent = createServerFn({ method: "GET" }).handler(async ()
   ]);
   if (settings.error || entries.error) throw new Error("The site is temporarily unavailable. Please try again.");
   const of = (kind: string) => entries.data.filter((entry) => entry.kind === kind).map(({ kind: _kind, ...entry }) => entry);
+  const values = Object.fromEntries(settings.data.map((row) => [row.key, row.value])) as Record<string, string>;
   return {
-    settings: Object.fromEntries(settings.data.map((row) => [row.key, row.value])) as Record<string, string>,
+    settings: values,
+    // Whether the coming soon page is up, so shared parts (menu, footer) can hide links to locked pages.
+    launch: launchState(values, Date.now()),
     testimonials: of("testimonial"),
     explore: of("explore"),
     credits: of("credit").map((entry) => ({ name: entry.title, link: entry.link, image: entry.image_url })),
@@ -40,6 +44,12 @@ export const getSiteContent = createServerFn({ method: "GET" }).handler(async ()
     // Public half of the reCAPTCHA keys; empty until both keys are set, which keeps the check off.
     captchaSiteKey: captchaKeys()?.siteKey ?? "",
   };
+});
+
+// Asked before every page opens, so a locked site sends visitors to the countdown.
+export const getLaunchState = createServerFn({ method: "GET" }).handler(async () => {
+  const { readLaunch } = await import("./launch.server");
+  return readLaunch();
 });
 
 export const listFanPins = createServerFn({ method: "GET" }).handler(async () => {

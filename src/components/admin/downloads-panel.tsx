@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Plus } from "lucide-react";
@@ -10,6 +10,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { DOWNLOAD_BUCKET, PREVIEW_BUCKET, PREVIEW_MAX_BYTES, THUMBNAIL_BUCKET, THUMBNAIL_MAX_BYTES, canHavePreview, downloadEditSchema, isPreviewName, isThumbnailName } from "@/lib/admin-schema";
 import { attachDownloadFile, attachPreview, attachThumbnail, preparePreviewUpload, removePreview, deleteDownload, prepareDownloadUpload, prepareThumbnailUpload, removeThumbnail, saveDownload, setDownloadPublished } from "@/lib/admin.functions";
 import { downloadCategories } from "@/lib/site-content";
+import { SNIPPET_SOURCE_MAX_BYTES, cutSnippet } from "@/lib/preview-snippet";
+import { PreviewSnippetField, type SnippetChoice } from "./preview-snippet-field";
 import { ConfirmDelete, EmptyState, Field, ListToolbar, LiveSwitch, NoMatches, fieldClass, plural, rowClass, useListFilter, type AdminDownload } from "./shared";
 
 export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
@@ -31,6 +33,8 @@ export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
   const clearPrev = useServerFn(removePreview);
   // The preview box only shows for types that can have one, so the chosen type is tracked while editing.
   const [kind, setKind] = useState("beats");
+  // The chosen preview track and where its 40-second snippet starts; the field clears it when it leaves the form.
+  const snippet = useRef<SnippetChoice | null>(null);
   const openEditor = (item: AdminDownload | "new") => { setError(""); setKind(item === "new" ? "beats" : item.category); setEditing(item); };
 
   const refresh = () => Promise.all([
@@ -45,8 +49,8 @@ export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
     const file = form.get("file");
     const picture = form.get("thumbnail");
     const hasPicture = picture instanceof File && picture.size > 0;
-    const clip = form.get("preview");
-    const hasClip = clip instanceof File && clip.size > 0 && canHavePreview(kind);
+    const chosen = canHavePreview(kind) ? snippet.current : null;
+    const hasClip = chosen !== null && chosen.file.size > 0;
     const wantsLive = form.get("published") === "on";
     const parsed = downloadEditSchema.safeParse({
       ...(current ? { id: current.id } : {}),
@@ -55,10 +59,17 @@ export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
     if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Check the details."); return; }
     if (hasPicture && !isThumbnailName(picture.name)) { setError("Choose a JPG, PNG or WebP picture."); return; }
     if (hasPicture && picture.size > THUMBNAIL_MAX_BYTES) { setError("The picture is too large. Use one under 5 MB."); return; }
-    if (hasClip && !isPreviewName(clip.name)) { setError("Choose an audio file (MP3, WAV, M4A, AAC, OGG or FLAC) for the preview."); return; }
-    if (hasClip && clip.size > PREVIEW_MAX_BYTES) { setError("The preview is too large. Use a clip under 20 MB."); return; }
+    if (hasClip && !isPreviewName(chosen.file.name)) { setError("Choose an audio file (MP3, WAV, M4A, AAC, OGG or FLAC) for the preview."); return; }
+    if (hasClip && chosen.file.size > SNIPPET_SOURCE_MAX_BYTES) { setError("That track is too large to cut a preview from. Use one under 200 MB."); return; }
     setError("");
     try {
+      let clip: File | null = null;
+      if (hasClip) {
+        setBusy("Preparing preview…");
+        clip = await cutSnippet(chosen.file, chosen.start);
+        if (!clip) { setError("The preview track could not be read in this browser. Try an MP3 or WAV file."); return; }
+        if (clip.size > PREVIEW_MAX_BYTES) { setError("The preview is too large. Use a clip under 20 MB."); return; }
+      }
       setBusy("Saving…");
       const saved = await save({ data: parsed.data });
       if (!saved.ok) { setError(saved.message); return; }
@@ -83,7 +94,7 @@ export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
         const cleared = await clearThumb({ data: { id: saved.id } });
         if (!cleared.ok) { setError(cleared.message); await refresh(); return; }
       }
-      if (hasClip) {
+      if (clip) {
         setBusy("Uploading preview…");
         const ticket = await preparePrev({ data: { id: saved.id, fileName: clip.name } });
         if (!ticket.ok) { setError(ticket.message); await refresh(); return; }
@@ -200,9 +211,9 @@ export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
               </label>
             )}
             {canHavePreview(kind) && (
-              <Field label={current?.previewName ? "Replace preview audio" : "Preview audio"} hint={current?.previewName ? `Current preview: ${current.previewName}` : "Optional. A short clip anyone can play on the download's page before downloading. MP3 works best, up to 20 MB."}>
-                <input name="preview" type="file" accept="audio/*" className={fieldClass} />
-              </Field>
+              <PreviewSnippetField label={current?.previewName ? "Replace preview audio" : "Preview audio"}
+                hint={current?.previewName ? `Current preview: ${current.previewName}. Choose a track to replace it.` : "Optional. Choose the track, then pick which 40 seconds anyone can play on the download's page."}
+                onChange={(choice) => { snippet.current = choice; }} />
             )}
             {canHavePreview(kind) && current?.previewName && (
               <label className="flex items-center gap-3 text-sm text-foreground">

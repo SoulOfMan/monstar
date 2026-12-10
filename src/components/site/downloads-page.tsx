@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Heart } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowUpRight } from "lucide-react";
 import { PageShell } from "@/components/site/page-shell";
 import { useSite } from "@/lib/site-query";
 import { downloadCategories } from "@/lib/site-content";
@@ -11,6 +10,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DownloadGate } from "@/components/site/download-gate";
 import { DownloadThumbnail } from "@/components/site/download-details";
+import { Donation } from "@/components/site/donation";
+import { RatingStars } from "@/components/site/download-rating";
 
 export function DownloadsPage({ category }: { category?: DownloadCategory }) {
   const { text, captchaSiteKey } = useSite();
@@ -26,6 +27,7 @@ export function DownloadsPage({ category }: { category?: DownloadCategory }) {
       intro={text(active ? `downloads_${active.id}_description` : "downloads_intro")}
     >
       <nav aria-label="Download categories" className="mx-auto flex max-w-6xl flex-wrap gap-3 px-6 md:px-12">
+        <Donation compact />
         {active && <Button asChild variant="outline" className="h-11 rounded-full px-5"><Link to="/downloads">Downloads</Link></Button>}
         {downloadCategories.map((c) => (
           <Button key={c.id} asChild variant={category === c.id ? "default" : "outline"} className="h-11 rounded-full px-5">
@@ -67,13 +69,14 @@ export function DownloadsPage({ category }: { category?: DownloadCategory }) {
               <ul>
                 {c.items.map((item) => (
                   <li key={item.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 border-b border-border py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-                    <Link to="/downloads/item/$id" params={{ id: item.id }} aria-label={`${text("downloads_item_view")}: ${item.title}`} className="shrink-0">
+                    <Link to="/downloads/item/$slug" params={{ slug: item.slug }} aria-label={`${text("downloads_item_view")}: ${item.title}`} className="shrink-0">
                       <DownloadThumbnail url={item.thumbnailUrl} title="" className="size-16 sm:size-20" />
                     </Link>
                     <div className="min-w-0">
-                      <Link to="/downloads/item/$id" params={{ id: item.id }} className="block truncate text-lg text-foreground transition-colors hover:text-primary">{item.title}</Link>
+                      <Link to="/downloads/item/$slug" params={{ slug: item.slug }} className="block truncate text-lg text-foreground transition-colors hover:text-primary">{item.title}</Link>
                       <p className="truncate text-sm text-muted-foreground">{item.detail}</p>
-                      <Link to="/downloads/item/$id" params={{ id: item.id }} className="mt-1 inline-block text-sm text-primary hover:underline">{text("downloads_item_view")}</Link>
+                      <RatingStars sum={item.ratingSum} count={item.ratingCount} className="mt-1 flex" />
+                      <Link to="/downloads/item/$slug" params={{ slug: item.slug }} className="mt-1 inline-block text-sm text-primary hover:underline">{text("downloads_item_view")}</Link>
                     </div>
                     <Button
                       onClick={() => setSelected(item.id)}
@@ -89,21 +92,7 @@ export function DownloadsPage({ category }: { category?: DownloadCategory }) {
         ))}
       </div>
       {resources.filter(item => item.id === selected).map(item => <DownloadGate key={item.id} resource={item} onCancel={() => setSelected(null)} />)}
-      {text("donate_button") && (
-        <section aria-labelledby="donate-heading" className="mx-auto max-w-6xl px-6 pb-24 md:px-12">
-          <div className="grid gap-6 rounded-lg border border-border bg-card p-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:p-10">
-            <div className="min-w-0">
-              <h2 id="donate-heading" className="font-display text-4xl md:text-5xl">{text("donate_heading")}</h2>
-              <p className="mt-3 max-w-2xl text-muted-foreground">{text("donate_text")}</p>
-            </div>
-            {/^https?:\/\//i.test(text("donate_url")) ? (
-              <Button asChild size="lg" className="h-12 rounded-full"><a href={text("donate_url")} target="_blank" rel="noopener"><Heart /> {text("donate_button")}</a></Button>
-            ) : (
-              <Button size="lg" className="h-12 rounded-full" onClick={() => toast(text("donate_soon"), { position: "top-center" })}><Heart /> {text("donate_button")}</Button>
-            )}
-          </div>
-        </section>
-      )}
+      <Donation />
     </PageShell>
   );
 }

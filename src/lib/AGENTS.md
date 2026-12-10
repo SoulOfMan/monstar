@@ -1,0 +1,3 @@
+- Download slugs are made by a database trigger from the title and frozen once published, so shared links survive renames; id links redirect to the slug. Never set a slug from app code.
+- Star ratings are written only by the server (hashed device id, after captcha); public pages read the totals a trigger keeps on the download, never individual ratings.
+- Every public view of a download goes through one field list and mapper in community.functions.ts, so the list and the item page cannot drift.
