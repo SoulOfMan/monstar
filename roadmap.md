@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Use the official Paystack donation link across download category/detail pages and the shared footer.
+
 - [x] Update the home-page hero to match the supplied photo while preserving scroll video and the logo preloader.
 - [ ] Hero listening button — the owner pastes the latest beat link in the admin (Site text).
 - [x] Connect the user’s existing Supabase project.

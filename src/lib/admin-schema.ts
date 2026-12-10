@@ -153,9 +153,9 @@ export const settingsGroups = [
     { key: "downloads_item_missing", label: "Download page: message when a download is gone" },
     { key: "donate_heading", label: "Donation: heading" },
     { key: "donate_text", label: "Donation: short message", long: true },
-    { key: "donate_button", label: "Donation: button", hint: "Leave empty to hide the donation section." },
+    { key: "donate_button", label: "Donation: button", hint: "Used on download pages and in the footer. Leave empty to hide donations." },
     { key: "donate_soon", label: "Donation: message shown until payments are connected", long: true },
-    { key: "donate_url", label: "Donation: payment link", hint: "Paste a payment page link to make the button open it. Leave empty until payments are ready." },
+    { key: "donate_url", label: "Donation: payment link", hint: "Shared by every donation button on download pages and in the footer." },
   ] },
   { title: "Tutorials, Tips, Motivation, Join and Fan map pages", fields: [
     { key: "tutorials_intro", label: "Tutorials intro", long: true },

@@ -7,6 +7,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { navLinks } from "@/lib/site-content";
 import { useLocked, useSite } from "@/lib/site-query";
 import { SocialLinks } from "./social-links";
+import { Donation } from "./donation";
 
 export function SiteBrand() {
   return (
@@ -92,6 +93,7 @@ export function SiteFooter() {
     <footer className="flex flex-col flex-wrap items-center justify-between gap-4 border-t border-border px-6 py-8 text-sm text-muted-foreground md:flex-row md:px-12">
       <span>{text("footer_text")}</span>
       <SocialLinks />
+      <Donation compact />
       {!locked && (
         <div className="flex flex-wrap justify-center gap-6">
           {navLinks.map((l) => (

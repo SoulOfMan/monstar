@@ -9,6 +9,7 @@ import { useCaptcha } from "@/lib/captcha-client";
 import { downloadQuery } from "@/lib/download-pages";
 import { downloadCategories } from "@/lib/site-content";
 import { useSite } from "@/lib/site-query";
+import { Donation } from "@/components/site/donation";
 
 /** The picture for a download, or a neutral tile when the owner has not added one. */
 export function DownloadThumbnail({ url, title, className = "", eager = false }: { url: string | null; title: string; className?: string; eager?: boolean }) {
@@ -64,6 +65,7 @@ export function DownloadDetailsPage({ id }: { id: string }) {
           )}
         </div>
       </div>
+      <Donation />
     </PageShell>
   );
 }

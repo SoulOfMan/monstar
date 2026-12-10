@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Heart } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowUpRight } from "lucide-react";
 import { PageShell } from "@/components/site/page-shell";
 import { useSite } from "@/lib/site-query";
 import { downloadCategories } from "@/lib/site-content";
@@ -11,6 +10,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DownloadGate } from "@/components/site/download-gate";
 import { DownloadThumbnail } from "@/components/site/download-details";
+import { Donation } from "@/components/site/donation";
 
 export function DownloadsPage({ category }: { category?: DownloadCategory }) {
   const { text, captchaSiteKey } = useSite();
@@ -26,6 +26,7 @@ export function DownloadsPage({ category }: { category?: DownloadCategory }) {
       intro={text(active ? `downloads_${active.id}_description` : "downloads_intro")}
     >
       <nav aria-label="Download categories" className="mx-auto flex max-w-6xl flex-wrap gap-3 px-6 md:px-12">
+        <Donation compact />
         {active && <Button asChild variant="outline" className="rounded-full"><Link to="/downloads">Downloads</Link></Button>}
         {downloadCategories.map((c) => (
           <Button key={c.id} asChild variant={category === c.id ? "default" : "outline"} className="rounded-full">
@@ -83,21 +84,7 @@ export function DownloadsPage({ category }: { category?: DownloadCategory }) {
         ))}
       </div>
       {resources.filter(item => item.id === selected).map(item => <DownloadGate key={item.id} resource={item} onCancel={() => setSelected(null)} />)}
-      {text("donate_button") && (
-        <section aria-labelledby="donate-heading" className="mx-auto max-w-6xl px-6 pb-24 md:px-12">
-          <div className="grid gap-6 rounded-lg border border-border bg-card p-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:p-10">
-            <div className="min-w-0">
-              <h2 id="donate-heading" className="font-display text-4xl md:text-5xl">{text("donate_heading")}</h2>
-              <p className="mt-3 max-w-2xl text-muted-foreground">{text("donate_text")}</p>
-            </div>
-            {/^https?:\/\//i.test(text("donate_url")) ? (
-              <Button asChild size="lg" className="rounded-full"><a href={text("donate_url")} target="_blank" rel="noopener"><Heart /> {text("donate_button")}</a></Button>
-            ) : (
-              <Button size="lg" className="rounded-full" onClick={() => toast(text("donate_soon"), { position: "top-center" })}><Heart /> {text("donate_button")}</Button>
-            )}
-          </div>
-        </section>
-      )}
+      <Donation />
     </PageShell>
   );
 }
