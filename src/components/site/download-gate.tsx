@@ -60,7 +60,7 @@ export function DownloadGate({ resource, onCancel }: { resource: { id: string; t
       <Button asChild><a href={url}>{t('save')}</a></Button>
     </div> : <form onSubmit={onSubmit} className="mt-6 grid gap-5">
       <p className="break-words text-muted-foreground">{step === 'email' ? t('member_text') : fill(t('code_text'), { email, title: resource.title })}</p>
-      {step === 'email' ? <label>{t('email_label')}<input name="email" type="email" required maxLength={254} autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} className={field} /></label>
+      {step === 'email' ? <label>{t('email_label')}<input name="email" type="email" required maxLength={254} autoComplete="email" autoFocus value={email} onChange={e => setEmail(e.target.value)} className={field} /></label>
         : <label>{t('code_label')}<input key="code" name="code" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} autoFocus className={`${field} text-center font-mono text-2xl tracking-[0.3em]`} /></label>}
       <div className="flex flex-wrap gap-3">
         <Button disabled={pending} type="submit">{pending ? t(step === 'email' ? 'sending' : 'checking') : t(step === 'email' ? 'send' : 'confirm')}</Button>

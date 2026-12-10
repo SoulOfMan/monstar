@@ -1,6 +1,7 @@
 // @vitest-environment node
 // Opt-in real-service test. Fixtures are created/removed through the database data tool.
 // Never prints code values or signed links. Uses only the email provider's test inbox.
+import { spawnSync } from 'node:child_process';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { requestDownloadCode, confirmDownloadCode } from '@/lib/download.server';
 import { supabaseAdmin as db } from '@/integrations/supabase/client.server';
@@ -30,6 +31,8 @@ describe.skipIf(!run)('real member download OTP and private file', () => {
     pinsBefore = (await db.from('fan_pins').select('id', { count: 'exact', head: true })).count ?? 0;
     const upload = await db.storage.from('monstar-downloads').upload(`${first}/qa.txt`, new Blob(['MonStar download OTP test file\n'], { type: 'text/plain' }), { upsert: true });
     expect(upload.error).toBeNull();
+    const secondUpload = await db.storage.from('monstar-downloads').upload(`${other}/qa.txt`, new Blob(['MonStar download OTP test file\n'], { type: 'text/plain' }), { upsert: true });
+    expect(secondUpload.error).toBeNull();
   }, 30000);
   afterAll(async () => { globalThis.fetch = realFetch; }, 30000);
 
@@ -90,4 +93,13 @@ describe.skipIf(!run)('real member download OTP and private file', () => {
     expect((await db.rpc('consume_download_code', { _id: expired, _email: 'expired-qa@example.com', _resource_id: other, _hash: await hashCode(expired, '123456') })).data).toBe('expired');
     expect((await db.rpc('consume_download_code', { _id: locked, _email: 'locked-qa@example.com', _resource_id: first, _hash: await hashCode(locked, '123456') })).data).toBe('expired');
   });
+  it.skipIf(process.env['RUN_DOWNLOAD_BROWSER'] !== '1')('completes the real browser flow with its received code and downloads the file', async () => {
+    expect(await requestDownloadCode(email, other, 0.9)).toEqual({ ok: true });
+    const browserCode = letters.at(-1)?.text.match(/\b\d{6}\b/)?.[0];
+    if (!browserCode) throw new Error('No code for the browser test');
+    const browser = spawnSync('python3', ['/tmp/browser/download-otp/complete.py'], { env: { ...process.env, TEST_DOWNLOAD_CODE: browserCode }, encoding: 'utf8', timeout: 90000 });
+    if (browser.status !== 0) throw new Error(`Browser download check failed: ${browser.stderr}`);
+    expect(browser.stdout).toContain('private file download');
+  }, 120000);
+
 });
