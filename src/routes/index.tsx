@@ -261,7 +261,7 @@ function Index() {
       </section>
 
       <SiteFooter />
-      <HeroMusic />
+      <HeroMusic delayControl />
     </main>
   );
 }

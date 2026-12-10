@@ -2,4 +2,4 @@
 - Donation placements share Donation and donate_* site settings so the download pages and footer use one editable payment destination.
 - Audio players share the waveform loader, canvas sizing and one-at-a-time turn exported by before-after-player.tsx, so a new player never decodes or plays alongside another.
 
-- Home page music (HeroMusic) starts on load when the browser allows it and otherwise on the visitor's first gesture; the floating button's choice is remembered on the device, and a silenced visitor is never auto-started again.
+- Home page music (HeroMusic) starts on load when the browser allows it and otherwise on a wheel, touch or other first gesture; the home page reveals the floating button only after HOME_MUSIC_CONTROL_DELAY_MS of actual playback, while the coming soon page shows it immediately. The button's choice is remembered on the device, and a silenced visitor is never auto-started again.
