@@ -57,4 +57,4 @@ use the editor.
 - Site emails (welcome, download link, new-member notice) are built by pure functions in src/lib/email.ts from email_* settings and sent by email.server.ts after the form's own work; they never fail the form. emailRoute picks the Lovable gateway when LOVABLE_API_KEY exists and the email service directly otherwise, so other hosts work with their own RESEND_API_KEY; no key means no emails.
 - Joining is two server steps (join.server.ts): requestCode parks the profile and server-chosen pin in signup_codes (service role only) and emails a hashed one-time code; confirmCode alone inserts the member, pin and join emails. Rules are pure functions in join-code.ts; replies never reveal whether an email is already a member.
 
-- Download confirmation lives in download.server.ts with private download_codes; database reservation and consumption RPCs serialize resend and attempt checks so concurrent requests cannot reuse a code or bypass cooldowns. Join codes remain separate.
+- Download OTPs stay separate from Join; private download_codes RPCs atomically reserve and consume codes to prevent reuse and concurrent resend bypass.

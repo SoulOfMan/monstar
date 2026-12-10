@@ -6,12 +6,11 @@ import { pageHead } from "@/lib/seo";
 import { useSite } from "@/lib/site-query";
 import { downloadCategories } from "@/lib/site-content";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { listDownloads, unlockDownload } from "@/lib/community.functions";
-import { useServerFn } from "@tanstack/react-start";
-import { captchaToken, useCaptcha } from "@/lib/captcha-client";
-import { useState, type FormEvent } from "react";
+import { listDownloads } from "@/lib/community.functions";
+import { useCaptcha } from "@/lib/captcha-client";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { downloadSchema } from "@/lib/community-schema";
+import { DownloadGate } from "@/components/site/download-gate";
 
 const downloadsQuery = queryOptions({ queryKey: ['downloads'], queryFn: () => listDownloads() });
 
@@ -27,22 +26,6 @@ function Downloads() {
   const { data: resources } = useSuspenseQuery(downloadsQuery);
   const categories = downloadCategories.map(category => ({ ...category, items: resources.filter(item => item.category === category.id) }));
   const [selected, setSelected] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState('');
-  const [url, setUrl] = useState<string | null>(null);
-  const unlock = useServerFn(unlockDownload);
-  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const parsed = downloadSchema.safeParse({ ...Object.fromEntries(new FormData(event.currentTarget)), resourceId: selected });
-    if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? 'Check your details.'); return; }
-    setError(''); setPending(true); setUrl(null);
-    try {
-      const result = await unlock({ data: { ...parsed.data, captchaToken: await captchaToken(captchaSiteKey, 'download') } });
-      if (result.ok) setUrl(result.url);
-      else setError('reason' in result && result.reason === 'check' ? 'The spam check did not pass. Turn off any ad blocker, reload the page and try again.' : 'This download is unavailable. Please try again later.');
-    } catch { setError('Unable to prepare your download. Please try again.'); }
-    finally { setPending(false); }
-  };
   return (
     <PageShell
       eyebrow="Free downloads"
@@ -91,7 +74,7 @@ function Downloads() {
                       <p className="truncate text-sm text-muted-foreground">{item.detail}</p>
                     </div>
                     <Button
-                      onClick={() => { setSelected(item.id); setUrl(null); setError(''); }}
+                      onClick={() => setSelected(item.id)}
                       className="shrink-0 rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground"
                     >
                       Download
@@ -103,18 +86,7 @@ function Downloads() {
           </section>
         ))}
       </div>
-      {selected && <div className="mx-auto max-w-3xl px-6 pb-20 md:px-12">
-        <h2 className="font-display text-4xl">Get your free download</h2>
-        <p className="mt-3 text-muted-foreground">Leave your name and email to download and join MonStar updates.</p>
-        <form onSubmit={onSubmit} className="mt-6 grid gap-5">
-          <label>Full name<input name="name" required maxLength={100} autoComplete="name" className="mt-2 w-full rounded-md border border-input bg-card px-4 py-3" /></label>
-          <label>Email<input name="email" type="email" required maxLength={254} autoComplete="email" className="mt-2 w-full rounded-md border border-input bg-card px-4 py-3" /></label>
-          <label className="hidden" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
-          <div className="flex gap-3"><Button disabled={pending} type="submit">{pending ? 'Preparing…' : 'Unlock download'}</Button><Button variant="ghost" type="button" onClick={() => setSelected(null)}>Cancel</Button></div>
-          {error && <p role="alert" className="text-destructive">{error}</p>}
-          {url && <div role="status"><p className="mb-3">Your download is ready.</p><Button asChild><a href={url}>Save file</a></Button></div>}
-        </form>
-      </div>}
+      {resources.filter(item => item.id === selected).map(item => <DownloadGate key={item.id} resource={item} onCancel={() => setSelected(null)} />)}
       {text("donate_button") && (
         <section aria-labelledby="donate-heading" className="mx-auto max-w-6xl px-6 pb-24 md:px-12">
           <div className="grid gap-6 rounded-lg border border-border bg-card p-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:p-10">
