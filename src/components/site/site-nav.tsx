@@ -8,11 +8,18 @@ import { navLinks } from "@/lib/site-content";
 import { useLocked, useSite } from "@/lib/site-query";
 import { Donation } from "./donation";
 import { SocialLinks } from "./social-links";
+import monstarLogo from "@/assets/monstar-logo.png.asset.json";
 
-export function SiteBrand() {
+/**
+ * The brand lockup: emblem plus wordmark. The emblem file is a white mark on transparency; CSS tints it for the
+ * scope it sits in (white on the dark site, black inside .admin-light), so one asset serves both looks.
+ */
+export function SiteBrand({ size = "md" }: { size?: "md" | "lg" }) {
+  const lg = size === "lg";
   return (
-    <Link to="/" className="font-display flex min-h-11 items-center text-2xl tracking-wide">
-      MON<span className="text-primary">★</span>STAR
+    <Link to="/" aria-label="MonStar home" className={`font-display flex min-h-11 items-center tracking-wide ${lg ? "gap-1 text-4xl text-foreground" : "gap-1 text-2xl"}`}>
+      <img src={monstarLogo.url} alt="" width={500} height={500} loading="lazy" decoding="async" className={`site-logo-mark object-contain ${lg ? "size-16" : "size-10"}`} />
+      <span>MON<span className="text-primary">★</span>STAR</span>
     </Link>
   );
 }
@@ -154,28 +161,36 @@ export function SiteHeader({ after }: { after?: RefObject<HTMLElement | null> })
 export function SiteFooter() {
   const { text } = useSite();
   const locked = useLocked();
+  const { pathname } = useRouterState({ select: (state) => ({ pathname: state.location.pathname }) });
+  const credit = text("footer_credit");
+  const linkClass = "inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground";
+  const renderLink = (l: (typeof navLinks)[number]) => (
+    <li key={l.to}>
+      <Link to={l.to} className={linkClass} aria-current={onPath(pathname, l.to) ? "page" : undefined}>{l.label}</Link>
+    </li>
+  );
   return (
-    <footer className="flex flex-col flex-wrap items-center justify-between gap-4 border-t border-border px-6 py-8 text-sm text-muted-foreground md:flex-row md:px-12">
-      <span>{text("footer_text")}</span>
-      <SocialLinks />
-      <Donation compact />
-      {!locked && (
-        <div className="flex flex-wrap justify-center gap-x-6">
-          {navLinks.map((l) => (
-            <Link key={l.to} to={l.to} className="inline-flex min-h-11 items-center hover:text-primary">
-              {l.label}
-            </Link>
-          ))}
+    <footer className="site-footer border-t border-border px-6 pb-8 pt-12 text-sm text-muted-foreground md:px-12 md:pt-16">
+      <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)] md:gap-16">
+        <div className="flex flex-col items-start gap-5">
+          <SiteBrand size="lg" />
+          {text("footer_text") && <p className="max-w-xs text-pretty leading-relaxed">{text("footer_text")}</p>}
+          <SocialLinks />
+          <Donation compact />
         </div>
-      )}
-      {text("footer_credit") && (
-        <p className="w-full text-center text-xs md:order-last">
+        {!locked && (
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:max-w-md md:max-w-none md:justify-self-end md:gap-x-16">
+            <ul>{resourceLinks.map(renderLink)}</ul>
+            <ul>{[...pageLinks, ...(joinLink ? [joinLink] : [])].map(renderLink)}</ul>
+          </nav>
+        )}
+      </div>
+      {credit && (
+        <p className="mx-auto mt-10 max-w-6xl border-t border-border pt-6 text-xs">
           {/^https?:\/\//i.test(text("footer_credit_url")) ? (
-            <a href={text("footer_credit_url")} target="_blank" rel="noopener" className="hover:text-primary">
-              {text("footer_credit")}
-            </a>
+            <a href={text("footer_credit_url")} target="_blank" rel="noopener" className="hover:text-foreground">{credit}</a>
           ) : (
-            text("footer_credit")
+            credit
           )}
         </p>
       )}

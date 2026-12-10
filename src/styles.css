@@ -321,6 +321,10 @@ html, body { overflow-x: clip; }
 .mobile-menu-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--foreground); opacity: 0; transform: scale(0.4); transition: opacity 160ms ease, transform 160ms ease; }
 .mobile-menu-link[aria-current="page"] .mobile-menu-dot { opacity: 1; transform: none; }
 
+/* Emblem tint: the logo file is white, so light scopes darken it and dark pages keep it white. */
+.site-logo-mark { filter: brightness(0) invert(1); }
+.admin-light .site-logo-mark { filter: brightness(0); }
+
 .hero-preloader-logo {
   animation: logo-breathe 1.8s ease-in-out infinite;
 }
