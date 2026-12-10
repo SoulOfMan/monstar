@@ -1,3 +1,4 @@
+// @vitest-environment node
 // Opt-in real-service test. Fixtures are created/removed through the database data tool.
 // Never prints code values or signed links. Uses only the email provider's test inbox.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -55,8 +56,10 @@ describe.skipIf(!run)('real member download OTP and private file', () => {
     expect(await confirmDownloadCode(email, first, wrongCode, 0.9)).toEqual({ ok: false, reason: 'invalid' });
   });
   it('confirms once, reads the private file and emails a 24-hour link without adding a member or pin', async () => {
-    const result = await confirmDownloadCode(email, first, code, 0.9);
-    if (!result.ok) throw new Error(`Test confirmation failed: ${result.reason}`);
+    const concurrent = await Promise.all([confirmDownloadCode(email, first, code, 0.9), confirmDownloadCode(email, first, code, 0.9)]);
+    expect(concurrent.filter(item => item.ok)).toHaveLength(1);
+    const result = concurrent.find(item => item.ok);
+    if (!result?.ok) throw new Error('Test confirmation failed');
     const response = await realFetch(result.url);
     expect(response.status).toBe(200);
     expect(await response.text()).toBe('MonStar download OTP test file\n');
@@ -84,7 +87,7 @@ describe.skipIf(!run)('real member download OTP and private file', () => {
     // These time/attempt fixtures are prepared by the data tool before this test run.
     const expired = 'dc9d8e93-81d4-414e-a4b1-ae6261072e03';
     const locked = 'dc9d8e93-81d4-414e-a4b1-ae6261072e04';
-    expect((await db.rpc('consume_download_code', { _id: expired, _email: email, _resource_id: other, _hash: await hashCode(expired, '123456') })).data).toBe('expired');
-    expect((await db.rpc('consume_download_code', { _id: locked, _email: email, _resource_id: first, _hash: await hashCode(locked, '123456') })).data).toBe('expired');
+    expect((await db.rpc('consume_download_code', { _id: expired, _email: 'expired-qa@example.com', _resource_id: other, _hash: await hashCode(expired, '123456') })).data).toBe('expired');
+    expect((await db.rpc('consume_download_code', { _id: locked, _email: 'locked-qa@example.com', _resource_id: first, _hash: await hashCode(locked, '123456') })).data).toBe('expired');
   });
 });
