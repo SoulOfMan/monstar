@@ -89,7 +89,7 @@ function Join() {
   if (step !== 'form' && details) {
     return (
       <PageShell eyebrow="Community" title="Join" intro={text("join_intro")}>
-        <div className="mx-auto max-w-xl px-6 pb-24 md:px-12">
+        <div className="mx-auto max-w-6xl px-6 pb-24 md:px-12"><div className="max-w-xl">
           {step === 'done' ? (
             <p role="status" className="rounded-md border border-border bg-card p-6 text-lg text-foreground">{text("join_done")}</p>
           ) : (
@@ -99,23 +99,23 @@ function Join() {
                 <input name="code" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} autoFocus
                   className={`${field} text-center font-mono text-2xl tracking-[0.5em]`} />
               </label>
-              <Button type="submit" disabled={pending} className="mt-6 rounded-full bg-primary px-10 py-4 text-lg font-medium text-primary-foreground">
+              <Button type="submit" disabled={pending} className="mt-6 h-12 rounded-full bg-primary px-10 text-lg font-medium text-primary-foreground">
                 {pending ? 'Checking…' : text("join_code_button")}
               </Button>
               {error && <p role="alert" className="mt-6 text-destructive">{error}</p>}
               <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
                 <button type="button" disabled={pending || wait > 0} onClick={() => void sendCode(details)}
-                  className="text-primary underline-offset-4 hover:underline disabled:text-muted-foreground disabled:no-underline">
+                  className="min-h-11 text-primary underline-offset-4 hover:underline disabled:text-muted-foreground disabled:no-underline">
                   {text("join_code_resend")}{wait > 0 ? ` (${wait}s)` : ''}
                 </button>
                 <button type="button" disabled={pending} onClick={() => { setStep('form'); setError(''); }}
-                  className="text-muted-foreground underline-offset-4 hover:underline">
+                  className="min-h-11 text-muted-foreground underline-offset-4 hover:underline">
                   {text("join_code_change")}
                 </button>
               </div>
             </form>
           )}
-        </div>
+        </div></div>
       </PageShell>
     );
   }
@@ -126,8 +126,8 @@ function Join() {
       title="Join"
       intro={text("join_intro")}
     >
-      <div className="mx-auto max-w-3xl px-6 pb-24 md:px-12">
-        <form onSubmit={onSubmit} className="grid gap-6 border-t border-border pt-12 sm:grid-cols-2">
+      <div className="mx-auto max-w-6xl px-6 pb-24 md:px-12">
+        <form onSubmit={onSubmit} className="grid max-w-3xl gap-6 border-t border-border pt-12 sm:grid-cols-2">
           <label className="text-sm text-muted-foreground">
             Full name
             <input name="name" defaultValue={details?.name ?? ""} required maxLength={100} autoComplete="name" className={field} />
@@ -174,7 +174,7 @@ function Join() {
             <Button
               type="submit"
               disabled={pending}
-              className="rounded-full bg-primary px-10 py-4 text-lg font-medium text-primary-foreground transition-transform hover:scale-105"
+              className="h-12 rounded-full bg-primary px-10 text-lg font-medium text-primary-foreground transition-transform hover:scale-105"
             >
               {pending ? 'Sending your code…' : 'Join the list'}
             </Button>

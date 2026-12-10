@@ -161,7 +161,7 @@ function ScrollHero() {
           className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center"
           style={{ opacity: tagIn, transform: `translateY(${(1 - tagIn) * 40}px) scale(${1 + cross * 0.3})` }}
         >
-          <p className="font-display max-w-4xl text-5xl leading-none md:text-8xl">
+          <p className="font-display max-w-4xl text-5xl leading-none [text-shadow:0_2px_28px_rgb(0_0_0/0.65)] md:text-8xl">
             {text("hero_tagline")} <span className="text-primary text-glow">{text("hero_tagline_accent")}</span>
           </p>
         </div>
@@ -181,7 +181,7 @@ function ScrollHero() {
               </p>
               {text("about_bio_link") ? (
                 <div className="mt-6" style={rise(bioIn)}>
-                  <Button asChild variant="outline" className={bioIn > 0.5 ? "pointer-events-auto" : "pointer-events-none"}>
+                  <Button asChild variant="outline" className={`h-11 px-5 ${bioIn > 0.5 ? "pointer-events-auto" : "pointer-events-none"}`}>
                     <Link to="/bio" tabIndex={bioIn > 0.5 ? 0 : -1}>
                       {text("about_bio_link")}
                       <ArrowRight />

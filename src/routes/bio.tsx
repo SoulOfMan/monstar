@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/site/page-shell";
 import { pageHead } from "@/lib/seo";
 import { useSite } from "@/lib/site-query";
+import { FallbackImage } from "@/components/site/fallback-image";
 
 export const Route = createFileRoute("/bio")({
   head: ({ matches }) => pageHead(matches, "bio"),
@@ -27,13 +28,20 @@ function Bio() {
           {credits.map((credit, i) => (
             <li key={credit.name} className="flex items-center gap-5 border-t border-border py-6 md:odd:pr-8 md:even:pl-8">
               <span className="text-sm tabular-nums text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
-              {withPhotos && (credit.image ? (
-                <img src={credit.image} alt="" width={64} height={64} loading="lazy" decoding="async" className="size-14 shrink-0 rounded-full bg-muted object-cover md:size-16" />
-              ) : (
-                <span aria-hidden="true" className="font-display grid size-14 shrink-0 place-items-center rounded-full bg-muted text-2xl text-muted-foreground md:size-16">{credit.name.charAt(0)}</span>
-              ))}
+              {withPhotos && (
+                <FallbackImage
+                  src={credit.image}
+                  alt=""
+                  width={64}
+                  height={64}
+                  loading="lazy"
+                  decoding="async"
+                  className="size-14 shrink-0 rounded-full bg-muted object-cover md:size-16"
+                  fallback={<span aria-hidden="true" className="font-display grid size-14 shrink-0 place-items-center rounded-full bg-muted text-2xl text-muted-foreground md:size-16">{credit.name.charAt(0)}</span>}
+                />
+              )}
               {credit.link ? (
-                <a href={credit.link} target="_blank" rel="noopener" aria-label={`${credit.name} on Spotify`} className="font-display min-w-0 truncate text-4xl transition-colors hover:text-primary md:text-5xl">{credit.name}</a>
+                <a href={credit.link} target="_blank" rel="noopener" aria-label={`${credit.name} on Spotify`} className="font-display flex min-h-11 min-w-0 items-center truncate text-4xl transition-colors hover:text-primary md:text-5xl">{credit.name}</a>
               ) : (
                 <span className="font-display min-w-0 truncate text-4xl md:text-5xl">{credit.name}</span>
               )}

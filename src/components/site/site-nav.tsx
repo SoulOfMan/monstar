@@ -88,9 +88,9 @@ export function SiteFooter() {
     <footer className="flex flex-col flex-wrap items-center justify-between gap-4 border-t border-border px-6 py-8 text-sm text-muted-foreground md:flex-row md:px-12">
       <span>{text("footer_text")}</span>
       <SocialLinks />
-      <div className="flex flex-wrap justify-center gap-6">
+      <div className="flex flex-wrap justify-center gap-x-6">
         {navLinks.map((l) => (
-          <Link key={l.to} to={l.to} className="hover:text-primary">
+          <Link key={l.to} to={l.to} className="inline-flex min-h-11 items-center hover:text-primary">
             {l.label}
           </Link>
         ))}

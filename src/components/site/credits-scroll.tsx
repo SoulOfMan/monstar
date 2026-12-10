@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { creditFocus, creditTrackHeight, clamp01 } from "@/lib/credit-scroll";
 import { useSite } from "@/lib/site-query";
+import { FallbackImage } from "./fallback-image";
 
 const number = (value: number) => String(value).padStart(2, "0");
 
@@ -119,11 +120,17 @@ export function CreditsScroll() {
           <ol ref={track} className="credits-track">
             {credits.map((credit, index) => (
               <li key={credit.name} className="credit-flash-card" style={{ "--focus": 1 } as React.CSSProperties}>
-                {credit.image ? (
-                  <img src={credit.image} alt="" width={640} height={640} loading="lazy" decoding="async" draggable={false} className="credit-flash-image" />
-                ) : (
-                  <span className="credit-flash-initial font-display" aria-hidden="true">{credit.name.charAt(0)}</span>
-                )}
+                <FallbackImage
+                  src={credit.image}
+                  alt=""
+                  width={640}
+                  height={640}
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                  className="credit-flash-image"
+                  fallback={<span className="credit-flash-initial font-display" aria-hidden="true">{credit.name.charAt(0)}</span>}
+                />
                 <div className="credit-flash-shade" aria-hidden="true" />
                 <span className="credit-flash-number text-sm tabular-nums">{number(index + 1)}</span>
                 <h3 className="credit-flash-name font-display">{credit.name}</h3>

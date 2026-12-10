@@ -26,9 +26,9 @@ export function DownloadsPage({ category }: { category?: DownloadCategory }) {
       intro={text(active ? `downloads_${active.id}_description` : "downloads_intro")}
     >
       <nav aria-label="Download categories" className="mx-auto flex max-w-6xl flex-wrap gap-3 px-6 md:px-12">
-        {active && <Button asChild variant="outline" className="rounded-full"><Link to="/downloads">Downloads</Link></Button>}
+        {active && <Button asChild variant="outline" className="h-11 rounded-full px-5"><Link to="/downloads">Downloads</Link></Button>}
         {downloadCategories.map((c) => (
-          <Button key={c.id} asChild variant={category === c.id ? "default" : "outline"} className="rounded-full">
+          <Button key={c.id} asChild variant={category === c.id ? "default" : "outline"} className="h-11 rounded-full px-5">
             <Link to={c.to} aria-current={category === c.id ? "page" : undefined}>{c.title}</Link>
           </Button>
         ))}
@@ -38,19 +38,25 @@ export function DownloadsPage({ category }: { category?: DownloadCategory }) {
           <section
             key={c.id}
             id={c.id}
-            className="grid scroll-mt-8 gap-6 border-t border-border py-12 md:grid-cols-[1fr_1.4fr]"
+            className={active ? "grid scroll-mt-8 gap-6 border-t border-border py-12 md:grid-cols-[1fr_1.4fr]" : "scroll-mt-8 border-t border-border"}
           >
-            <div>
-              <p className="text-sm uppercase tracking-[0.3em] text-primary">{c.audience}</p>
-              <h2 className="font-display mt-3 text-5xl">{c.title}</h2>
-              <p className="mt-4 text-muted-foreground">{text(`downloads_${c.id}_description`)}</p>
-            </div>
             {!active ? (
-              <Link to={c.to} className="group flex items-center justify-between gap-4 border-b border-border py-6 text-foreground transition-colors hover:text-primary">
-                <span className="font-display text-3xl">{c.title}</span>
-                <ArrowUpRight className="size-6 shrink-0 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+              <Link to={c.to} className="group flex items-center justify-between gap-6 py-10 text-foreground transition-colors hover:text-primary">
+                <div className="min-w-0">
+                  <p className="text-sm text-primary">{c.audience}</p>
+                  <h2 className="font-display mt-2 text-5xl">{c.title}</h2>
+                  <p className="mt-3 text-muted-foreground">{text(`downloads_${c.id}_description`)}</p>
+                </div>
+                <ArrowUpRight className="size-8 shrink-0 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
               </Link>
-            ) : c.items.length === 0 ? (
+            ) : (
+              <div>
+                <p className="text-sm text-primary">{c.audience}</p>
+                <h2 className="font-display mt-3 text-5xl">{c.title}</h2>
+                <p className="mt-4 text-muted-foreground">{text(`downloads_${c.id}_description`)}</p>
+              </div>
+            )}
+            {!active ? null : c.items.length === 0 ? (
               <div className="self-center rounded-lg border border-dashed border-border p-8 text-muted-foreground">
                 <p>Coming soon — the first {c.title.toLowerCase()} are on the way.</p>
                 <Link to="/join" className="mt-3 inline-block text-primary hover:underline">
@@ -71,7 +77,7 @@ export function DownloadsPage({ category }: { category?: DownloadCategory }) {
                     </div>
                     <Button
                       onClick={() => setSelected(item.id)}
-                      className="col-span-2 rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground sm:col-span-1 sm:shrink-0"
+                      className="col-span-2 h-11 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground sm:col-span-1 sm:shrink-0"
                     >
                       {text("downloads_item_button")}
                     </Button>
@@ -91,9 +97,9 @@ export function DownloadsPage({ category }: { category?: DownloadCategory }) {
               <p className="mt-3 max-w-2xl text-muted-foreground">{text("donate_text")}</p>
             </div>
             {/^https?:\/\//i.test(text("donate_url")) ? (
-              <Button asChild size="lg" className="rounded-full"><a href={text("donate_url")} target="_blank" rel="noopener"><Heart /> {text("donate_button")}</a></Button>
+              <Button asChild size="lg" className="h-12 rounded-full"><a href={text("donate_url")} target="_blank" rel="noopener"><Heart /> {text("donate_button")}</a></Button>
             ) : (
-              <Button size="lg" className="rounded-full" onClick={() => toast(text("donate_soon"), { position: "top-center" })}><Heart /> {text("donate_button")}</Button>
+              <Button size="lg" className="h-12 rounded-full" onClick={() => toast(text("donate_soon"), { position: "top-center" })}><Heart /> {text("donate_button")}</Button>
             )}
           </div>
         </section>
