@@ -13,7 +13,13 @@ export const signupSchema = z.object({
   captchaToken: z.string().max(4000).default(''),
   website: z.string().max(0, 'Unable to submit.').default(''),
 });
-export const downloadSchema = signupSchema.extend({ resourceId: z.string().uuid() });
+export const downloadSchema = z.object({
+  email: z.string().trim().email('Enter a valid email.').max(254).transform(value => value.toLowerCase()),
+  resourceId: z.string().uuid(),
+  captchaToken: z.string().max(4000).default(''),
+  website: z.string().max(0, 'Unable to submit.').default(''),
+});
+export const downloadConfirmSchema = downloadSchema.extend({ code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code.') });
 // Second step of joining: the six-digit code from the email.
 export const confirmSchema = z.object({
   email: z.string().trim().email().max(254).transform(value => value.toLowerCase()),

@@ -5,8 +5,8 @@ describe('Community data rules', () => {
     const profile = signupSchema.parse({name:'Test Artist',email:'artist@example.com',audience:'Artist',phone:'+2341234567',country:'Nigeria',social:'@artist'});
     expect(profile).toMatchObject({name:'Test Artist',email:'artist@example.com',audience:'Artist',phone:'+2341234567',country:'Nigeria',social:'@artist'});
   });
-  it('requires a name for free downloads', () => {
-    expect(downloadSchema.safeParse({resourceId:'f3b0bf62-ea9c-4b6e-a113-9757585e63d8',email:'artist@example.com'}).success).toBe(false);
+  it('accepts only an email without requiring a name for member downloads', () => {
+    expect(downloadSchema.safeParse({resourceId:'f3b0bf62-ea9c-4b6e-a113-9757585e63d8',email:'artist@example.com'}).success).toBe(true);
   });
   it('requires a valid email for free downloads', () => {
     expect(downloadSchema.safeParse({resourceId:'f3b0bf62-ea9c-4b6e-a113-9757585e63d8',name:'Artist',email:'invalid'}).success).toBe(false);

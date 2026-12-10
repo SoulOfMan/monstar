@@ -42,7 +42,7 @@ use the editor.
 - Scroll-linked reveals set a 0–1 CSS variable from JS (default 1 in CSS) and CSS does the motion, so content shows without scripts or under reduced motion.
 
 - Community submissions are lead records, not login accounts; public insert-only access never exposes or overwrites existing profiles. Keep validation in community-schema.ts and writes in TanStack server functions. Country is picked from src/lib/countries.ts (generated from the server's country centre points so the names always match a pin) and the schema rejects anything else.
-- Download listings use public RLS-scoped reads; files stay in private storage and only a validated name/email submission for a published resource may generate a short-lived signed link. Privileged handlers return no personal records.
+- Download listings use public RLS-scoped reads; files stay in private storage and only an existing community member who confirms a resource-bound download OTP may generate a short-lived signed link. Privileged handlers return no personal records.
 - Admin pages live under src/routes/_authenticated/ (client-only session gate) and every admin server function re-checks the admin role via has_role as the caller; the page gate alone protects nothing.
 - Admin access comes only from user_roles, granted by a database trigger to confirmed emails in admin_allowlist; never grant it from app code or user-editable data.
 - Download files upload from the browser straight to private storage through a signed upload link issued after the admin check, under a path prefixed by the listing id, so large files never pass through the server.
@@ -56,3 +56,5 @@ use the editor.
 - Public Supabase settings come from ensurePublicEnv (src/lib/public-env.ts), run in a request middleware, so hosts without them (Vercel) still serve signed-in server functions; the service-role key only ever comes from host env.
 - Site emails (welcome, download link, new-member notice) are built by pure functions in src/lib/email.ts from email_* settings and sent by email.server.ts after the form's own work; they never fail the form. emailRoute picks the Lovable gateway when LOVABLE_API_KEY exists and the email service directly otherwise, so other hosts work with their own RESEND_API_KEY; no key means no emails.
 - Joining is two server steps (join.server.ts): requestCode parks the profile and server-chosen pin in signup_codes (service role only) and emails a hashed one-time code; confirmCode alone inserts the member, pin and join emails. Rules are pure functions in join-code.ts; replies never reveal whether an email is already a member.
+
+- Download confirmation lives in download.server.ts with private download_codes; database reservation and consumption RPCs serialize resend and attempt checks so concurrent requests cannot reuse a code or bypass cooldowns. Join codes remain separate.

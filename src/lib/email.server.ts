@@ -1,5 +1,5 @@
 import { getRequest } from "@tanstack/react-start/server";
-import { codeEmail, downloadEmail, emailRoute, ownerNotice, welcomeEmail, type EmailMessage, type EmailSettings } from "./email";
+import { downloadCodeEmail, codeEmail, downloadEmail, emailRoute, ownerNotice, welcomeEmail, type EmailMessage, type EmailSettings } from "./email";
 
 export async function emailSettings(): Promise<EmailSettings> {
   const { publicDatabase } = await import("./database.server");
@@ -86,4 +86,9 @@ export async function sendTestCodeEmail(to: string) {
   } catch (error) {
     return { ok: false, text: `The email could not be sent: ${error instanceof Error ? error.message : "unknown error"}` };
   }
+}
+
+export async function sendDownloadCodeEmail(member: { name: string; email: string; title: string }, code: string) {
+  try { return await send(downloadCodeEmail(await emailSettings(), member, code)); }
+  catch { console.error('Download code email could not be sent.'); return false; }
 }

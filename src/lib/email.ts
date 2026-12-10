@@ -81,6 +81,17 @@ export function codeEmail(settings: EmailSettings, member: { name: string; email
   });
 }
 
+/** A separate code authorizes only the selected download, never joining. */
+export function downloadCodeEmail(settings: EmailSettings, member: { name: string; email: string; title: string }, code: string) {
+  const values = { name: member.name, title: member.title, code };
+  const subject = fill(settings["email_download_code_subject"] ?? "", values);
+  const body = fill(settings["email_download_code_text"] ?? "", values);
+  return message(settings, member.email, subject, {
+    heading: fill(settings["email_download_code_heading"] ?? "", values) || subject,
+    body: body.includes(code) ? body : `${body}\n\n${code}`.trim(),
+  });
+}
+
 /** Welcome for a brand-new member. An empty subject switches it off. */
 export function welcomeEmail(settings: EmailSettings, member: { name: string; email: string }, siteUrl: string) {
   const values = { name: member.name };

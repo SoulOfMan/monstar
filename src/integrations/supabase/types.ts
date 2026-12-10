@@ -446,6 +446,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      reserve_download_code: {
+        Args: {
+          _email: string
+          _hash: string
+          _id: string
+          _resource_id: string
+          _score: number
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "admin"
