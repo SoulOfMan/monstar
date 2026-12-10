@@ -1,3 +1,5 @@
 - Keep the Resources dropdown non-modal so opening it never applies body scroll locking, which hides the home page's sticky video stage at nonzero scroll positions.- Coming soon: rules are pure functions in src/lib/launch.ts over launch_* settings, judged with the server clock; the root route's beforeLoad redirects locked pages to /coming-soon and requestJoinCode re-checks joinOpen. The redirect only hides pages (a signed-in browser passes, so the owner can preview); never rely on it to protect data.
 - Donation placements share Donation and donate_* site settings so the download pages and footer use one editable payment destination.
 - Audio players share the waveform loader, canvas sizing and one-at-a-time turn exported by before-after-player.tsx, so a new player never decodes or plays alongside another.
+
+- Home page music (HeroMusic) starts on load when the browser allows it and otherwise on the visitor's first gesture; the floating button's choice is remembered on the device, and a silenced visitor is never auto-started again.

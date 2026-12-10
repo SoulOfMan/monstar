@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteFooter, SiteHeader, SiteNav } from "@/components/site/site-nav";
 import { ExploreSection } from "@/components/site/explore-section";
 import { CreditsScroll } from "@/components/site/credits-scroll";
+import { HeroMusic } from "@/components/site/hero-music";
 import { ReleasesSection } from "@/components/site/releases-section";
 import { Button } from "@/components/ui/button";
 import { ArrowDown, ArrowRight, Play } from "lucide-react";
@@ -273,6 +274,7 @@ function Index() {
       </section>
 
       <SiteFooter />
+      <HeroMusic />
     </main>
   );
 }

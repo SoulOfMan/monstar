@@ -16,6 +16,10 @@ export const previewKinds: readonly string[] = ["beats", "packs", "samples"];
 export const canHavePreview = (category: string) => previewKinds.includes(category);
 export const isPreviewName = (fileName: string) => /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(fileName.trim());
 export const isThumbnailName = (fileName: string) => /\.(jpe?g|png|webp)$/i.test(fileName.trim());
+// The home page's background track is streamed to every visitor, so this bucket is public; uploads still need an admin-issued link.
+export const MUSIC_BUCKET = "monstar-music";
+export const MUSIC_MAX_BYTES = 30 * 1024 * 1024;
+export const MUSIC_FOLDER = "hero";
 export const mixSlots = ["before", "after"] as const;
 export type MixSlot = (typeof mixSlots)[number];
 export const downloadKinds = ["beats", "packs", "samples", "presets"] as const;
@@ -41,6 +45,11 @@ export const previewUploadSchema = z.object({
   id,
   fileName: z.string().trim().min(1).max(200).refine(isPreviewName, "Choose an audio file (MP3, WAV, M4A, AAC, OGG or FLAC)."),
 });
+
+export const musicUploadSchema = z.object({
+  fileName: z.string().trim().min(1).max(200).refine(isPreviewName, "Choose an audio file (MP3, WAV, M4A, AAC, OGG or FLAC)."),
+});
+export const musicAttachSchema = z.object({ path: z.string().min(1).max(400) });
 
 export const publishSchema = z.object({ id, published: z.boolean() });
 export const uploadSchema = z.object({ id, fileName: z.string().trim().min(1).max(200) });
@@ -246,11 +255,27 @@ export const launchGroups = [
   ] },
 ] as const;
 
-const settingKeys = new Set<string>([...settingsGroups, ...seoGroups, ...launchGroups].flatMap((group) => group.fields.map((field) => field.key)));
+// The home page music: its switch and the wording of the floating button. The track itself is set only by an upload.
+export const heroMusicGroups = [
+  { title: "Switch and button", fields: [
+    { key: "hero_music_enabled", label: "Play the music on the home page", kind: "switch", hint: "While off, the track stays saved but visitors hear nothing and see no button." },
+    { key: "hero_music_mute", label: "Button label while playing" },
+    { key: "hero_music_unmute", label: "Button label while silent" },
+  ] },
+] as const;
+
+/** The track visitors hear: none while the switch is off or nothing valid is uploaded. */
+export function heroMusicPath(settings: Record<string, string>) {
+  const path = settings["hero_music_path"] ?? "";
+  return settings["hero_music_enabled"] === "on" && ownsStoragePath(MUSIC_FOLDER, path) && isPreviewName(path) ? path : "";
+}
+
+const settingKeys = new Set<string>([...settingsGroups, ...seoGroups, ...launchGroups, ...heroMusicGroups].flatMap((group) => group.fields.map((field) => field.key)));
 export const settingsSchema = z.object({
   values: z.record(z.string(), z.string().trim().max(600))
     .refine((values) => Object.keys(values).every((key) => settingKeys.has(key)), "Unknown site text.")
-    .refine((values) => Object.entries(values).every(([key, value]) => isLaunchValue(key, value)), "Check the launch date."),
+    .refine((values) => Object.entries(values).every(([key, value]) => isLaunchValue(key, value)), "Check the launch date.")
+    .refine((values) => ["", "on", undefined].includes(values["hero_music_enabled"]), "Check the music switch."),
 });
 export const moveSchema = z.object({ id, direction: z.enum(["up", "down"]) });
 

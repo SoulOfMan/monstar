@@ -1,5 +1,5 @@
 import {
-  Activity, Award, Disc3, Download, Flame, GraduationCap, LayoutDashboard, LayoutGrid, Lightbulb, MapPin, Music2, Quote, Rocket, Search, Share2, SlidersHorizontal, Type, Users,
+  Activity, Award, Disc3, Download, Flame, GraduationCap, LayoutDashboard, LayoutGrid, Lightbulb, MapPin, Music2, Quote, Rocket, Search, Share2, SlidersHorizontal, Type, Users, Volume2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -16,6 +16,7 @@ export const adminSections = [
   { id: "motivation", label: "Motivation", group: "Library", icon: Flame, site: { to: "/motivation" } },
   { id: "techniques", label: "Techniques", group: "Mixing & Mastering", icon: SlidersHorizontal, site: { to: "/mixing-mastering" } },
   { id: "mixes", label: "Before & after", group: "Mixing & Mastering", icon: Music2, site: { to: "/mixing-mastering" } },
+  { id: "music", label: "Hero music", group: "Home page", icon: Volume2, site: { to: "/" } },
   { id: "explore", label: "Explore tiles", group: "Home page", icon: LayoutGrid, site: { to: "/", hash: "explore" } },
   { id: "testimonials", label: "Testimonials", group: "Home page", icon: Quote, site: { to: "/", hash: "testimonials" } },
   { id: "credits", label: "Credits", group: "Home page", icon: Award, site: { to: "/bio" } },

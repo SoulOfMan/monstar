@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
-  DOWNLOAD_BUCKET, MIX_BUCKET, THUMBNAIL_BUCKET, PREVIEW_BUCKET, canHavePreview, previewUploadSchema, attachSchema, thumbnailUploadSchema, canPublishDownload, canPublishMix, mixAttachSchema, mixEditSchema, mixUploadSchema, downloadEditSchema, entrySchema, fileNameFromPath,
+  DOWNLOAD_BUCKET, MIX_BUCKET, MUSIC_BUCKET, MUSIC_FOLDER, isPreviewName, musicAttachSchema, musicUploadSchema, THUMBNAIL_BUCKET, PREVIEW_BUCKET, canHavePreview, previewUploadSchema, attachSchema, thumbnailUploadSchema, canPublishDownload, canPublishMix, mixAttachSchema, mixEditSchema, mixUploadSchema, downloadEditSchema, entrySchema, fileNameFromPath,
   idSchema, moveSchema, ownsStoragePath, publishSchema, settingsSchema, storagePathFor, uploadSchema,
 } from "./admin-schema";
 
@@ -488,6 +488,56 @@ export const deleteMix = createServerFn({ method: "POST" })
     if (paths.length > 0) {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       await supabaseAdmin.storage.from(MIX_BUCKET).remove(paths);
+    }
+    return { ok: true as const };
+  });
+
+// The home page's background track: one file, kept in the hero_music_path setting, which only these functions write.
+export const prepareMusicUpload = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(musicUploadSchema)
+  .handler(async ({ data, context }) => {
+    const { isAdmin } = await import("./admin.server");
+    if (!(await isAdmin(context.supabase, context.userId))) return denied;
+    // The admin role was verified above, and the link only allows writing this one path.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const path = storagePathFor(MUSIC_FOLDER, data.fileName, Date.now());
+    const { data: signed, error } = await supabaseAdmin.storage.from(MUSIC_BUCKET).createSignedUploadUrl(path);
+    if (error || !signed) return failed("Could not start the music upload.");
+    return { ok: true as const, path: signed.path, token: signed.token };
+  });
+
+export const attachMusic = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(musicAttachSchema)
+  .handler(async ({ data, context }) => {
+    const { isAdmin } = await import("./admin.server");
+    if (!(await isAdmin(context.supabase, context.userId))) return denied;
+    if (!ownsStoragePath(MUSIC_FOLDER, data.path) || !isPreviewName(data.path)) return failed("That file is not a home page track.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const bucket = supabaseAdmin.storage.from(MUSIC_BUCKET);
+    const name = data.path.split("/")[1] ?? "";
+    const { data: found } = await bucket.list(MUSIC_FOLDER, { search: name });
+    if (!found?.some((object) => object.name === name)) return failed("The music upload did not finish. Please try again.");
+    const { data: previous } = await context.supabase.from("site_settings").select("value").eq("key", "hero_music_path").maybeSingle();
+    const { error } = await context.supabase.from("site_settings").upsert({ key: "hero_music_path", value: data.path });
+    if (error) return failed("Could not save the music.");
+    if (previous?.value && previous.value !== data.path && ownsStoragePath(MUSIC_FOLDER, previous.value)) await bucket.remove([previous.value]);
+    return { ok: true as const };
+  });
+
+export const removeMusic = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { isAdmin } = await import("./admin.server");
+    if (!(await isAdmin(context.supabase, context.userId))) return denied;
+    const { data: previous } = await context.supabase.from("site_settings").select("value").eq("key", "hero_music_path").maybeSingle();
+    if (!previous?.value) return { ok: true as const };
+    const { error } = await context.supabase.from("site_settings").upsert({ key: "hero_music_path", value: "" });
+    if (error) return failed("Could not remove the music.");
+    if (ownsStoragePath(MUSIC_FOLDER, previous.value)) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await supabaseAdmin.storage.from(MUSIC_BUCKET).remove([previous.value]);
     }
     return { ok: true as const };
   });

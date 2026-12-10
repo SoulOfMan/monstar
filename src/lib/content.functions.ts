@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { MIX_BUCKET, entryKinds } from "./admin-schema";
+import { MIX_BUCKET, MUSIC_BUCKET, entryKinds, heroMusicPath } from "./admin-schema";
 import { groupPins, type FanPin } from "./fan-location";
 import { launchState } from "./launch";
 
@@ -32,8 +32,11 @@ export const getSiteContent = createServerFn({ method: "GET" }).handler(async ()
   if (settings.error || entries.error) throw new Error("The site is temporarily unavailable. Please try again.");
   const of = (kind: string) => entries.data.filter((entry) => entry.kind === kind).map(({ kind: _kind, ...entry }) => entry);
   const values = Object.fromEntries(settings.data.map((row) => [row.key, row.value])) as Record<string, string>;
+  const music = heroMusicPath(values);
   return {
     settings: values,
+    // The home page's background track; empty while it is switched off or not uploaded.
+    heroMusicUrl: music ? db.storage.from(MUSIC_BUCKET).getPublicUrl(music).data.publicUrl : "",
     // Whether the coming soon page is up, so shared parts (menu, footer) can hide links to locked pages.
     launch: launchState(values, Date.now()),
     testimonials: of("testimonial"),

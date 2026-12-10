@@ -12,6 +12,7 @@ import { AdminNav } from "./admin-nav";
 import { DownloadsPanel } from "./downloads-panel";
 import { EntriesPanel } from "./entries-panel";
 import { HealthPanel } from "./health-panel";
+import { HeroMusicPanel } from "./hero-music-panel";
 import { MixesPanel } from "./mixes-panel";
 import { OverviewPanel } from "./overview-panel";
 import { PinsPanel } from "./pins-panel";
@@ -115,6 +116,7 @@ function Panel({ id, data, counts }: { id: SectionId; data: AdminData; counts: S
     case "motivation": return <EntriesPanel kind="motivation" entries={data.entries} />;
     case "techniques": return <EntriesPanel kind="technique" entries={data.entries} />;
     case "mixes": return <MixesPanel mixes={data.mixes} />;
+    case "music": return <HeroMusicPanel settings={data.settings} />;
     case "explore": return <EntriesPanel kind="explore" entries={data.entries} />;
     case "testimonials": return <EntriesPanel kind="testimonial" entries={data.entries} />;
     case "credits": return <EntriesPanel kind="credit" entries={data.entries} />;
