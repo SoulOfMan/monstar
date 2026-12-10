@@ -430,6 +430,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      consume_download_code: {
+        Args: {
+          _email: string
+          _hash: string
+          _id: string
+          _resource_id: string
+        }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

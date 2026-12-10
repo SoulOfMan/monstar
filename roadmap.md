@@ -22,3 +22,5 @@
 - [ ] Add RECAPTCHA_SITE_KEY and RECAPTCHA_SECRET_KEY to the Vercel deployment and allow its domain in reCAPTCHA — waits on the owner.
 - [x] Releases section on the home page after the credits, with an admin Releases screen that fetches cover and title from a Spotify link.
 - [ ] Add MonStar's releases — the owner pastes each Spotify link in the admin (Releases); the section stays hidden until the first one.
+
+- [ ] Members-only downloads: email and separate OTP, private files, editable email wording and end-to-end verification.
