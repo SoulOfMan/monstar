@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { attentionItems } from "@/components/admin/overview-panel";
 
 type Input = Parameters<typeof attentionItems>[0];
-const download = (fileName: string | null, published: boolean) => ({ id: "d", category: "beats", title: "Beat", detail: "", published, fileName, downloadCount: 0 });
+const download = (fileName: string | null, published: boolean) => ({ id: "d", category: "beats", title: "Beat", detail: "", description: "", thumbnailUrl: null, published, fileName, downloadCount: 0 });
 const mix = (beforeName: string | null, afterName: string | null, published: boolean) => ({ id: "m", title: "Track", detail: "", published, beforeName, afterName });
 const tip = (published: boolean) => ({ id: "e", kind: "tip", section: "music", label: null, title: "Tip", body: "", steps: [], link: null, image_url: null, published });
 const items = (data: Partial<Input>) => attentionItems({ downloads: [], mixes: [], entries: [], ...data } as Input);

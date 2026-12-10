@@ -5,6 +5,10 @@ import { socialPlatformIds } from "./social-platforms";
 export const DOWNLOAD_BUCKET = "monstar-downloads";
 // Before/after audio is streamed in the page, so this bucket is public; uploads still need an admin-issued link.
 export const MIX_BUCKET = "monstar-mixes";
+// Download pictures are shown on public pages, so this bucket is public; uploads still need an admin-issued link.
+export const THUMBNAIL_BUCKET = "monstar-thumbnails";
+export const THUMBNAIL_MAX_BYTES = 5 * 1024 * 1024;
+export const isThumbnailName = (fileName: string) => /\.(jpe?g|png|webp)$/i.test(fileName.trim());
 export const mixSlots = ["before", "after"] as const;
 export type MixSlot = (typeof mixSlots)[number];
 export const downloadKinds = ["beats", "packs", "samples", "presets"] as const;
@@ -20,6 +24,11 @@ export const downloadEditSchema = z.object({
   category: z.enum(downloadKinds),
   title: z.string().trim().min(1, "Enter a title.").max(160),
   detail: z.string().trim().max(300).default(""),
+  description: z.string().trim().max(4000).default(""),
+});
+export const thumbnailUploadSchema = z.object({
+  id,
+  fileName: z.string().trim().min(1).max(200).refine(isThumbnailName, "Choose a JPG, PNG or WebP picture."),
 });
 
 export const publishSchema = z.object({ id, published: z.boolean() });
@@ -124,6 +133,12 @@ export const settingsGroups = [
     { key: "downloads_packs_description", label: "Producer packs description" },
     { key: "downloads_samples_description", label: "Samples description" },
     { key: "downloads_presets_description", label: "Presets description" },
+    { key: "downloads_item_button", label: "Download page: download button" },
+    { key: "downloads_item_view", label: "Download list: details link" },
+    { key: "downloads_item_back", label: "Download page: back link", hint: "The type name is added after it, for example: Back to Beats." },
+    { key: "downloads_item_about", label: "Download page: description heading" },
+    { key: "downloads_item_member", label: "Download page: members note", long: true },
+    { key: "downloads_item_missing", label: "Download page: message when a download is gone" },
     { key: "donate_heading", label: "Donation: heading" },
     { key: "donate_text", label: "Donation: short message", long: true },
     { key: "donate_button", label: "Donation: button", hint: "Leave empty to hide the donation section." },

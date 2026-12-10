@@ -10,6 +10,7 @@ import { useCaptcha } from "@/lib/captcha-client";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DownloadGate } from "@/components/site/download-gate";
+import { DownloadThumbnail } from "@/components/site/download-details";
 
 export function DownloadsPage({ category }: { category?: DownloadCategory }) {
   const { text, captchaSiteKey } = useSite();
@@ -59,19 +60,20 @@ export function DownloadsPage({ category }: { category?: DownloadCategory }) {
             ) : (
               <ul>
                 {c.items.map((item) => (
-                  <li
-                    key={item.id}
-                    className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border py-4"
-                  >
+                  <li key={item.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 border-b border-border py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+                    <Link to="/downloads/item/$id" params={{ id: item.id }} aria-label={`${text("downloads_item_view")}: ${item.title}`} className="shrink-0">
+                      <DownloadThumbnail url={item.thumbnailUrl} title="" className="size-16 sm:size-20" />
+                    </Link>
                     <div className="min-w-0">
-                      <p className="truncate text-lg text-foreground">{item.title}</p>
+                      <Link to="/downloads/item/$id" params={{ id: item.id }} className="block truncate text-lg text-foreground transition-colors hover:text-primary">{item.title}</Link>
                       <p className="truncate text-sm text-muted-foreground">{item.detail}</p>
+                      <Link to="/downloads/item/$id" params={{ id: item.id }} className="mt-1 inline-block text-sm text-primary hover:underline">{text("downloads_item_view")}</Link>
                     </div>
                     <Button
                       onClick={() => setSelected(item.id)}
-                      className="shrink-0 rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground"
+                      className="col-span-2 rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground sm:col-span-1 sm:shrink-0"
                     >
-                      Download
+                      {text("downloads_item_button")}
                     </Button>
                   </li>
                 ))}

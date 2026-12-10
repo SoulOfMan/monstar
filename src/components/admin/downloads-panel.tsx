@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
-import { DOWNLOAD_BUCKET, downloadEditSchema } from "@/lib/admin-schema";
-import { attachDownloadFile, deleteDownload, prepareDownloadUpload, saveDownload, setDownloadPublished } from "@/lib/admin.functions";
+import { DOWNLOAD_BUCKET, THUMBNAIL_BUCKET, THUMBNAIL_MAX_BYTES, downloadEditSchema, isThumbnailName } from "@/lib/admin-schema";
+import { attachDownloadFile, attachThumbnail, deleteDownload, prepareDownloadUpload, prepareThumbnailUpload, removeThumbnail, saveDownload, setDownloadPublished } from "@/lib/admin.functions";
 import { downloadCategories } from "@/lib/site-content";
 import { ConfirmDelete, EmptyState, Field, ListToolbar, LiveSwitch, NoMatches, fieldClass, plural, rowClass, useListFilter, type AdminDownload } from "./shared";
 
@@ -23,6 +23,9 @@ export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
   const prepare = useServerFn(prepareDownloadUpload);
   const attach = useServerFn(attachDownloadFile);
   const remove = useServerFn(deleteDownload);
+  const prepareThumb = useServerFn(prepareThumbnailUpload);
+  const attachThumb = useServerFn(attachThumbnail);
+  const clearThumb = useServerFn(removeThumbnail);
 
   const refresh = () => Promise.all([
     queryClient.invalidateQueries({ queryKey: ["admin"] }),
@@ -34,12 +37,16 @@ export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const file = form.get("file");
+    const picture = form.get("thumbnail");
+    const hasPicture = picture instanceof File && picture.size > 0;
     const wantsLive = form.get("published") === "on";
     const parsed = downloadEditSchema.safeParse({
       ...(current ? { id: current.id } : {}),
-      category: form.get("category"), title: form.get("title"), detail: form.get("detail"),
+      category: form.get("category"), title: form.get("title"), detail: form.get("detail"), description: form.get("description"),
     });
     if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Check the details."); return; }
+    if (hasPicture && !isThumbnailName(picture.name)) { setError("Choose a JPG, PNG or WebP picture."); return; }
+    if (hasPicture && picture.size > THUMBNAIL_MAX_BYTES) { setError("The picture is too large. Use one under 5 MB."); return; }
     setError("");
     try {
       setBusy("Saving…");
@@ -53,6 +60,18 @@ export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
         if (upload.error) { setError(`The file could not be uploaded: ${upload.error.message}`); await refresh(); return; }
         const attached = await attach({ data: { id: saved.id, path: ticket.path } });
         if (!attached.ok) { setError(attached.message); await refresh(); return; }
+      }
+      if (hasPicture) {
+        setBusy("Uploading picture…");
+        const ticket = await prepareThumb({ data: { id: saved.id, fileName: picture.name } });
+        if (!ticket.ok) { setError(ticket.message); await refresh(); return; }
+        const upload = await supabase.storage.from(THUMBNAIL_BUCKET).uploadToSignedUrl(ticket.path, ticket.token, picture);
+        if (upload.error) { setError(`The picture could not be uploaded: ${upload.error.message}`); await refresh(); return; }
+        const attached = await attachThumb({ data: { id: saved.id, path: ticket.path } });
+        if (!attached.ok) { setError(attached.message); await refresh(); return; }
+      } else if (current?.thumbnailUrl && form.get("removeThumbnail") === "on") {
+        const cleared = await clearThumb({ data: { id: saved.id } });
+        if (!cleared.ok) { setError(cleared.message); await refresh(); return; }
       }
       if (wantsLive !== (current?.published ?? false)) {
         const result = await publish({ data: { id: saved.id, published: wantsLive } });
@@ -104,11 +123,16 @@ export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
                 <ul className="grid gap-2">
                   {items.map((item) => (
                     <li key={item.id} className={rowClass}>
-                      <div className="min-w-0">
-                        <p className="truncate font-medium text-foreground">{item.title}</p>
-                        <p className="truncate text-sm text-muted-foreground">
-                          {item.fileName ?? <span className="font-medium text-destructive">No file yet</span>} · {plural(item.downloadCount, "download")}
-                        </p>
+                      <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+                        {item.thumbnailUrl
+                          ? <img src={item.thumbnailUrl} alt="" width={48} height={48} loading="lazy" className="size-12 shrink-0 rounded-md border border-border object-cover" />
+                          : <div className="size-12 shrink-0 rounded-md border border-dashed border-border bg-muted" aria-hidden="true" />}
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-foreground">{item.title}</p>
+                          <p className="truncate text-sm text-muted-foreground">
+                            {item.fileName ?? <span className="font-medium text-destructive">No file yet</span>} · {item.thumbnailUrl ? "Has picture" : "No picture"} · {plural(item.downloadCount, "download")}
+                          </p>
+                        </div>
                       </div>
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <LiveSwitch live={item.published} name={item.title} onChange={(value) => void toggle(item, value)} />
@@ -128,7 +152,7 @@ export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
         <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{current ? "Edit download" : "Add download"}</DialogTitle>
-            <DialogDescription>Visitors leave their name and email to get the file.</DialogDescription>
+            <DialogDescription>Each download gets its own page with its picture and description. Members confirm their email to get the file.</DialogDescription>
           </DialogHeader>
           <form key={current?.id ?? "new"} onSubmit={onSubmit} className="grid gap-5">
             <Field label="Type">
@@ -140,6 +164,19 @@ export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
             <Field label="Short description" hint="For example: 102 BPM · A minor, or 40 drum one-shots.">
               <input name="detail" maxLength={300} defaultValue={current?.detail ?? ""} className={fieldClass} />
             </Field>
+            <Field label="Full description" hint="Shown on the download's own page. Say what is inside and how it can be used.">
+              <textarea name="description" rows={5} maxLength={4000} defaultValue={current?.description ?? ""} className={fieldClass} />
+            </Field>
+            <Field label={current?.thumbnailUrl ? "Replace picture" : "Picture (thumbnail)"} hint="Square JPG, PNG or WebP, up to 5 MB. Shown in the list and on the download's page.">
+              {current?.thumbnailUrl && <img src={current.thumbnailUrl} alt="Current picture" width={96} height={96} className="mt-2 size-24 rounded-md border border-border object-cover" />}
+              <input name="thumbnail" type="file" accept="image/jpeg,image/png,image/webp" className={fieldClass} />
+            </Field>
+            {current?.thumbnailUrl && (
+              <label className="flex items-center gap-3 text-sm text-foreground">
+                <input name="removeThumbnail" type="checkbox" className="size-4 accent-primary" />
+                Remove the current picture
+              </label>
+            )}
             <Field label={current?.fileName ? "Replace file" : "File"} hint={current?.fileName ? `Current file: ${current.fileName}` : "Audio file or zip."}>
               <input name="file" type="file" className={fieldClass} />
             </Field>

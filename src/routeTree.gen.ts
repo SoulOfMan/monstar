@@ -25,6 +25,7 @@ import { Route as DownloadsBeatsRouteImport } from './routes/downloads_.beats'
 import { Route as DownloadsPacksRouteImport } from './routes/downloads_.packs'
 import { Route as DownloadsPresetsRouteImport } from './routes/downloads_.presets'
 import { Route as DownloadsSamplesRouteImport } from './routes/downloads_.samples'
+import { Route as DownloadsItemIdRouteImport } from './routes/downloads_.item.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -105,6 +106,11 @@ const DownloadsSamplesRoute = DownloadsSamplesRouteImport.update({
   path: '/downloads/samples',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DownloadsItemIdRoute = DownloadsItemIdRouteImport.update({
+  id: '/downloads_/item/$id',
+  path: '/downloads/item/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/downloads/packs': typeof DownloadsPacksRoute
   '/downloads/presets': typeof DownloadsPresetsRoute
   '/downloads/samples': typeof DownloadsSamplesRoute
+  '/downloads/item/$id': typeof DownloadsItemIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -139,6 +146,7 @@ export interface FileRoutesByTo {
   '/downloads/packs': typeof DownloadsPacksRoute
   '/downloads/presets': typeof DownloadsPresetsRoute
   '/downloads/samples': typeof DownloadsSamplesRoute
+  '/downloads/item/$id': typeof DownloadsItemIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -158,6 +166,7 @@ export interface FileRoutesById {
   '/downloads_/packs': typeof DownloadsPacksRoute
   '/downloads_/presets': typeof DownloadsPresetsRoute
   '/downloads_/samples': typeof DownloadsSamplesRoute
+  '/downloads_/item/$id': typeof DownloadsItemIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -177,6 +186,7 @@ export interface FileRouteTypes {
     | '/downloads/packs'
     | '/downloads/presets'
     | '/downloads/samples'
+    | '/downloads/item/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -194,6 +204,7 @@ export interface FileRouteTypes {
     | '/downloads/packs'
     | '/downloads/presets'
     | '/downloads/samples'
+    | '/downloads/item/$id'
   id:
     | '__root__'
     | '/'
@@ -212,6 +223,7 @@ export interface FileRouteTypes {
     | '/downloads_/packs'
     | '/downloads_/presets'
     | '/downloads_/samples'
+    | '/downloads_/item/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -230,6 +242,7 @@ export interface RootRouteChildren {
   DownloadsPacksRoute: typeof DownloadsPacksRoute
   DownloadsPresetsRoute: typeof DownloadsPresetsRoute
   DownloadsSamplesRoute: typeof DownloadsSamplesRoute
+  DownloadsItemIdRoute: typeof DownloadsItemIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -346,6 +359,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DownloadsSamplesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/downloads_/item/$id': {
+      id: '/downloads_/item/$id'
+      path: '/downloads/item/$id'
+      fullPath: '/downloads/item/$id'
+      preLoaderRoute: typeof DownloadsItemIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -376,6 +396,7 @@ const rootRouteChildren: RootRouteChildren = {
   DownloadsPacksRoute: DownloadsPacksRoute,
   DownloadsPresetsRoute: DownloadsPresetsRoute,
   DownloadsSamplesRoute: DownloadsSamplesRoute,
+  DownloadsItemIdRoute: DownloadsItemIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

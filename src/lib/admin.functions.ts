@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
-  DOWNLOAD_BUCKET, MIX_BUCKET, attachSchema, canPublishDownload, canPublishMix, mixAttachSchema, mixEditSchema, mixUploadSchema, downloadEditSchema, entrySchema, fileNameFromPath,
+  DOWNLOAD_BUCKET, MIX_BUCKET, THUMBNAIL_BUCKET, attachSchema, thumbnailUploadSchema, canPublishDownload, canPublishMix, mixAttachSchema, mixEditSchema, mixUploadSchema, downloadEditSchema, entrySchema, fileNameFromPath,
   idSchema, moveSchema, ownsStoragePath, publishSchema, settingsSchema, storagePathFor, uploadSchema,
 } from "./admin-schema";
 
@@ -20,7 +20,7 @@ export const getAdminData = createServerFn({ method: "GET" })
     if (!(await isAdmin(context.supabase, context.userId))) return { allowed: false as const, email };
     const db = context.supabase;
     const [resources, files, events, entries, signups, settings, pins, mixes] = await Promise.all([
-      db.from("download_resources").select("id, category, title, detail, published").order("created_at", { ascending: false }),
+      db.from("download_resources").select("id, category, title, detail, description, thumbnail_path, published").order("created_at", { ascending: false }),
       db.from("download_files").select("resource_id, storage_path"),
       db.from("download_events").select("resource_id").order("created_at", { ascending: false }).limit(1000),
       db.from("content_entries").select("id, kind, section, label, title, body, steps, link, image_url, published").order("position").order("created_at"),
@@ -43,8 +43,9 @@ export const getAdminData = createServerFn({ method: "GET" })
     return {
       allowed: true as const,
       email,
-      downloads: resources.data.map((resource) => ({
+      downloads: resources.data.map(({ thumbnail_path, ...resource }) => ({
         ...resource,
+        thumbnailUrl: thumbnail_path ? db.storage.from(THUMBNAIL_BUCKET).getPublicUrl(thumbnail_path).data.publicUrl : null,
         fileName: fileByResource.get(resource.id) ?? null,
         downloadCount: counts.get(resource.id) ?? 0,
       })),
@@ -70,7 +71,7 @@ export const saveDownload = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { isAdmin } = await import("./admin.server");
     if (!(await isAdmin(context.supabase, context.userId))) return denied;
-    const values = { category: data.category, title: data.title, detail: data.detail };
+    const values = { category: data.category, title: data.title, detail: data.detail, description: data.description };
     const query = data.id
       ? context.supabase.from("download_resources").update(values).eq("id", data.id).select("id").maybeSingle()
       : context.supabase.from("download_resources").insert(values).select("id").maybeSingle();
@@ -135,13 +136,69 @@ export const deleteDownload = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { isAdmin } = await import("./admin.server");
     if (!(await isAdmin(context.supabase, context.userId))) return denied;
-    const { data: file } = await context.supabase.from("download_files").select("storage_path").eq("resource_id", data.id).maybeSingle();
+    const [{ data: file }, { data: resource }] = await Promise.all([
+      context.supabase.from("download_files").select("storage_path").eq("resource_id", data.id).maybeSingle(),
+      context.supabase.from("download_resources").select("thumbnail_path").eq("id", data.id).maybeSingle(),
+    ]);
     const { error } = await context.supabase.from("download_resources").delete().eq("id", data.id);
     if (error) return failed("Could not delete this download.");
-    if (file) {
+    if (file || resource?.thumbnail_path) {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await supabaseAdmin.storage.from(DOWNLOAD_BUCKET).remove([file.storage_path]);
+      if (file) await supabaseAdmin.storage.from(DOWNLOAD_BUCKET).remove([file.storage_path]);
+      if (resource?.thumbnail_path) await supabaseAdmin.storage.from(THUMBNAIL_BUCKET).remove([resource.thumbnail_path]);
     }
+    return { ok: true as const };
+  });
+
+// A download's picture, shown on its list row and details page.
+export const prepareThumbnailUpload = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(thumbnailUploadSchema)
+  .handler(async ({ data, context }) => {
+    const { isAdmin } = await import("./admin.server");
+    if (!(await isAdmin(context.supabase, context.userId))) return denied;
+    const { data: resource } = await context.supabase.from("download_resources").select("id").eq("id", data.id).maybeSingle();
+    if (!resource) return failed("This download no longer exists.");
+    // The admin role was verified above, and the link only allows writing this one path.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const path = storagePathFor(resource.id, data.fileName, Date.now());
+    const { data: signed, error } = await supabaseAdmin.storage.from(THUMBNAIL_BUCKET).createSignedUploadUrl(path);
+    if (error || !signed) return failed("Could not start the picture upload.");
+    return { ok: true as const, path: signed.path, token: signed.token };
+  });
+
+export const attachThumbnail = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(attachSchema)
+  .handler(async ({ data, context }) => {
+    const { isAdmin } = await import("./admin.server");
+    if (!(await isAdmin(context.supabase, context.userId))) return denied;
+    if (!ownsStoragePath(data.id, data.path)) return failed("That picture does not belong to this download.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const bucket = supabaseAdmin.storage.from(THUMBNAIL_BUCKET);
+    const name = data.path.split("/")[1] ?? "";
+    const { data: found } = await bucket.list(data.id, { search: name });
+    if (!found?.some((object) => object.name === name)) return failed("The picture upload did not finish. Please try again.");
+    const { data: previous } = await context.supabase.from("download_resources").select("thumbnail_path").eq("id", data.id).maybeSingle();
+    if (!previous) return failed("This download no longer exists.");
+    const { error } = await context.supabase.from("download_resources").update({ thumbnail_path: data.path }).eq("id", data.id);
+    if (error) return failed("Could not attach the picture.");
+    if (previous.thumbnail_path && previous.thumbnail_path !== data.path) await bucket.remove([previous.thumbnail_path]);
+    return { ok: true as const };
+  });
+
+export const removeThumbnail = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(idSchema)
+  .handler(async ({ data, context }) => {
+    const { isAdmin } = await import("./admin.server");
+    if (!(await isAdmin(context.supabase, context.userId))) return denied;
+    const { data: previous } = await context.supabase.from("download_resources").select("thumbnail_path").eq("id", data.id).maybeSingle();
+    if (!previous?.thumbnail_path) return { ok: true as const };
+    const { error } = await context.supabase.from("download_resources").update({ thumbnail_path: null }).eq("id", data.id);
+    if (error) return failed("Could not remove the picture.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.storage.from(THUMBNAIL_BUCKET).remove([previous.thumbnail_path]);
     return { ok: true as const };
   });
 

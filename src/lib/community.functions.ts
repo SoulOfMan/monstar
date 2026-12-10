@@ -1,5 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
+import { z } from 'zod';
 import { signupSchema, downloadSchema, downloadConfirmSchema, confirmSchema } from './community-schema';
+import { THUMBNAIL_BUCKET } from './admin-schema';
 
 // Joining takes two steps: a code is emailed first, and only the right code adds the member.
 export const requestJoinCode = createServerFn({ method: 'POST' })
@@ -28,11 +30,30 @@ export const confirmJoin = createServerFn({ method: 'POST' })
 
 export const listDownloads = createServerFn({ method: 'GET' }).handler(async () => {
   const { publicDatabase } = await import('./database.server');
-  const { data, error } = await publicDatabase().from('download_resources')
-    .select('id, category, title, detail').eq('published', true).order('created_at', { ascending: false });
+  const db = publicDatabase();
+  const { data, error } = await db.from('download_resources')
+    .select('id, category, title, detail, thumbnail_path').eq('published', true).order('created_at', { ascending: false });
   if (error) throw new Error('Downloads are temporarily unavailable. Please try again.');
-  return data ?? [];
+  return (data ?? []).map(({ thumbnail_path, ...item }) => ({
+    ...item,
+    thumbnailUrl: thumbnail_path ? db.storage.from(THUMBNAIL_BUCKET).getPublicUrl(thumbnail_path).data.publicUrl : null,
+  }));
 });
+
+/** One published download for its details page; null when it does not exist or is hidden. */
+export const getDownload = createServerFn({ method: 'GET' })
+  .inputValidator(z.object({ id: z.string().max(64) }))
+  .handler(async ({ data }) => {
+    if (!z.uuid().safeParse(data.id).success) return null;
+    const { publicDatabase } = await import('./database.server');
+    const db = publicDatabase();
+    const { data: row, error } = await db.from('download_resources')
+      .select('id, category, title, detail, description, thumbnail_path').eq('id', data.id).eq('published', true).maybeSingle();
+    if (error) throw new Error('Downloads are temporarily unavailable. Please try again.');
+    if (!row) return null;
+    const { thumbnail_path, ...item } = row;
+    return { ...item, thumbnailUrl: thumbnail_path ? db.storage.from(THUMBNAIL_BUCKET).getPublicUrl(thumbnail_path).data.publicUrl : null };
+  });
 
 export const requestDownloadOtp = createServerFn({ method: 'POST' })
   .inputValidator(downloadSchema)

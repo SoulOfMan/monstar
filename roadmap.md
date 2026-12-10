@@ -25,3 +25,4 @@
 
 - [x] Members-only downloads: email and separate OTP, private files, editable email wording and end-to-end verification.
 - [x] Separate Beats, Producer packs, Samples and Presets into individual pages, with Downloads as the entry point and existing Explore links preserved.
+- [x] Give every download its own details page with a full description and an admin-uploaded picture (thumbnail).
