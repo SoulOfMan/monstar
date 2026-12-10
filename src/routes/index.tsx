@@ -5,7 +5,7 @@ import { CreditsScroll } from "@/components/site/credits-scroll";
 import { HeroMusic } from "@/components/site/hero-music";
 import { ReleasesSection } from "@/components/site/releases-section";
 import { Button } from "@/components/ui/button";
-import { ArrowDown, ArrowRight, Play } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { SocialLinks } from "@/components/site/social-links";
 import { listNames, useSite } from "@/lib/site-query";
 import { useEffect, useRef, useState } from "react";
@@ -33,7 +33,6 @@ function scrub(v: HTMLVideoElement | null, q: number) {
 
 function ScrollHero() {
   const { text, credits } = useSite();
-  const beatLink = text("latest_beat_url");
   const wrap = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const aboutVideo = useRef<HTMLVideoElement>(null);
@@ -143,18 +142,6 @@ function ScrollHero() {
           <p className="hero-role text-xs uppercase text-foreground md:text-sm">{text("hero_role")}</p>
           <h1 className="hero-title font-display">{text("hero_title")}</h1>
           <div className="hero-actions flex flex-wrap items-center gap-3">
-            <Button asChild className="hero-primary-action">
-              <Link to="/downloads" hash="packs">{text("hero_button")}</Link>
-            </Button>
-            {beatLink ? (
-              <Button asChild variant="outline" className="hero-listen-action">
-                <a href={beatLink} target="_blank" rel="noreferrer"><Play className="fill-current" /> Listen to latest beat</a>
-              </Button>
-            ) : (
-              <Button variant="outline" disabled className="hero-listen-action" title="Waiting for MonStar’s latest beat">
-                <Play className="fill-current" /> Latest beat coming soon
-              </Button>
-            )}
             <SocialLinks className="hero-socials" />
           </div>
         </div>

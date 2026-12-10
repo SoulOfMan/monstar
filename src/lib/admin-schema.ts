@@ -88,8 +88,6 @@ export const settingsGroups = [
   { title: "Home: opening", fields: [
     { key: "hero_role", label: "Small line above the name" },
     { key: "hero_title", label: "Big name" },
-    { key: "hero_button", label: "Main button" },
-    { key: "latest_beat_url", label: "Latest beat link", hint: "Paste a link to switch on the “Listen to latest beat” button." },
     { key: "hero_tagline", label: "Scrolling line" },
     { key: "hero_tagline_accent", label: "Scrolling line, highlighted ending" },
   ] },

@@ -68,7 +68,7 @@ export function HeroMusic() {
         aria-pressed={playing}
         data-testid="hero-music-toggle"
         data-playing={playing}
-        className="music-toggle fixed bottom-3 left-5 z-40 grid size-11 md:bottom-5 md:size-12 place-items-center rounded-full border border-border bg-card/85 text-foreground shadow-lg backdrop-blur-sm hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:left-10"
+        className="music-toggle fixed bottom-2 left-5 z-40 grid size-11 md:bottom-5 md:size-12 place-items-center rounded-full border border-border bg-card/85 text-foreground shadow-lg backdrop-blur-sm hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:left-10"
       >
         {playing ? <Volume2 className="size-5 text-primary" aria-hidden="true" /> : <VolumeX className="size-5" aria-hidden="true" />}
       </button>
