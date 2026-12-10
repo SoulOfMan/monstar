@@ -57,7 +57,7 @@ export function HeroMusicPanel({ settings }: { settings: Record<string, string> 
       <section className="rounded-lg border border-border bg-card p-5 md:p-6">
         <h2 className="text-lg font-semibold text-foreground">Track</h2>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          This track loops quietly on the home page, with a round sound button in the bottom corner so visitors can mute it. Phones and most browsers only allow sound after the visitor first taps, clicks or presses a key, so the music starts at that moment rather than the instant the page opens.
+          This track loops quietly on the home page and the coming soon page, with a round sound button in the bottom corner so visitors can mute it. Phones and most browsers only allow sound after the visitor first taps, clicks or presses a key, so the music starts at that moment rather than the instant the page opens.
         </p>
         {path ? (
           <div className="mt-5 grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
@@ -68,7 +68,7 @@ export function HeroMusicPanel({ settings }: { settings: Record<string, string> 
             <ConfirmDelete name="the home page music" onConfirm={onRemove} />
           </div>
         ) : (
-          <p className="mt-5 text-sm font-medium text-foreground">No track yet. The home page stays silent until you upload one.</p>
+          <p className="mt-5 text-sm font-medium text-foreground">No track yet. Both pages stay silent until you upload one.</p>
         )}
         <div className="mt-5 max-w-md">
           <Field label={path ? "Replace the track" : "Upload a track"} hint="MP3, WAV, M4A, AAC, OGG or FLAC, up to 30 MB. An MP3 loads fastest for visitors.">

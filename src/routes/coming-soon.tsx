@@ -2,6 +2,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import monstarLogo from "@/assets/monstar-logo.png.asset.json";
+import { HeroMusic } from "@/components/site/hero-music";
 import { SocialLinks } from "@/components/site/social-links";
 import { Button } from "@/components/ui/button";
 import { countdownParts } from "@/lib/launch";
@@ -77,6 +78,7 @@ function ComingSoon() {
       {launch.locked && !locked && (
         <Link to="/" className="mt-8 text-sm text-muted-foreground underline hover:text-primary">You are signed in: view the full site</Link>
       )}
+      <HeroMusic />
     </main>
   );
 }

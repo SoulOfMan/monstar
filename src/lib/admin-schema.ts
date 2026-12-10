@@ -256,7 +256,7 @@ export const launchGroups = [
 // The home page music: its switch and the wording of the floating button. The track itself is set only by an upload.
 export const heroMusicGroups = [
   { title: "Switch and button", fields: [
-    { key: "hero_music_enabled", label: "Play the music on the home page", kind: "switch", hint: "While off, the track stays saved but visitors hear nothing and see no button." },
+    { key: "hero_music_enabled", label: "Play the music on the home and coming soon pages", kind: "switch", hint: "While off, the track stays saved but visitors hear nothing and see no button." },
     { key: "hero_music_mute", label: "Button label while playing" },
     { key: "hero_music_unmute", label: "Button label while silent" },
   ] },
