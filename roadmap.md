@@ -29,3 +29,4 @@
 - [x] Separate Beats, Producer packs, Samples and Presets into individual pages, with Downloads as the entry point and existing Explore links preserved.
 - [x] Give every download its own details page with a full description and an admin-uploaded picture (thumbnail).
 - [x] Optional preview audio for beats, packs and samples, uploaded in the admin and playable on the download page.
+- [x] Preview clips play in a waveform player, and the admin picks which 40 seconds of the track become the preview.

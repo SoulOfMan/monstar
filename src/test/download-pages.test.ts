@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/community.functions", () => ({ listDownloads: vi.fn(), getDownload: vi.fn() }));
 import { downloadItemHead, downloadsForCategory } from "@/lib/download-pages";
 import { downloadCategories } from "@/lib/site-content";
+import { encodeWav, snippetRange } from "@/lib/preview-snippet";
 import { canHavePreview, downloadEditSchema, exploreDestinations, previewUploadSchema, thumbnailUploadSchema } from "@/lib/admin-schema";
 
 const resources = [
@@ -51,5 +52,27 @@ describe("download details and thumbnails", () => {
     expect(head.meta).toContainEqual({ title: "Lagos Nights | Beats | MonStar" });
     expect(head.meta).toContainEqual({ property: "og:image", content: "https://example.com/a.jpg" });
     expect(downloadItemHead([], undefined).meta).toContainEqual({ name: "robots", content: "noindex" });
+  });
+});
+
+describe("preview snippet", () => {
+  it("plays 40 seconds from where the admin starts it", () => {
+    expect(snippetRange(180, 65)).toEqual({ start: 65, end: 105, whole: false });
+  });
+  it("keeps the snippet inside the track", () => {
+    expect(snippetRange(180, 170)).toEqual({ start: 140, end: 180, whole: false });
+    expect(snippetRange(180, -5).start).toBe(0);
+  });
+  it("plays a clip of 40 seconds or less in full", () => {
+    expect(snippetRange(25, 10)).toEqual({ start: 0, end: 25, whole: true });
+    expect(snippetRange(40, 0).whole).toBe(true);
+  });
+  it("writes only the chosen part as a WAV file", () => {
+    const track = Float32Array.from({ length: 100 }, () => 0.5);
+    const wav = new DataView(encodeWav([track, track], 44100, 10, 50, false));
+    expect(wav.byteLength).toBe(44 + 40 * 2 * 2);
+    expect(wav.getUint16(22, true)).toBe(2);
+    expect(wav.getUint32(24, true)).toBe(44100);
+    expect(wav.getInt16(44, true)).toBe(Math.round(0.5 * 32767));
   });
 });

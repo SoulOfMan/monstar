@@ -6,3 +6,4 @@
 - A credit's photo and a release's cover are fetched on the server from the Spotify link (keyless oEmbed, rules in src/lib/spotify.ts) when the link changes; the browser never supplies image_url, so only Spotify-hosted images reach the site.
 - The Site check screen (health.server.ts, wording in src/lib/health.ts) probes each dependency of joining on the current host and reports names and faults only, never key values; a new host-supplied key or outside service that a public form depends on gets a probe there.
 - Download pictures (monstar-thumbnails) and preview clips (monstar-previews; only kinds passing canHavePreview) are public files under the listing id, uploaded via admin-checked signed links like the download file.
+- A preview clip is cut to the snippet length in the admin's browser before upload (rules in src/lib/preview-snippet.ts), so the full track never reaches the public preview bucket.
