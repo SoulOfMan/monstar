@@ -22,10 +22,10 @@ function Tutorials() {
       title="Tutorials"
       intro={text("tutorials_intro")}
     >
-      <div className="mx-auto grid max-w-6xl gap-6 px-6 pb-24 md:grid-cols-2 lg:grid-cols-3 md:px-12">
+      <div className="mx-auto grid max-w-6xl gap-5 px-6 pb-20 md:grid-cols-2 md:gap-6 md:px-12 md:pb-24 lg:grid-cols-3 md:max-lg:[&>article:last-child:nth-child(odd)]:col-span-2">
         {tutorials.length === 0 && <p className="text-muted-foreground">New tutorials are on the way.</p>}
         {tutorials.map((t, i) => (
-          <article key={t.id} className="rounded-lg border border-border bg-card p-8">
+          <article key={t.id} className="rounded-lg border border-border bg-card p-5 sm:p-8">
             <p className="text-sm text-primary">
               {String(i + 1).padStart(2, "0")}{t.label ? ` · ${t.label}` : ""}
             </p>

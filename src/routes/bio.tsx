@@ -24,9 +24,9 @@ function Bio() {
           {text("bio_lead")}
         </p>
         <h2 className="mt-16 text-sm uppercase tracking-[0.35em] text-primary">Credits</h2>
-        <ul className="mt-6 grid md:grid-cols-2">
+        <ul className="mt-6 grid lg:grid-cols-2">
           {credits.map((credit, i) => (
-            <li key={credit.name} className="flex items-center gap-5 border-t border-border py-6 md:odd:pr-8 md:even:pl-8">
+            <li key={credit.name} className="flex items-center gap-5 border-t border-border py-5 sm:py-6 lg:odd:pr-8 lg:even:pl-8">
               <span className="text-sm tabular-nums text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
               {withPhotos && (
                 <FallbackImage

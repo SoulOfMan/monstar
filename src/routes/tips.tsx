@@ -39,10 +39,10 @@ function Tips() {
           <section
             key={g.id}
             id={g.id}
-            className="grid scroll-mt-8 gap-8 border-t border-border py-12 md:grid-cols-[1fr_1.6fr]"
+            className="grid scroll-mt-8 gap-8 border-t border-border py-10 md:py-12 lg:grid-cols-[1fr_1.6fr] lg:gap-12"
           >
             <div>
-              <h2 className="font-display text-5xl">{g.title}</h2>
+              <h2 className="font-display text-4xl sm:text-5xl">{g.title}</h2>
               <p className="mt-4 text-muted-foreground">{text(`tips_${g.id}_intro`)}</p>
             </div>
             <ul className="grid gap-8 sm:grid-cols-2">

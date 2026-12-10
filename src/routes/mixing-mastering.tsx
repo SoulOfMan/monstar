@@ -51,7 +51,7 @@ function MixingMastering() {
           ) : (
             <ol className="mt-10 border-t border-border">
               {techniques.map((technique, index) => (
-                <li key={technique.id} className="grid gap-4 border-b border-border py-10 md:grid-cols-[8rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-10">
+                <li key={technique.id} className="grid gap-4 border-b border-border py-10 lg:grid-cols-[8rem_minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
                   <p className="font-display text-5xl text-muted-foreground">{String(index + 1).padStart(2, "0")}</p>
                   <div className="min-w-0">
                     {technique.label && <p className="mb-2 text-xs uppercase tracking-[0.3em] text-primary">{technique.label}</p>}
