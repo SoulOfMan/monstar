@@ -41,7 +41,7 @@ use the editor.
 - The home hero and About share one sticky stage and one scroll progress value, split by HERO_END/ABOUT_START in src/routes/index.tsx, so the two clips crossfade without a section boundary; any scroll-scrubbed clip is encoded with ffmpeg -g 1.
 - Scroll-linked reveals set a 0–1 CSS variable from JS (default 1 in CSS) and CSS does the motion, so content shows without scripts or under reduced motion.
 - Download category pages share one listing view to preserve OTP behavior.
-- Each download has its own page at /downloads/item/$id (one route, looked up by id, hidden or missing ones 404); list rows link to it and both use the same DownloadGate. Download pictures live in the public monstar-thumbnails bucket under the listing id (DB check on the path), uploaded only through admin-checked signed links like the files.
+- Each download has its own page, /downloads/item/$id (hidden or missing 404), sharing DownloadGate with the lists. Pictures sit in the public monstar-thumbnails bucket under the listing id, uploaded only via admin-checked signed links.
 
 - Community submissions are lead records, not login accounts; public insert-only access never exposes or overwrites existing profiles. Keep validation in community-schema.ts and writes in TanStack server functions. Country is picked from src/lib/countries.ts (generated from the server's country centre points so the names always match a pin) and the schema rejects anything else.
 - Download listings are public; private files unlock for existing members after resource-bound OTP confirmation. Return no personal records; private download_codes RPCs atomically reserve/consume codes, separate from Join.
