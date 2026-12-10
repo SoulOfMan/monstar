@@ -119,6 +119,54 @@ export type Database = {
         }
         Relationships: []
       }
+      download_codes: {
+        Row: {
+          attempts: number
+          captcha_score: number | null
+          code_hash: string
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          last_sent_at: string
+          resource_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          captcha_score?: number | null
+          code_hash: string
+          created_at?: string
+          email: string
+          expires_at: string
+          id?: string
+          last_sent_at?: string
+          resource_id: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          captcha_score?: number | null
+          code_hash?: string
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          last_sent_at?: string
+          resource_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "download_codes_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: false
+            referencedRelation: "download_resources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       download_events: {
         Row: {
           captcha_score: number | null
