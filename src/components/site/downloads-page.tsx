@@ -40,7 +40,7 @@ export function DownloadsPage({ category }: { category?: DownloadCategory }) {
           <section
             key={c.id}
             id={c.id}
-            className={active ? "grid scroll-mt-8 gap-6 border-t border-border py-12 md:grid-cols-[1fr_1.4fr]" : "scroll-mt-8 border-t border-border"}
+            className={active ? "grid scroll-mt-24 gap-6 border-t border-border py-12 md:grid-cols-[1fr_1.4fr]" : "scroll-mt-24 border-t border-border"}
           >
             {!active ? (
               <Link to={c.to} className="group flex items-center justify-between gap-6 py-10 text-foreground transition-colors hover:text-primary">

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { SiteFooter, SiteNav } from "@/components/site/site-nav";
+import { SiteFooter, SiteHeader, SiteNav } from "@/components/site/site-nav";
 import { ExploreSection } from "@/components/site/explore-section";
 import { CreditsScroll } from "@/components/site/credits-scroll";
 import { ReleasesSection } from "@/components/site/releases-section";
@@ -222,9 +222,11 @@ function ScrollHero() {
 function Index() {
   const { text, testimonials } = useSite();
   const email = text("contact_email");
+  const hero = useRef<HTMLDivElement>(null);
   return (
     <main className="bg-background text-foreground">
-      <ScrollHero />
+      <div ref={hero}><ScrollHero /></div>
+      <SiteHeader after={hero} />
 
       <CreditsScroll />
 

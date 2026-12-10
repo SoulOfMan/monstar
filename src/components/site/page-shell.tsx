@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { SiteBrand, SiteFooter, SiteNav } from "./site-nav";
+import { SiteBrand, SiteFooter, SiteHeader, SiteNav } from "./site-nav";
 
 export function PageShell({
   eyebrow,
@@ -46,10 +46,7 @@ export function PageShell({
   }
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6 md:px-12">
-        <SiteBrand />
-        <SiteNav />
-      </header>
+      <SiteHeader />
       <main>
         <section className="mx-auto max-w-6xl px-6 pb-10 pt-14 sm:pt-20 md:px-12 md:pb-12 md:pt-28">
           <p className="mb-4 text-sm uppercase tracking-[0.35em] text-primary">{eyebrow}</p>
