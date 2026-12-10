@@ -30,3 +30,4 @@
 - [x] Give every download its own details page with a full description and an admin-uploaded picture (thumbnail).
 - [x] Optional preview audio for beats, packs and samples, uploaded in the admin and playable on the download page.
 - [x] Preview clips play in a waveform player, and the admin picks which 40 seconds of the track become the preview.
+- [x] Download links use the item's name instead of its id (old links redirect), and visitors can rate each download with stars.

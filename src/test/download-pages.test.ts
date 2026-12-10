@@ -3,6 +3,7 @@ vi.mock("@/lib/community.functions", () => ({ listDownloads: vi.fn(), getDownloa
 import { downloadItemHead, downloadsForCategory } from "@/lib/download-pages";
 import { downloadCategories } from "@/lib/site-content";
 import { encodeWav, snippetRange } from "@/lib/preview-snippet";
+import { ratingAverage, ratingSchema } from "@/lib/download-rating";
 import { canHavePreview, downloadEditSchema, exploreDestinations, previewUploadSchema, thumbnailUploadSchema } from "@/lib/admin-schema";
 
 const resources = [
@@ -74,5 +75,25 @@ describe("preview snippet", () => {
     expect(wav.getUint16(22, true)).toBe(2);
     expect(wav.getUint32(24, true)).toBe(44100);
     expect(wav.getInt16(44, true)).toBe(Math.round(0.5 * 32767));
+  });
+});
+
+describe("star ratings", () => {
+  const resourceId = "3f0f6f0a-6f6b-4c58-9a57-0d7c3f5f3f10";
+  const device = "0b9d6c1e-7a1f-4a52-9d0e-2f6c1b7a9e11";
+  it("accepts one to five whole stars only", () => {
+    expect(ratingSchema.safeParse({ resourceId, device, stars: 1 }).success).toBe(true);
+    expect(ratingSchema.safeParse({ resourceId, device, stars: 5 }).success).toBe(true);
+    expect(ratingSchema.safeParse({ resourceId, device, stars: 0 }).success).toBe(false);
+    expect(ratingSchema.safeParse({ resourceId, device, stars: 6 }).success).toBe(false);
+    expect(ratingSchema.safeParse({ resourceId, device, stars: 4.5 }).success).toBe(false);
+  });
+  it("needs a device id, so each device rates once", () => {
+    expect(ratingSchema.safeParse({ resourceId, device: "", stars: 4 }).success).toBe(false);
+  });
+  it("shows the average to one decimal, and nothing before the first rating", () => {
+    expect(ratingAverage(9, 2)).toBe(4.5);
+    expect(ratingAverage(13, 3)).toBe(4.3);
+    expect(ratingAverage(0, 0)).toBeNull();
   });
 });

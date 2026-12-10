@@ -1,6 +1,6 @@
 // Google reCAPTCHA v3 (score based): rules shared by the server check and its tests.
 export const CAPTCHA_MIN_SCORE = 0.5;
-export type CaptchaAction = "join" | "download" | "signin";
+export type CaptchaAction = "join" | "download" | "signin" | "rate";
 export type CaptchaReply = { success?: boolean; score?: number; action?: string; hostname?: string; "error-codes"?: string[] };
 /** Why a form was refused: "no-token" and "unreachable" happen before Google gives a verdict. */
 export type CaptchaWhy = "no-token" | "unreachable" | "rejected" | "wrong-action" | "no-score" | "low-score";

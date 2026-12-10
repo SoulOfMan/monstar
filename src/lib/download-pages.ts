@@ -6,10 +6,10 @@ import { pageHead } from "./seo";
 
 export type DownloadCategory = (typeof downloadCategories)[number]["id"];
 export const downloadsQuery = queryOptions({ queryKey: ["downloads"], queryFn: () => listDownloads() });
-export const downloadQuery = (id: string) => queryOptions({
-  queryKey: ["downloads", id],
+export const downloadQuery = (slug: string) => queryOptions({
+  queryKey: ["downloads", slug],
   queryFn: async () => {
-    const item = await getDownload({ data: { id } });
+    const item = await getDownload({ data: { slug } });
     if (!item) throw notFound();
     return item;
   },

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { DownloadGate } from "@/components/site/download-gate";
 import { DownloadThumbnail } from "@/components/site/download-details";
 import { Donation } from "@/components/site/donation";
+import { RatingStars } from "@/components/site/download-rating";
 
 export function DownloadsPage({ category }: { category?: DownloadCategory }) {
   const { text, captchaSiteKey } = useSite();
@@ -62,13 +63,14 @@ export function DownloadsPage({ category }: { category?: DownloadCategory }) {
               <ul>
                 {c.items.map((item) => (
                   <li key={item.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 border-b border-border py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-                    <Link to="/downloads/item/$id" params={{ id: item.id }} aria-label={`${text("downloads_item_view")}: ${item.title}`} className="shrink-0">
+                    <Link to="/downloads/item/$slug" params={{ slug: item.slug }} aria-label={`${text("downloads_item_view")}: ${item.title}`} className="shrink-0">
                       <DownloadThumbnail url={item.thumbnailUrl} title="" className="size-16 sm:size-20" />
                     </Link>
                     <div className="min-w-0">
-                      <Link to="/downloads/item/$id" params={{ id: item.id }} className="block truncate text-lg text-foreground transition-colors hover:text-primary">{item.title}</Link>
+                      <Link to="/downloads/item/$slug" params={{ slug: item.slug }} className="block truncate text-lg text-foreground transition-colors hover:text-primary">{item.title}</Link>
                       <p className="truncate text-sm text-muted-foreground">{item.detail}</p>
-                      <Link to="/downloads/item/$id" params={{ id: item.id }} className="mt-1 inline-block text-sm text-primary hover:underline">{text("downloads_item_view")}</Link>
+                      <RatingStars sum={item.ratingSum} count={item.ratingCount} className="mt-1 flex" />
+                      <Link to="/downloads/item/$slug" params={{ slug: item.slug }} className="mt-1 inline-block text-sm text-primary hover:underline">{text("downloads_item_view")}</Link>
                     </div>
                     <Button
                       onClick={() => setSelected(item.id)}

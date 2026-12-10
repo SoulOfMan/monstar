@@ -11,6 +11,7 @@ import { downloadCategories } from "@/lib/site-content";
 import { useSite } from "@/lib/site-query";
 import { Donation } from "@/components/site/donation";
 import { PreviewPlayer } from "@/components/site/preview-player";
+import { DownloadRating } from "@/components/site/download-rating";
 
 /** The picture for a download, or a neutral tile when the owner has not added one. */
 export function DownloadThumbnail({ url, title, className = "", eager = false }: { url: string | null; title: string; className?: string; eager?: boolean }) {
@@ -26,10 +27,10 @@ export function DownloadThumbnail({ url, title, className = "", eager = false }:
   );
 }
 
-export function DownloadDetailsPage({ id }: { id: string }) {
+export function DownloadDetailsPage({ slug }: { slug: string }) {
   const { text, captchaSiteKey } = useSite();
   useCaptcha(captchaSiteKey);
-  const { data: item } = useSuspenseQuery(downloadQuery(id));
+  const { data: item } = useSuspenseQuery(downloadQuery(slug));
   const [open, setOpen] = useState(false);
   const category = downloadCategories.find((entry) => entry.id === item.category);
   return (
@@ -59,6 +60,7 @@ export function DownloadDetailsPage({ id }: { id: string }) {
               </>
             )}
           </div>
+          <DownloadRating key={item.id} resource={item} />
           {category && (
             <Link to={category.to} className="mt-10 inline-flex items-center gap-2 text-primary hover:underline">
               <ArrowLeft className="size-4" /> {text("downloads_item_back")} {category.title}
