@@ -12,7 +12,15 @@ export const Route = createFileRoute("/_authenticated/admin")({
     return tab && tab !== "overview" ? { tab } : {};
   },
   loader: ({ context }) => context.queryClient.ensureQueryData(adminQuery),
-  head: () => ({ meta: [{ title: "Admin | MonStar" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ meta: [
+    { title: "Admin | MonStar" },
+    { name: "description", content: "Manage MonStar downloads, music and community content." },
+    { property: "og:title", content: "Admin | MonStar" },
+    { property: "og:description", content: "Manage MonStar downloads, music and community content." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex, nofollow" },
+  ] }),
   errorComponent: AdminLoadError,
   notFoundComponent: () => <AdminFrame><p>Not found.</p></AdminFrame>,
   component: Admin,

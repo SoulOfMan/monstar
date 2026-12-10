@@ -15,6 +15,7 @@ const letters: { text: string; status: number }[] = [];
 let code = '';
 let membersBefore = 0;
 let pinsBefore = 0;
+const browserScript = "import asyncio, os\nfrom pathlib import Path\nfrom playwright.async_api import async_playwright, expect\nROOT=Path('/tmp/browser/download-otp')\nROOT.mkdir(parents=True,exist_ok=True)\nasync def main():\n async with async_playwright() as p:\n  b=await p.chromium.launch(headless=True)\n  page=await b.new_page(viewport={'width':390,'height':844})\n  errors=[]\n  page.on('pageerror',lambda e:errors.append(str(e)))\n  await page.goto('http://localhost:8080/downloads',wait_until='networkidle')\n  await page.get_by_text('Other OTP QA sample',exact=True).locator('..').locator('..').get_by_role('button',name='Download',exact=True).click()\n  await page.get_by_label('Community email').fill('delivered@resend.dev')\n  await page.get_by_role('button',name='Send download code',exact=True).click()\n  await expect(page.get_by_label('6-digit code',exact=True)).to_be_visible(timeout=20000)\n  await page.get_by_label('6-digit code',exact=True).fill(os.environ['TEST_DOWNLOAD_CODE'])\n  await page.get_by_role('button',name='Confirm download',exact=True).click()\n  await expect(page.get_by_role('link',name='Save file',exact=True)).to_be_visible(timeout=20000)\n  await page.get_by_role('heading',name='Confirm your download').locator('..').screenshot(path=str(ROOT/'ready-phone.png'))\n  async with page.expect_download() as d:\n   await page.get_by_role('link',name='Save file',exact=True).click()\n  download=await d.value\n  await download.save_as(str(ROOT/'downloaded.txt'))\n  assert (ROOT/'downloaded.txt').read_text()=='MonStar download OTP test file\\n'\n  assert not errors\n  print('Real page: email request, OTP confirmation, private file download and mobile layout passed.')\n  await b.close()\nasyncio.run(main())\n";
 const run = process.env['RUN_DOWNLOAD_INTEGRATION'] === '1';
 
 describe.skipIf(!run)('real member download OTP and private file', () => {
@@ -40,10 +41,14 @@ describe.skipIf(!run)('real member download OTP and private file', () => {
     const result = await requestDownloadCode('not-a-member-qa@example.com', first, 0.9);
     expect(result).toEqual({ ok: false, reason: 'member' });
     expect(letters).toHaveLength(0);
+    expect((await db.from('download_codes').select('id').eq('email', 'not-a-member-qa@example.com')).data).toHaveLength(0);
   });
   it('emails one code and sends nothing again within 60 seconds', async () => {
     expect(await requestDownloadCode(email, first, 0.9)).toEqual({ ok: true });
     expect(letters).toHaveLength(1);
+    const timing = await db.from('download_codes').select('created_at, expires_at').eq('email', email).eq('resource_id', first).single();
+    if (!timing.data) throw new Error('Missing test code timing');
+    expect(Math.round((Date.parse(timing.data.expires_at) - Date.parse(timing.data.created_at)) / 1000)).toBe(600);
     expect(letters[0]?.status).toBe(200);
     const found = letters[0]?.text.match(/\b\d{6}\b/);
     if (!found?.[0]) throw new Error('The test code email contained no code');
@@ -97,7 +102,7 @@ describe.skipIf(!run)('real member download OTP and private file', () => {
     expect(await requestDownloadCode(email, other, 0.9)).toEqual({ ok: true });
     const browserCode = letters.at(-1)?.text.match(/\b\d{6}\b/)?.[0];
     if (!browserCode) throw new Error('No code for the browser test');
-    const browser = spawnSync('python3', ['/tmp/browser/download-otp/complete.py'], { env: { ...process.env, TEST_DOWNLOAD_CODE: browserCode }, encoding: 'utf8', timeout: 90000 });
+    const browser = spawnSync('python3', ['-c', browserScript], { env: { ...process.env, TEST_DOWNLOAD_CODE: browserCode }, encoding: 'utf8', timeout: 90000 });
     if (browser.status !== 0) throw new Error(`Browser download check failed: ${browser.stderr}`);
     expect(browser.stdout).toContain('private file download');
   }, 120000);

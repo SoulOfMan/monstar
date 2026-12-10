@@ -14,6 +14,10 @@ export const Route = createFileRoute("/auth")({
     meta: [
       { title: "Admin sign in | MonStar" },
       { name: "description", content: "Sign in to manage the MonStar site." },
+      { property: "og:title", content: "Admin sign in | MonStar" },
+      { property: "og:description", content: "Sign in to manage the MonStar site." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

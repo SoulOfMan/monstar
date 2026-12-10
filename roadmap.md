@@ -4,7 +4,7 @@
 - [ ] Hero listening button — the owner pastes the latest beat link in the admin (Site text).
 - [x] Connect the user’s existing Supabase project.
 - [x] Create community sign-up and download tables, save Join profiles, and prepare free downloads gated by name and email.
-- [ ] Verify a real download end to end — waits on the user’s first file; private storage and gated download service are ready.
+- [x] Verify a private download end to end with temporary member, emailed OTP and test file; service and mobile browser checks passed.
 - [ ] Add real beats, packs, samples and presets to Downloads — the owner uploads them in the admin page.
 - [x] Remove the duplicate Instrumentals category from Downloads, admin controls and Explore; retain Beats.
 - [x] Private admin page for downloads, uploads, tutorials, tips, motivation and community sign-ups.
@@ -23,4 +23,4 @@
 - [x] Releases section on the home page after the credits, with an admin Releases screen that fetches cover and title from a Spotify link.
 - [ ] Add MonStar's releases — the owner pastes each Spotify link in the admin (Releases); the section stays hidden until the first one.
 
-- [ ] Members-only downloads: email and separate OTP, private files, editable email wording and end-to-end verification.
+- [x] Members-only downloads: email and separate OTP, private files, editable email wording and end-to-end verification.

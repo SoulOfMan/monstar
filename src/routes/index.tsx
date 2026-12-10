@@ -8,13 +8,13 @@ import { ArrowDown, ArrowRight, Play } from "lucide-react";
 import { SocialLinks } from "@/components/site/social-links";
 import { listNames, useSite } from "@/lib/site-query";
 import { useEffect, useRef, useState } from "react";
+import { pageHead } from "@/lib/seo";
 import heroVideo from "@/assets/monstar_hero_v2.mp4.asset.json";
 import aboutClip from "@/assets/monstar_about.mp4.asset.json";
 import monstarLogo from "@/assets/monstar-logo.png.asset.json";
 
 export const Route = createFileRoute("/")({
-  // Title and description come from the admin-managed site text set in the root route.
-  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: ({ matches }) => pageHead(matches, "home"),
   component: Index,
 });
 
