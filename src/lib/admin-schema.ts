@@ -36,10 +36,10 @@ export const mixAttachSchema = z.object({ id, slot: z.enum(mixSlots), path: z.st
 
 // Pages an Explore tile can open. Fixed here because each one must be a real page of the site.
 export const exploreDestinations = [
-  { value: "/downloads#beats", label: "Downloads — Beats", to: "/downloads", hash: "beats" },
-  { value: "/downloads#packs", label: "Downloads — Producer packs", to: "/downloads", hash: "packs" },
-  { value: "/downloads#samples", label: "Downloads — Samples", to: "/downloads", hash: "samples" },
-  { value: "/downloads#presets", label: "Downloads — Presets", to: "/downloads", hash: "presets" },
+  { value: "/downloads#beats", label: "Downloads — Beats", to: "/downloads/beats", hash: "" },
+  { value: "/downloads#packs", label: "Downloads — Producer packs", to: "/downloads/packs", hash: "" },
+  { value: "/downloads#samples", label: "Downloads — Samples", to: "/downloads/samples", hash: "" },
+  { value: "/downloads#presets", label: "Downloads — Presets", to: "/downloads/presets", hash: "" },
   { value: "/downloads", label: "Downloads — all", to: "/downloads", hash: "" },
   { value: "/tutorials", label: "Tutorials", to: "/tutorials", hash: "" },
   { value: "/tips#music", label: "Tips — Music", to: "/tips", hash: "music" },

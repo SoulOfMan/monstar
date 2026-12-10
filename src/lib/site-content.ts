@@ -14,10 +14,10 @@ export const navLinks = [
 
 // Download sections. Their descriptions, like all other wording, are edited in the admin area.
 export const downloadCategories = [
-  { id: "beats", title: "Beats", audience: "For artists" },
-  { id: "packs", title: "Producer packs", audience: "For producers" },
-  { id: "samples", title: "Samples", audience: "For producers" },
-  { id: "presets", title: "Presets", audience: "For producers" },
+  { id: "beats", to: "/downloads/beats", title: "Beats", audience: "For artists" },
+  { id: "packs", to: "/downloads/packs", title: "Producer packs", audience: "For producers" },
+  { id: "samples", to: "/downloads/samples", title: "Samples", audience: "For producers" },
+  { id: "presets", to: "/downloads/presets", title: "Presets", audience: "For producers" },
 ] as const;
 
 // Tip topics. The tips, tutorials and motivation quotes themselves are managed in the admin area.

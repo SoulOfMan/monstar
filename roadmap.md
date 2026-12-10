@@ -24,3 +24,4 @@
 - [ ] Add MonStar's releases — the owner pastes each Spotify link in the admin (Releases); the section stays hidden until the first one.
 
 - [x] Members-only downloads: email and separate OTP, private files, editable email wording and end-to-end verification.
+- [x] Separate Beats, Producer packs, Samples and Presets into individual pages, with Downloads as the entry point and existing Explore links preserved.
