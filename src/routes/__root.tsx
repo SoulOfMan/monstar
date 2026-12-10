@@ -3,6 +3,7 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
+  redirect,
   useRouter,
   HeadContent,
   Scripts,
@@ -15,6 +16,8 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 import { getSiteContent } from "@/lib/content.functions";
+import { launchAllows } from "@/lib/launch";
+import { launchQuery } from "@/lib/site-query";
 
 function NotFoundComponent() {
   return (
@@ -78,6 +81,18 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   // Site text and short lists for every page; kept for a minute so moving between pages does not refetch.
+  // Coming soon: while the site is locked every page except the allowed few leads to the countdown.
+  // This hides the pages; it is not a security boundary. A signed-in browser (the owner) keeps the full site.
+  beforeLoad: async ({ context, location }) => {
+    const launch = await context.queryClient.fetchQuery(launchQuery);
+    if (!launch.locked) {
+      if (location.pathname === "/coming-soon") throw redirect({ to: "/" });
+      return;
+    }
+    if (launchAllows(location.pathname, launch)) return;
+    if (typeof window !== "undefined" && (await supabase.auth.getSession()).data.session) return;
+    throw redirect({ to: "/coming-soon" });
+  },
   loader: () => getSiteContent(),
   staleTime: 60_000,
   head: ({ loaderData }) => {

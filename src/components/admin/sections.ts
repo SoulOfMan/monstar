@@ -1,5 +1,5 @@
 import {
-  Activity, Award, Disc3, Download, Flame, GraduationCap, LayoutDashboard, LayoutGrid, Lightbulb, MapPin, Music2, Quote, Search, Share2, SlidersHorizontal, Type, Users,
+  Activity, Award, Disc3, Download, Flame, GraduationCap, LayoutDashboard, LayoutGrid, Lightbulb, MapPin, Music2, Quote, Rocket, Search, Share2, SlidersHorizontal, Type, Users,
   type LucideIcon,
 } from "lucide-react";
 
@@ -9,6 +9,7 @@ type Section = { id: string; label: string; group: string; icon: LucideIcon; sit
 // Every screen of the admin area, in menu order. The group is the heading it sits under in the menu.
 export const adminSections = [
   { id: "overview", label: "Overview", group: "", icon: LayoutDashboard },
+  { id: "launch", label: "Coming soon", group: "", icon: Rocket },
   { id: "downloads", label: "Downloads", group: "Library", icon: Download, site: { to: "/downloads" } },
   { id: "tutorials", label: "Tutorials", group: "Library", icon: GraduationCap, site: { to: "/tutorials" } },
   { id: "tips", label: "Tips", group: "Library", icon: Lightbulb, site: { to: "/tips" } },

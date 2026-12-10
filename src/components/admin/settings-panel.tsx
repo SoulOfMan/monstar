@@ -8,8 +8,38 @@ import { settingsSchema } from "@/lib/admin-schema";
 import { saveSettings } from "@/lib/admin.functions";
 import { Chips, EmptyState, Field, SearchBox, fieldClass } from "./shared";
 
-type SettingField = { key: string; label: string; hint?: string; long?: boolean; ideal?: number };
+type SettingField = { key: string; label: string; hint?: string; long?: boolean; ideal?: number; kind?: "switch" | "date" };
 type SettingGroup = { title: string; fields: readonly SettingField[] };
+
+// The saved moment shown in the admin's own time zone, and back again.
+const toLocal = (iso: string) => {
+  const at = Date.parse(iso);
+  return Number.isFinite(at) ? new Date(at - new Date(at).getTimezoneOffset() * 60_000).toISOString().slice(0, 16) : "";
+};
+const toIso = (local: string) => {
+  const at = Date.parse(local);
+  return Number.isFinite(at) ? new Date(at).toISOString() : "";
+};
+
+/** A switch or a date picker. The saved value travels in a hidden box, so an off switch is saved as off. */
+function SettingControl({ field, initial }: { field: SettingField; initial: string }) {
+  const [value, setValue] = useState(initial);
+  return (
+    <div>
+      <input type="hidden" name={field.key} value={value} />
+      {field.kind === "switch" ? (
+        <label className="flex items-start gap-3 text-sm font-medium text-foreground">
+          <input type="checkbox" checked={value === "on"} onChange={(event) => setValue(event.target.checked ? "on" : "")} className="mt-0.5 size-5 shrink-0 accent-primary" />
+          <span>{field.label}{field.hint && <span className="mt-1 block text-xs font-normal text-muted-foreground">{field.hint}</span>}</span>
+        </label>
+      ) : (
+        <Field label={field.label} {...(field.hint ? { hint: field.hint } : {})}>
+          <input type="datetime-local" value={toLocal(value)} onChange={(event) => setValue(toIso(event.target.value))} className={fieldClass} />
+        </Field>
+      )}
+    </div>
+  );
+}
 
 function SettingInput({ field, initial }: { field: SettingField; initial: string }) {
   const [length, setLength] = useState(initial.length);
@@ -57,7 +87,7 @@ export function SettingsPanel({ settings, groups, intro, saveLabel }: { settings
     try {
       const result = await save({ data: parsed.data });
       if (!result.ok) { setError(result.message); return; }
-      await Promise.all([queryClient.invalidateQueries({ queryKey: ["admin"] }), router.invalidate()]);
+      await Promise.all([queryClient.invalidateQueries({ queryKey: ["admin"] }), queryClient.invalidateQueries({ queryKey: ["launch"] }), router.invalidate()]);
       setDirty(false);
       toast.success("Saved");
     } catch { setError("Something went wrong. Please try again."); }
@@ -82,7 +112,7 @@ export function SettingsPanel({ settings, groups, intro, saveLabel }: { settings
                 <div className="clear-both grid gap-5 md:grid-cols-2">
                   {group.fields.map((field) => (
                     <div key={field.key} hidden={!matches(group, field)} className={field.long ? "md:col-span-2" : ""}>
-                      <SettingInput field={field} initial={settings[field.key] ?? ""} />
+                      {field.kind ? <SettingControl field={field} initial={settings[field.key] ?? ""} /> : <SettingInput field={field} initial={settings[field.key] ?? ""} />}
                     </div>
                   ))}
                 </div>

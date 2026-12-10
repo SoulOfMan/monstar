@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isLaunchValue } from "./launch";
 import { spotifyArtistId, spotifyReleaseUrl } from "./spotify";
 import { socialPlatformIds } from "./social-platforms";
 
@@ -221,10 +222,30 @@ export const seoGroups = seoPages.map(([, title, prefix]) => ({
   ],
 }));
 
-const settingKeys = new Set<string>([...settingsGroups, ...seoGroups].flatMap((group) => group.fields.map((field) => field.key)));
+// The coming soon page: its switches and date, then its wording.
+export const launchGroups = [
+  { title: "Switch and date", fields: [
+    { key: "launch_enabled", label: "Show the coming soon page", kind: "switch", hint: "While on, visitors see the countdown instead of the site. The site opens by itself at the launch date." },
+    { key: "launch_join_enabled", label: "Keep Join open while the site is locked", kind: "switch", hint: "Adds a Join button under the countdown so people can sign up before launch." },
+    { key: "launch_date", label: "Launch date and time", kind: "date", hint: "In your own local time. Leave empty to show the page without a countdown until you switch it off." },
+  ] },
+  { title: "Wording", fields: [
+    { key: "launch_eyebrow", label: "Small line above the heading" },
+    { key: "launch_heading", label: "Heading" },
+    { key: "launch_message", label: "Message", long: true },
+    { key: "launch_join_button", label: "Join button" },
+    { key: "launch_days", label: "Countdown: days label" },
+    { key: "launch_hours", label: "Countdown: hours label" },
+    { key: "launch_minutes", label: "Countdown: minutes label" },
+    { key: "launch_seconds", label: "Countdown: seconds label" },
+  ] },
+] as const;
+
+const settingKeys = new Set<string>([...settingsGroups, ...seoGroups, ...launchGroups].flatMap((group) => group.fields.map((field) => field.key)));
 export const settingsSchema = z.object({
   values: z.record(z.string(), z.string().trim().max(600))
-    .refine((values) => Object.keys(values).every((key) => settingKeys.has(key)), "Unknown site text."),
+    .refine((values) => Object.keys(values).every((key) => settingKeys.has(key)), "Unknown site text.")
+    .refine((values) => Object.entries(values).every(([key, value]) => isLaunchValue(key, value)), "Check the launch date."),
 });
 export const moveSchema = z.object({ id, direction: z.enum(["up", "down"]) });
 

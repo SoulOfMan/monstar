@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { navLinks } from "@/lib/site-content";
-import { useSite } from "@/lib/site-query";
+import { useLocked, useSite } from "@/lib/site-query";
 import { SocialLinks } from "./social-links";
 
 export function SiteBrand() {
@@ -22,9 +22,12 @@ const pageLinks = navLinks.filter((l) => l.group === "pages" && l.to !== "/join"
 /** The one menu for every page: links in a row on wide screens, a slide-in panel on phones and tablets. */
 export function SiteNav({ tone = "page" }: { tone?: "page" | "hero" }) {
   const [open, setOpen] = useState(false);
+  const locked = useLocked();
   const link = tone === "hero" ? "hero-nav-link" : "site-nav-link";
   const join = tone === "hero" ? "hero-nav-link hero-join" : "site-nav-link site-nav-join";
   const panelLink = "rounded-md px-3 py-3 text-base hover:bg-muted";
+  // Before launch the other pages are closed, so the menu would only lead back to the countdown.
+  if (locked) return null;
   return (
     <nav aria-label="Main" className="flex shrink-0 items-center gap-1 lg:gap-2">
       <div className="hidden items-center gap-1 lg:flex lg:gap-2">
@@ -84,17 +87,20 @@ export function SiteNav({ tone = "page" }: { tone?: "page" | "hero" }) {
 
 export function SiteFooter() {
   const { text } = useSite();
+  const locked = useLocked();
   return (
     <footer className="flex flex-col flex-wrap items-center justify-between gap-4 border-t border-border px-6 py-8 text-sm text-muted-foreground md:flex-row md:px-12">
       <span>{text("footer_text")}</span>
       <SocialLinks />
-      <div className="flex flex-wrap justify-center gap-6">
-        {navLinks.map((l) => (
-          <Link key={l.to} to={l.to} className="hover:text-primary">
-            {l.label}
-          </Link>
-        ))}
-      </div>
+      {!locked && (
+        <div className="flex flex-wrap justify-center gap-6">
+          {navLinks.map((l) => (
+            <Link key={l.to} to={l.to} className="hover:text-primary">
+              {l.label}
+            </Link>
+          ))}
+        </div>
+      )}
       {text("footer_credit") && (
         <p className="w-full text-center text-xs md:order-last">
           {/^https?:\/\//i.test(text("footer_credit_url")) ? (

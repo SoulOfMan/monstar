@@ -7,6 +7,9 @@ import { PREVIEW_BUCKET, THUMBNAIL_BUCKET, canHavePreview } from './admin-schema
 export const requestJoinCode = createServerFn({ method: 'POST' })
   .inputValidator(signupSchema)
   .handler(async ({ data }) => {
+    // While the site is locked, joining works only if the owner kept it open.
+    const { readLaunch } = await import('./launch.server');
+    if (!(await readLaunch()).joinOpen) return { ok: false, reason: 'unavailable' as const };
     const { checkCaptcha } = await import('./captcha.server');
     const captcha = await checkCaptcha(data.captchaToken, 'join');
     if (!captcha.ok) return { ok: false, reason: 'check' as const };
