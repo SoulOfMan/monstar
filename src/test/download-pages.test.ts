@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/community.functions", () => ({ listDownloads: vi.fn(), getDownload: vi.fn() }));
 import { downloadItemHead, downloadsForCategory } from "@/lib/download-pages";
 import { downloadCategories } from "@/lib/site-content";
-import { downloadEditSchema, exploreDestinations, thumbnailUploadSchema } from "@/lib/admin-schema";
+import { canHavePreview, downloadEditSchema, exploreDestinations, previewUploadSchema, thumbnailUploadSchema } from "@/lib/admin-schema";
 
 const resources = [
   { id: "beat", category: "beats" },
@@ -31,6 +31,16 @@ describe("download details and thumbnails", () => {
     expect(thumbnailUploadSchema.safeParse({ id, fileName: "cover.webp" }).success).toBe(true);
     expect(thumbnailUploadSchema.safeParse({ id, fileName: "beat.zip" }).success).toBe(false);
     expect(thumbnailUploadSchema.safeParse({ id, fileName: "cover.png.exe" }).success).toBe(false);
+  });
+  it("offers a preview clip for beats, packs and samples only", () => {
+    expect(["beats", "packs", "samples"].every(canHavePreview)).toBe(true);
+    expect(canHavePreview("presets")).toBe(false);
+  });
+  it("accepts only audio as a preview", () => {
+    expect(previewUploadSchema.safeParse({ id, fileName: "preview.mp3" }).success).toBe(true);
+    expect(previewUploadSchema.safeParse({ id, fileName: "preview.WAV" }).success).toBe(true);
+    expect(previewUploadSchema.safeParse({ id, fileName: "pack.zip" }).success).toBe(false);
+    expect(previewUploadSchema.safeParse({ id, fileName: "cover.png" }).success).toBe(false);
   });
   it("keeps a full description with each download", () => {
     expect(downloadEditSchema.parse({ category: "beats", title: "Lagos Nights", description: " 102 BPM stems " }).description).toBe("102 BPM stems");

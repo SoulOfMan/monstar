@@ -243,6 +243,7 @@ export type Database = {
           description: string
           detail: string
           id: string
+          preview_path: string | null
           published: boolean
           thumbnail_path: string | null
           title: string
@@ -255,6 +256,7 @@ export type Database = {
           description?: string
           detail?: string
           id?: string
+          preview_path?: string | null
           published?: boolean
           thumbnail_path?: string | null
           title: string
@@ -266,6 +268,7 @@ export type Database = {
           description?: string
           detail?: string
           id?: string
+          preview_path?: string | null
           published?: boolean
           thumbnail_path?: string | null
           title?: string

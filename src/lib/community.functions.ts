@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { signupSchema, downloadSchema, downloadConfirmSchema, confirmSchema } from './community-schema';
-import { THUMBNAIL_BUCKET } from './admin-schema';
+import { PREVIEW_BUCKET, THUMBNAIL_BUCKET, canHavePreview } from './admin-schema';
 
 // Joining takes two steps: a code is emailed first, and only the right code adds the member.
 export const requestJoinCode = createServerFn({ method: 'POST' })
@@ -32,10 +32,11 @@ export const listDownloads = createServerFn({ method: 'GET' }).handler(async () 
   const { publicDatabase } = await import('./database.server');
   const db = publicDatabase();
   const { data, error } = await db.from('download_resources')
-    .select('id, category, title, detail, thumbnail_path').eq('published', true).order('created_at', { ascending: false });
+    .select('id, category, title, detail, thumbnail_path, preview_path').eq('published', true).order('created_at', { ascending: false });
   if (error) throw new Error('Downloads are temporarily unavailable. Please try again.');
-  return (data ?? []).map(({ thumbnail_path, ...item }) => ({
+  return (data ?? []).map(({ thumbnail_path, preview_path, ...item }) => ({
     ...item,
+    previewUrl: preview_path && canHavePreview(item.category) ? db.storage.from(PREVIEW_BUCKET).getPublicUrl(preview_path).data.publicUrl : null,
     thumbnailUrl: thumbnail_path ? db.storage.from(THUMBNAIL_BUCKET).getPublicUrl(thumbnail_path).data.publicUrl : null,
   }));
 });
@@ -48,11 +49,13 @@ export const getDownload = createServerFn({ method: 'GET' })
     const { publicDatabase } = await import('./database.server');
     const db = publicDatabase();
     const { data: row, error } = await db.from('download_resources')
-      .select('id, category, title, detail, description, thumbnail_path').eq('id', data.id).eq('published', true).maybeSingle();
+      .select('id, category, title, detail, description, thumbnail_path, preview_path').eq('id', data.id).eq('published', true).maybeSingle();
     if (error) throw new Error('Downloads are temporarily unavailable. Please try again.');
     if (!row) return null;
-    const { thumbnail_path, ...item } = row;
-    return { ...item, thumbnailUrl: thumbnail_path ? db.storage.from(THUMBNAIL_BUCKET).getPublicUrl(thumbnail_path).data.publicUrl : null };
+    const { thumbnail_path, preview_path, ...item } = row;
+    return { ...item,
+      previewUrl: preview_path && canHavePreview(item.category) ? db.storage.from(PREVIEW_BUCKET).getPublicUrl(preview_path).data.publicUrl : null,
+      thumbnailUrl: thumbnail_path ? db.storage.from(THUMBNAIL_BUCKET).getPublicUrl(thumbnail_path).data.publicUrl : null };
   });
 
 export const requestDownloadOtp = createServerFn({ method: 'POST' })

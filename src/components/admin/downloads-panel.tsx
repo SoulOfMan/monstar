@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
-import { DOWNLOAD_BUCKET, THUMBNAIL_BUCKET, THUMBNAIL_MAX_BYTES, downloadEditSchema, isThumbnailName } from "@/lib/admin-schema";
-import { attachDownloadFile, attachThumbnail, deleteDownload, prepareDownloadUpload, prepareThumbnailUpload, removeThumbnail, saveDownload, setDownloadPublished } from "@/lib/admin.functions";
+import { DOWNLOAD_BUCKET, PREVIEW_BUCKET, PREVIEW_MAX_BYTES, THUMBNAIL_BUCKET, THUMBNAIL_MAX_BYTES, canHavePreview, downloadEditSchema, isPreviewName, isThumbnailName } from "@/lib/admin-schema";
+import { attachDownloadFile, attachPreview, attachThumbnail, preparePreviewUpload, removePreview, deleteDownload, prepareDownloadUpload, prepareThumbnailUpload, removeThumbnail, saveDownload, setDownloadPublished } from "@/lib/admin.functions";
 import { downloadCategories } from "@/lib/site-content";
 import { ConfirmDelete, EmptyState, Field, ListToolbar, LiveSwitch, NoMatches, fieldClass, plural, rowClass, useListFilter, type AdminDownload } from "./shared";
 
@@ -26,6 +26,12 @@ export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
   const prepareThumb = useServerFn(prepareThumbnailUpload);
   const attachThumb = useServerFn(attachThumbnail);
   const clearThumb = useServerFn(removeThumbnail);
+  const preparePrev = useServerFn(preparePreviewUpload);
+  const attachPrev = useServerFn(attachPreview);
+  const clearPrev = useServerFn(removePreview);
+  // The preview box only shows for types that can have one, so the chosen type is tracked while editing.
+  const [kind, setKind] = useState("beats");
+  const openEditor = (item: AdminDownload | "new") => { setError(""); setKind(item === "new" ? "beats" : item.category); setEditing(item); };
 
   const refresh = () => Promise.all([
     queryClient.invalidateQueries({ queryKey: ["admin"] }),
@@ -39,6 +45,8 @@ export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
     const file = form.get("file");
     const picture = form.get("thumbnail");
     const hasPicture = picture instanceof File && picture.size > 0;
+    const clip = form.get("preview");
+    const hasClip = clip instanceof File && clip.size > 0 && canHavePreview(kind);
     const wantsLive = form.get("published") === "on";
     const parsed = downloadEditSchema.safeParse({
       ...(current ? { id: current.id } : {}),
@@ -47,6 +55,8 @@ export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
     if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Check the details."); return; }
     if (hasPicture && !isThumbnailName(picture.name)) { setError("Choose a JPG, PNG or WebP picture."); return; }
     if (hasPicture && picture.size > THUMBNAIL_MAX_BYTES) { setError("The picture is too large. Use one under 5 MB."); return; }
+    if (hasClip && !isPreviewName(clip.name)) { setError("Choose an audio file (MP3, WAV, M4A, AAC, OGG or FLAC) for the preview."); return; }
+    if (hasClip && clip.size > PREVIEW_MAX_BYTES) { setError("The preview is too large. Use a clip under 20 MB."); return; }
     setError("");
     try {
       setBusy("Saving…");
@@ -71,6 +81,18 @@ export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
         if (!attached.ok) { setError(attached.message); await refresh(); return; }
       } else if (current?.thumbnailUrl && form.get("removeThumbnail") === "on") {
         const cleared = await clearThumb({ data: { id: saved.id } });
+        if (!cleared.ok) { setError(cleared.message); await refresh(); return; }
+      }
+      if (hasClip) {
+        setBusy("Uploading preview…");
+        const ticket = await preparePrev({ data: { id: saved.id, fileName: clip.name } });
+        if (!ticket.ok) { setError(ticket.message); await refresh(); return; }
+        const upload = await supabase.storage.from(PREVIEW_BUCKET).uploadToSignedUrl(ticket.path, ticket.token, clip);
+        if (upload.error) { setError(`The preview could not be uploaded: ${upload.error.message}`); await refresh(); return; }
+        const attached = await attachPrev({ data: { id: saved.id, path: ticket.path } });
+        if (!attached.ok) { setError(attached.message); await refresh(); return; }
+      } else if (current?.previewName && (form.get("removePreview") === "on" || !canHavePreview(kind))) {
+        const cleared = await clearPrev({ data: { id: saved.id } });
         if (!cleared.ok) { setError(cleared.message); await refresh(); return; }
       }
       if (wantsLive !== (current?.published ?? false)) {
@@ -103,7 +125,7 @@ export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
     await refresh();
   };
 
-  const add = <Button onClick={() => { setError(""); setEditing("new"); }} className="rounded-full"><Plus /> Add download</Button>;
+  const add = <Button onClick={() => openEditor("new")} className="rounded-full"><Plus /> Add download</Button>;
   return (
     <div>
       <ListToolbar filter={filter} placeholder="Search downloads" action={add}
@@ -130,13 +152,13 @@ export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
                         <div className="min-w-0">
                           <p className="truncate font-medium text-foreground">{item.title}</p>
                           <p className="truncate text-sm text-muted-foreground">
-                            {item.fileName ?? <span className="font-medium text-destructive">No file yet</span>} · {item.thumbnailUrl ? "Has picture" : "No picture"} · {plural(item.downloadCount, "download")}
+                            {item.fileName ?? <span className="font-medium text-destructive">No file yet</span>} · {item.thumbnailUrl ? "Has picture" : "No picture"} ·{canHavePreview(item.category) ? ` ${item.previewName ? "Has preview" : "No preview"} ·` : ""} {plural(item.downloadCount, "download")}
                           </p>
                         </div>
                       </div>
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <LiveSwitch live={item.published} name={item.title} onChange={(value) => void toggle(item, value)} />
-                        <Button variant="outline" size="sm" onClick={() => { setError(""); setEditing(item); }} aria-label={`Edit ${item.title}`}>Edit</Button>
+                        <Button variant="outline" size="sm" onClick={() => openEditor(item)} aria-label={`Edit ${item.title}`}>Edit</Button>
                         <ConfirmDelete name={item.title} onConfirm={() => void onDelete(item)} />
                       </div>
                     </li>
@@ -156,7 +178,7 @@ export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
           </DialogHeader>
           <form key={current?.id ?? "new"} onSubmit={onSubmit} className="grid gap-5">
             <Field label="Type">
-              <select name="category" defaultValue={current?.category ?? "beats"} className={fieldClass}>
+              <select name="category" value={kind} onChange={(event) => setKind(event.target.value)} className={fieldClass}>
                 {downloadCategories.map((category) => <option key={category.id} value={category.id}>{category.title}</option>)}
               </select>
             </Field>
@@ -175,6 +197,17 @@ export function DownloadsPanel({ downloads }: { downloads: AdminDownload[] }) {
               <label className="flex items-center gap-3 text-sm text-foreground">
                 <input name="removeThumbnail" type="checkbox" className="size-4 accent-primary" />
                 Remove the current picture
+              </label>
+            )}
+            {canHavePreview(kind) && (
+              <Field label={current?.previewName ? "Replace preview audio" : "Preview audio"} hint={current?.previewName ? `Current preview: ${current.previewName}` : "Optional. A short clip anyone can play on the download's page before downloading. MP3 works best, up to 20 MB."}>
+                <input name="preview" type="file" accept="audio/*" className={fieldClass} />
+              </Field>
+            )}
+            {canHavePreview(kind) && current?.previewName && (
+              <label className="flex items-center gap-3 text-sm text-foreground">
+                <input name="removePreview" type="checkbox" className="size-4 accent-primary" />
+                Remove the current preview
               </label>
             )}
             <Field label={current?.fileName ? "Replace file" : "File"} hint={current?.fileName ? `Current file: ${current.fileName}` : "Audio file or zip."}>

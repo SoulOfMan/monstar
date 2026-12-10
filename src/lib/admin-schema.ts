@@ -8,6 +8,12 @@ export const MIX_BUCKET = "monstar-mixes";
 // Download pictures are shown on public pages, so this bucket is public; uploads still need an admin-issued link.
 export const THUMBNAIL_BUCKET = "monstar-thumbnails";
 export const THUMBNAIL_MAX_BYTES = 5 * 1024 * 1024;
+// Preview clips are streamed on public pages, so this bucket is public too; only beats, packs and samples have one.
+export const PREVIEW_BUCKET = "monstar-previews";
+export const PREVIEW_MAX_BYTES = 20 * 1024 * 1024;
+export const previewKinds: readonly string[] = ["beats", "packs", "samples"];
+export const canHavePreview = (category: string) => previewKinds.includes(category);
+export const isPreviewName = (fileName: string) => /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(fileName.trim());
 export const isThumbnailName = (fileName: string) => /\.(jpe?g|png|webp)$/i.test(fileName.trim());
 export const mixSlots = ["before", "after"] as const;
 export type MixSlot = (typeof mixSlots)[number];
@@ -29,6 +35,10 @@ export const downloadEditSchema = z.object({
 export const thumbnailUploadSchema = z.object({
   id,
   fileName: z.string().trim().min(1).max(200).refine(isThumbnailName, "Choose a JPG, PNG or WebP picture."),
+});
+export const previewUploadSchema = z.object({
+  id,
+  fileName: z.string().trim().min(1).max(200).refine(isPreviewName, "Choose an audio file (MP3, WAV, M4A, AAC, OGG or FLAC)."),
 });
 
 export const publishSchema = z.object({ id, published: z.boolean() });
@@ -137,6 +147,7 @@ export const settingsGroups = [
     { key: "downloads_item_view", label: "Download list: details link" },
     { key: "downloads_item_back", label: "Download page: back link", hint: "The type name is added after it, for example: Back to Beats." },
     { key: "downloads_item_about", label: "Download page: description heading" },
+    { key: "downloads_item_preview", label: "Download page: preview player heading" },
     { key: "downloads_item_member", label: "Download page: members note", long: true },
     { key: "downloads_item_missing", label: "Download page: message when a download is gone" },
     { key: "donate_heading", label: "Donation: heading" },

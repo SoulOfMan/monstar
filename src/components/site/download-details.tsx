@@ -41,7 +41,13 @@ export function DownloadDetailsPage({ id }: { id: string }) {
               <p className="mt-4 whitespace-pre-line break-words text-lg text-foreground/85">{item.description}</p>
             </section>
           )}
-          <div className={item.description ? "mt-10 border-t border-border pt-8" : ""}>
+          {item.previewUrl && (
+            <section aria-labelledby="download-preview" className={item.description ? "mt-10" : ""}>
+              <h2 id="download-preview" className="text-sm uppercase tracking-[0.3em] text-primary">{text("downloads_item_preview")}</h2>
+              <audio controls preload="none" src={item.previewUrl} aria-labelledby="download-preview" className="mt-4 w-full" />
+            </section>
+          )}
+          <div className={item.description || item.previewUrl ? "mt-10 border-t border-border pt-8" : ""}>
             {open ? (
               <DownloadGate resource={item} onCancel={() => setOpen(false)} />
             ) : (
