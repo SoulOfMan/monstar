@@ -97,3 +97,14 @@ describe("star ratings", () => {
     expect(ratingAverage(0, 0)).toBeNull();
   });
 });
+
+describe("star fill", () => {
+  it("fills whole stars up to the average and part of the next one", async () => {
+    const { starFill } = await import("@/components/site/download-rating");
+    expect(starFill(4.5, 4)).toBe(1);
+    expect(starFill(4.5, 5)).toBeCloseTo(0.5);
+    expect(starFill(3.5, 4)).toBeCloseTo(0.5);
+    expect(starFill(5, 5)).toBe(1);
+    expect(starFill(1, 2)).toBe(0);
+  });
+});

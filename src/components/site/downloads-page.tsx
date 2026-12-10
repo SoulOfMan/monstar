@@ -75,8 +75,11 @@ export function DownloadsPage({ category }: { category?: DownloadCategory }) {
                     <div className="min-w-0">
                       <Link to="/downloads/item/$slug" params={{ slug: item.slug }} className="block truncate text-lg text-foreground transition-colors hover:text-primary">{item.title}</Link>
                       <p className="truncate text-sm text-muted-foreground">{item.detail}</p>
-                      <RatingStars sum={item.ratingSum} count={item.ratingCount} className="mt-1 flex" />
-                      <Link to="/downloads/item/$slug" params={{ slug: item.slug }} className="mt-1 inline-block text-sm text-primary hover:underline">{text("downloads_item_view")}</Link>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-4">
+                        <RatingStars sum={item.ratingSum} count={item.ratingCount} />
+                        {/* The padding and matching negative margin make the link finger-sized without making the row taller. */}
+                        <Link to="/downloads/item/$slug" params={{ slug: item.slug }} className="-my-3 inline-block py-3 text-sm text-primary hover:underline">{text("downloads_item_view")}</Link>
+                      </div>
                     </div>
                     <Button
                       onClick={() => setSelected(item.id)}

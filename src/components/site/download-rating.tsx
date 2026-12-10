@@ -10,16 +10,28 @@ import { useSite } from "@/lib/site-query";
 
 const steps = Array.from({ length: RATING_MAX }, (_, index) => index + 1);
 
+/** Share of one star (0 to 1) that is filled for an average, so 3.5 shows three and a half stars. */
+export function starFill(average: number, step: number) {
+  return Math.min(1, Math.max(0, average - (step - 1)));
+}
+
 /** Read-only stars for an average; renders nothing until a download has been rated. */
 export function RatingStars({ sum, count, className = "" }: { sum: number; count: number; className?: string }) {
   const average = ratingAverage(sum, count);
   if (average === null) return null;
   return (
-    <span className={`inline-flex items-center gap-2 text-sm text-muted-foreground ${className}`}>
+    <span className={`flex w-fit items-center gap-2 text-sm text-muted-foreground ${className}`}>
       <span className="flex text-primary" role="img" aria-label={`${average} / ${RATING_MAX}`}>
-        {steps.map((step) => <Star key={step} className={`size-4 ${step <= Math.round(average) ? "fill-current" : "opacity-40"}`} aria-hidden="true" />)}
+        {steps.map((step) => (
+          <span key={step} className="relative size-4 shrink-0" aria-hidden="true">
+            <Star className="absolute inset-0 size-4 opacity-30" />
+            <span className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${starFill(average, step) * 100}%` }}>
+              <Star className="size-4 fill-current" />
+            </span>
+          </span>
+        ))}
       </span>
-      <span>{average.toFixed(1)} ({count})</span>
+      <span className="tabular-nums">{average.toFixed(1)} <span className="opacity-70">({count})</span></span>
     </span>
   );
 }
@@ -63,7 +75,7 @@ export function DownloadRating({ resource }: { resource: { id: string; ratingCou
   const shown = hover || mine;
   return (
     <section aria-labelledby="download-rating" className="mt-10 border-t border-border pt-8">
-      <h2 id="download-rating" className="text-sm uppercase tracking-[0.3em] text-primary">{text("downloads_rating_heading")}</h2>
+      <h2 id="download-rating" className="text-base font-medium text-foreground">{text("downloads_rating_heading")}</h2>
       <div role="radiogroup" aria-labelledby="download-rating" className="mt-4 flex gap-1" onMouseLeave={() => setHover(0)}>
         {steps.map((step) => (
           <button key={step} type="button" role="radio" aria-checked={mine === step} aria-label={`${step} / ${RATING_MAX}`} disabled={pending}
