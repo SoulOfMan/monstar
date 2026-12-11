@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useSite } from "@/lib/site-query";
+import { FallbackImage } from "./fallback-image";
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
@@ -47,20 +48,23 @@ export function ReleasesSection() {
         <h2 className="releases-head-title font-display text-6xl md:text-7xl">{text("releases_heading")}</h2>
       </div>
       <ul className="relative grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
-        {releases.map((release) => (
+        {releases.map((release) => {
+          const initial = <span aria-hidden="true" className="font-display text-7xl text-muted-foreground">{release.title.charAt(0)}</span>;
+          return (
           <li key={release.id} className="release-card min-w-0">
             <a href={release.link ?? undefined} target="_blank" rel="noopener" className="release-card-link" aria-label={`${release.title} on Spotify`}>
               <span className="release-card-cover">
                 {release.image
-                  ? <img src={release.image} alt="" width={300} height={300} loading="lazy" decoding="async" />
-                  : <span aria-hidden="true" className="font-display text-7xl text-muted-foreground">{release.title.charAt(0)}</span>}
+                  ? <FallbackImage src={release.image} alt="" width={300} height={300} fallback={initial} />
+                  : initial}
                 <ArrowUpRight className="release-card-arrow" aria-hidden="true" />
               </span>
               <span className="release-card-title font-display mt-4 block text-2xl leading-tight md:text-3xl">{release.title}</span>
               {release.label && <span className="mt-1 block text-sm text-muted-foreground">{release.label}</span>}
             </a>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </section>
   );

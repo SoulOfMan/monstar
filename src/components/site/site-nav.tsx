@@ -18,7 +18,7 @@ export function SiteBrand({ size = "md" }: { size?: "md" | "lg" }) {
   const lg = size === "lg";
   return (
     <Link to="/" aria-label="MonStar home" className={`font-display flex min-h-11 items-center tracking-wide ${lg ? "gap-1 text-4xl text-foreground" : "gap-1 text-2xl"}`}>
-      <img src={monstarLogo.url} alt="" width={500} height={500} loading="lazy" decoding="async" className={`site-logo-mark object-contain ${lg ? "size-16" : "size-10"}`} />
+      <img src={monstarLogo.url} alt="" width={500} height={500} decoding="async" className={`site-logo-mark object-contain ${lg ? "size-16" : "size-10"}`} />
       <span>MON<span className="text-primary">★</span>STAR</span>
     </Link>
   );
