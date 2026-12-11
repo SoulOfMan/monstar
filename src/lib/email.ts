@@ -42,16 +42,19 @@ export function notifyAddress(settings: EmailSettings) {
   return isAddress(address) ? address : null;
 }
 
+/** Where every email sends people who want to donate; that page holds the payment link. */
+export const DONATE_PAGE = "https://www.monstar.com.ng/donate";
+
 type Donate = { text: string; button: string; url: string };
 type Layout = { brand: string; heading: string; body: string; button?: string; url?: string; note?: string; donate?: Donate };
 
-/** The owner's donation message and payment link, shown in every member email; null when no https link is set. */
+/** The owner's donation message and a link to the Donate page, shown in every member email; null when no payment link is set. */
 export function donateFooter(settings: EmailSettings): Donate | null {
   const url = (settings["donate_url"] ?? "").trim();
   if (!/^https:\/\//i.test(url)) return null;
   const button = oneLine(settings["donate_button"] ?? "");
   if (!button) return null;
-  return { url, button, text: (settings["donate_text"] ?? "").trim() };
+  return { url: DONATE_PAGE, button, text: (settings["donate_text"] ?? "").trim() };
 }
 
 function layout({ brand, heading, body, button, url, note, donate }: Layout) {

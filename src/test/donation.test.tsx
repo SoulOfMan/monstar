@@ -1,5 +1,7 @@
 import { render, screen, cleanup } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+
+vi.mock("@tanstack/react-router", () => ({ Link: ({ to, children, ...rest }: { to: string; children: React.ReactNode }) => <a href={to} {...rest}>{children}</a> }));
 import { Donation } from "@/components/site/donation";
 
 vi.mock("@/lib/site-query", () => ({
@@ -12,7 +14,7 @@ vi.mock("@/lib/site-query", () => ({
 }));
 afterEach(cleanup);
 
-it.each([false, true])("uses the official payment destination with compact=%s", (compact) => {
+it.each([false, true])("sends people to the Donate page with compact=%s", (compact) => {
   render(<Donation compact={compact} />);
-  expect(screen.getByRole("link")).toHaveAttribute("href", "https://paystack.shop/pay/monstar");
+  expect(screen.getByRole("link")).toHaveAttribute("href", "/donate");
 });

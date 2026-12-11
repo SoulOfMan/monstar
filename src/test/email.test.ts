@@ -58,9 +58,10 @@ describe("emails", () => {
   it("ends member emails with the donation message and payment link, but not the owner notice", () => {
     const donating = { ...settings, donate_url: "https://paystack.shop/pay/monstar", donate_button: "Donate", donate_text: "Support <MonStar>" };
     const email = welcomeEmail(donating, member, "https://x.test");
-    expect(email?.html).toContain('href="https://paystack.shop/pay/monstar"');
+    expect(email?.html).toContain('href="https://www.monstar.com.ng/donate"');
+    expect(email?.html).not.toContain("paystack");
     expect(email?.html).toContain("Support &lt;MonStar&gt;");
-    expect(email?.text).toContain("Donate: https://paystack.shop/pay/monstar");
+    expect(email?.text).toContain("Donate: https://www.monstar.com.ng/donate");
     expect(ownerNotice(donating, member)?.html).not.toContain("paystack");
     expect(welcomeEmail({ ...donating, donate_url: "javascript:alert(1)" }, member, "https://x.test")?.html).not.toContain("javascript:");
     expect(welcomeEmail(settings, member, "https://x.test")?.html).not.toContain("border-top");

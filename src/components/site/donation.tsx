@@ -1,15 +1,16 @@
+import { Link } from "@tanstack/react-router";
 import { Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSite } from "@/lib/site-query";
 
-/** All donation placements use the same owner-managed payment link and wording. */
+/** Every donation placement opens the site's Donate page, which holds the owner-managed payment link. */
 export function Donation({ compact = false }: { compact?: boolean }) {
   const { text } = useSite();
   const url = text("donate_url");
   if (!text("donate_button") || !/^https?:\/\//i.test(url)) return null;
   const button = (
     <Button asChild variant={compact ? "outline" : "default"} size={compact ? "sm" : "lg"} className="shrink-0 rounded-full">
-      <a href={url} target="_blank" rel="noopener noreferrer"><Heart aria-hidden="true" /> {text("donate_button")}</a>
+      <Link to="/donate"><Heart aria-hidden="true" /> {text("donate_button")}</Link>
     </Button>
   );
   if (compact) return button;
