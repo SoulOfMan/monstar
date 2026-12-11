@@ -225,7 +225,7 @@ export const settingsGroups = [
 
 // What search engines and link previews show for each page.
 const seoPages = [["home", "Home page", "seo"], ["downloads", "Downloads", "seo_downloads"], ["tutorials", "Tutorials", "seo_tutorials"], ["tips", "Tips", "seo_tips"], ["mixing", "Mixing & Mastering", "seo_mixing"],
-  ["motivation", "Motivation", "seo_motivation"], ["bio", "Bio", "seo_bio"], ["join", "Join", "seo_join"], ["fanmap", "Fan map", "seo_fanmap"]] as const;
+  ["motivation", "Motivation", "seo_motivation"], ["bio", "Bio", "seo_bio"], ["join", "Join", "seo_join"], ["donate", "Donate", "seo_donate"], ["fanmap", "Fan map", "seo_fanmap"]] as const;
 export const seoGroups = seoPages.map(([, title, prefix]) => ({
   title,
   fields: [

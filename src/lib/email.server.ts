@@ -3,7 +3,7 @@ import { downloadCodeEmail, codeEmail, downloadEmail, emailRoute, ownerNotice, w
 
 export async function emailSettings(): Promise<EmailSettings> {
   const { publicDatabase } = await import("./database.server");
-  const { data, error } = await publicDatabase().from("site_settings").select("key, value").like("key", "email\\_%");
+  const { data, error } = await publicDatabase().from("site_settings").select("key, value").or("key.like.email\\_%,key.like.donate\\_%");
   if (error) throw new Error(error.message);
   return Object.fromEntries(data.map((row) => [row.key, row.value]));
 }

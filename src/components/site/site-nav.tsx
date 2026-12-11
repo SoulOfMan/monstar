@@ -164,7 +164,8 @@ export function SiteFooter() {
   const { pathname } = useRouterState({ select: (state) => ({ pathname: state.location.pathname }) });
   const credit = text("footer_credit");
   const linkClass = "inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground";
-  const renderLink = (l: (typeof navLinks)[number]) => (
+  const donateLink = { to: "/donate", label: "Donate" } as const;
+  const renderLink = (l: (typeof navLinks)[number] | typeof donateLink) => (
     <li key={l.to}>
       <Link to={l.to} className={linkClass} aria-current={onPath(pathname, l.to) ? "page" : undefined}>{l.label}</Link>
     </li>
@@ -181,7 +182,7 @@ export function SiteFooter() {
         {!locked && (
           <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:max-w-md md:max-w-none md:justify-self-end md:gap-x-16">
             <ul>{resourceLinks.map(renderLink)}</ul>
-            <ul>{[...pageLinks, ...(joinLink ? [joinLink] : [])].map(renderLink)}</ul>
+            <ul>{[...pageLinks, ...(joinLink ? [joinLink] : []), donateLink].map(renderLink)}</ul>
           </nav>
         )}
       </div>

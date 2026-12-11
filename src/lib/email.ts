@@ -42,30 +42,46 @@ export function notifyAddress(settings: EmailSettings) {
   return isAddress(address) ? address : null;
 }
 
-type Layout = { brand: string; heading: string; body: string; button?: string; url?: string; note?: string };
+type Donate = { text: string; button: string; url: string };
+type Layout = { brand: string; heading: string; body: string; button?: string; url?: string; note?: string; donate?: Donate };
 
-function layout({ brand, heading, body, button, url, note }: Layout) {
+/** The owner's donation message and payment link, shown in every member email; null when no https link is set. */
+export function donateFooter(settings: EmailSettings): Donate | null {
+  const url = (settings["donate_url"] ?? "").trim();
+  if (!/^https:\/\//i.test(url)) return null;
+  const button = oneLine(settings["donate_button"] ?? "");
+  if (!button) return null;
+  return { url, button, text: (settings["donate_text"] ?? "").trim() };
+}
+
+function layout({ brand, heading, body, button, url, note, donate }: Layout) {
   const paragraphs = body.split(/\n{2,}/).map((part) => part.trim()).filter(Boolean)
     .map((part) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#333333">${escapeHtml(part).replace(/\n/g, "<br>")}</p>`).join("");
   const action = button && url
     ? `<p style="margin:28px 0"><a href="${escapeHtml(url)}" style="display:inline-block;padding:14px 28px;border-radius:999px;background:#111111;color:#ffffff;font-size:15px;font-weight:bold;text-decoration:none">${escapeHtml(button)}</a></p>`
     : "";
   const small = note ? `<p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:#777777">${escapeHtml(note)}</p>` : "";
+  const support = donate
+    ? `<div style="margin:32px 0 0;padding-top:20px;border-top:1px solid #e5e5e5">`
+      + (donate.text ? `<p style="margin:0 0 12px;font-size:14px;line-height:1.5;color:#555555">${escapeHtml(donate.text)}</p>` : "")
+      + `<a href="${escapeHtml(donate.url)}" style="font-size:14px;font-weight:bold;color:#111111;text-decoration:underline">${escapeHtml(donate.button)}</a></div>`
+    : "";
   return `<!doctype html><html lang="en"><body style="margin:0;padding:0;background:#ffffff;font-family:Arial,Helvetica,sans-serif">`
     + `<div style="max-width:560px;margin:0 auto;padding:32px 24px">`
     + `<p style="margin:0 0 28px;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#777777">${escapeHtml(brand)}</p>`
     + `<h1 style="margin:0 0 20px;font-size:26px;line-height:1.25;color:#111111">${escapeHtml(heading)}</h1>`
-    + paragraphs + action + small + `</div></body></html>`;
+    + paragraphs + action + small + support + `</div></body></html>`;
 }
 
-function plain({ heading, body, button, url, note }: Layout) {
-  return [heading, body, button && url ? `${button}: ${url}` : "", note ?? ""].filter(Boolean).join("\n\n");
+function plain({ heading, body, button, url, note, donate }: Layout) {
+  return [heading, body, button && url ? `${button}: ${url}` : "", note ?? "", donate ? [donate.text, `${donate.button}: ${donate.url}`].filter(Boolean).join("\n") : ""].filter(Boolean).join("\n\n");
 }
 
-function message(settings: EmailSettings, to: string, subject: string, parts: Omit<Layout, "brand">): EmailMessage | null {
+function message(settings: EmailSettings, to: string, subject: string, parts: Omit<Layout, "brand" | "donate">, { support = true } = {}): EmailMessage | null {
   const from = sender(settings);
   if (!from || !isAddress(to)) return null;
-  const content = { brand: oneLine(settings["email_from_name"] ?? ""), ...parts };
+  const donate = support ? donateFooter(settings) : null;
+  const content: Layout = { brand: oneLine(settings["email_from_name"] ?? ""), ...parts, ...(donate ? { donate } : {}) };
   const replyTo = notifyAddress(settings);
   return { from, to, subject: oneLine(subject), html: layout(content), text: plain(content), ...(replyTo ? { replyTo } : {}) };
 }
@@ -124,6 +140,6 @@ export function ownerNotice(settings: EmailSettings, member: { name: string; ema
   const to = notifyAddress(settings);
   if (!to) return null;
   const lines = [`Name: ${member.name}`, `Email: ${member.email}`, member.audience ? `Role: ${member.audience}` : "", member.country ? `Country: ${member.country}` : ""].filter(Boolean);
-  const built = message(settings, to, `New member: ${member.name}`, { heading: "Someone new joined the community", body: lines.join("\n") });
+  const built = message(settings, to, `New member: ${member.name}`, { heading: "Someone new joined the community", body: lines.join("\n") }, { support: false });
   return built ? { ...built, replyTo: member.email } : null;
 }
