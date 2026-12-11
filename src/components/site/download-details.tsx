@@ -9,6 +9,7 @@ import { useCaptcha } from "@/lib/captcha-client";
 import { downloadQuery } from "@/lib/download-pages";
 import { downloadCategories } from "@/lib/site-content";
 import { useSite } from "@/lib/site-query";
+import { FallbackImage } from "@/components/site/fallback-image";
 import { Donation } from "@/components/site/donation";
 import { PreviewPlayer } from "@/components/site/preview-player";
 import { DownloadRating } from "@/components/site/download-rating";
@@ -18,8 +19,9 @@ export function DownloadThumbnail({ url, title, className = "", eager = false }:
   return (
     <div className={`aspect-square overflow-hidden rounded-lg border border-border bg-card ${className}`}>
       {url ? (
-        <img src={url} alt={title} width={800} height={800} className="size-full object-cover"
-          {...(eager ? { fetchPriority: "high" as const } : { loading: "lazy" as const })} decoding="async" />
+        <FallbackImage src={url} alt={title} width={800} height={800} className="size-full object-cover"
+          {...(eager ? { fetchPriority: "high" as const, loading: "eager" as const } : {})}
+          fallback={<div className="flex size-full items-center justify-center text-muted-foreground" aria-hidden="true"><Music className="size-1/3" strokeWidth={1} /></div>} />
       ) : (
         <div className="flex size-full items-center justify-center text-muted-foreground" aria-hidden="true"><Music className="size-1/3" strokeWidth={1} /></div>
       )}
