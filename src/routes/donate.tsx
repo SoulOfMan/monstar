@@ -6,7 +6,7 @@ import { pageHead } from "@/lib/seo";
 import { useSite } from "@/lib/site-query";
 
 export const Route = createFileRoute("/donate")({
-  head: ({ matches }) => pageHead(matches, "donate", { title: "Donate | MonStar", description: "Support MonStar with a donation. Your gift keeps new beats, packs and tutorials coming." }),
+  head: ({ matches }) => pageHead(matches, "donate"),
   component: Donate,
 });
 
