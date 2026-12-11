@@ -89,6 +89,13 @@ function ScrollHero() {
     };
   }, []);
 
+  // The about clip is 5 MB; fetch it only once the visitor starts scrolling, so people who stay on the hero never pay for it.
+  const aboutWanted = videoReady && p > 0.02;
+  useEffect(() => {
+    const clip = aboutVideo.current;
+    if (aboutWanted && clip && clip.networkState === HTMLMediaElement.NETWORK_EMPTY) clip.load();
+  }, [aboutWanted]);
+
   const heroP = clamp01(p / HERO_END);
   const cross = clamp01((p - HERO_END) / (ABOUT_START - HERO_END));
   const aboutP = clamp01((p - ABOUT_START) / (1 - ABOUT_START));
@@ -122,7 +129,7 @@ function ScrollHero() {
           src={aboutClip.url}
           muted
           playsInline
-          preload={videoReady ? "auto" : "none"}
+          preload={aboutWanted ? "auto" : "none"}
           aria-hidden="true"
           className="about-video absolute inset-0 h-full w-full object-cover"
           style={{ opacity: cross, visibility: cross > 0 ? "visible" : "hidden", transform: `scale(${1.18 - cross * 0.18 + aboutP * 0.06})` }}

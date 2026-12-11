@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { queryOptions } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { supabase } from "@/integrations/supabase/client";
+import { loadSupabase } from "./supabase-lazy";
 import { getLaunchState } from "./content.functions";
 
 const rootApi = getRouteApi("__root__");
@@ -22,7 +22,7 @@ export function useLocked() {
   useEffect(() => {
     if (!launch.locked) return;
     let live = true;
-    void supabase.auth.getSession().then(({ data }) => { if (live) setSignedIn(data.session !== null); });
+    void loadSupabase().then((supabase) => supabase.auth.getSession()).then(({ data }) => { if (live) setSignedIn(data.session !== null); });
     return () => { live = false; };
   }, [launch.locked]);
   return launch.locked && !signedIn;

@@ -13,7 +13,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { supabase } from "@/integrations/supabase/client";
+import { loadSupabase } from "@/lib/supabase-lazy";
 import { Toaster } from "@/components/ui/sonner";
 import { getSiteContent } from "@/lib/content.functions";
 import { launchAllows } from "@/lib/launch";
@@ -90,7 +90,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       return;
     }
     if (launchAllows(location.pathname, launch)) return;
-    if (typeof window !== "undefined" && (await supabase.auth.getSession()).data.session) return;
+    if (typeof window !== "undefined" && (await (await loadSupabase()).auth.getSession()).data.session) return;
     throw redirect({ to: "/coming-soon" });
   },
   loader: () => getSiteContent(),
@@ -145,12 +145,26 @@ function RootComponent() {
   const router = useRouter();
   // One listener for the whole app: refresh on identity changes only, never on token refreshes.
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      void router.invalidate();
-      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
-    });
-    return () => data.subscription.unsubscribe();
+    let live = true;
+    let unsubscribe = () => {};
+    const listen = () => {
+      void loadSupabase().then((supabase) => {
+        if (!live) return;
+        const { data } = supabase.auth.onAuthStateChange((event) => {
+          if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+          void router.invalidate();
+          if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+        });
+        unsubscribe = () => data.subscription.unsubscribe();
+      });
+    };
+    // Wait until the page has settled so the auth code never competes with what the visitor came to see.
+    const idle = window.requestIdleCallback ? window.requestIdleCallback(listen, { timeout: 3000 }) : window.setTimeout(listen, 1500);
+    return () => {
+      live = false;
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle); else window.clearTimeout(idle);
+      unsubscribe();
+    };
   }, [router, queryClient]);
 
   return (
